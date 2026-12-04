@@ -57,3 +57,5 @@ Disallow: /
 # Ordinary search engines may index the public pages
 User-agent: *
 Allow: /
+
+Sitemap: https://sawwaudio.github.io/sitemap.xml
