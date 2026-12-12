@@ -5,7 +5,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 - 商品・価格：saw/data/products.json（商品マスター）だけが出典。published=false は出力しない。
 - 問い合わせ・SNS・販売条件・活動実績：saw/data/site.json。
 - BASE：GitHub Pages 上の公開パス "/saw/"。正規URLは検証時も公開時も https://sawwaudio.github.io/saw/。
-- STAGING=True のあいだは全ページ noindex（現行サイトと重複させないため）。
+- STAGING は検証表示と検索登録、SALES_ENABLED はサイト内の受注可否を制御する。
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
 BASE = "/saw/"
 CANONICAL = f"https://sawwaudio.github.io{BASE}"
-STAGING = True
+STAGING = False
+SALES_ENABLED = False
 YEAR = 2026
 
 P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))
@@ -265,7 +266,7 @@ def product_ld(p):
     d = {"@context": "https://schema.org", "@type": "Product", "name": f"saw {plabel(p)}", "sku": f"saw-{pid(p)}",
          "brand": {"@type": "Brand", "name": "saw"}, "description": product_description(p), "category": p["series"],
          "url": urljoin(CANONICAL, purl(p))}
-    if not STAGING and S["sales"]["taxIncluded"] is not None:
+    if not STAGING and SALES_ENABLED and S["sales"]["taxIncluded"] is not None:
         d["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": d["url"],
                        "seller": {"@type": "Organization", "name": "saw"}}
     image_url = product_image_url(p, CANONICAL)
@@ -421,7 +422,7 @@ def build_home():
 </div></div></section>
 
 <section class="sec paper" id="follow"><div class="wrap split">
-<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
+<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">商品や活動についてのご相談はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
 <div class="sns">{sns}</div>
 </div></section>
 """
@@ -496,6 +497,9 @@ def build_product(p):
     volume = verified_volume(p)
     vol = f'<dt>容量</dt><dd>{e(volume)}</dd>' if volume else ""
     amazon = f'<a class="btn ghost" href="{e(p["purchaseUrl"])}" rel="noopener">Amazonで購入</a>' if p.get("purchaseUrl") else ""
+    sales_open = SALES_ENABLED and not STAGING
+    price_note = (f'送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}'
+                  if sales_open else "表示価格は参考です。購入時の価格は販売先でご確認ください。")
     heading = p["theme"] if cat == "yadom" else p["name"]
     series = "YADOM PREMIUM" if cat == "yadom" else "PERFUME"
     others = [q for q in PRODUCTS if q["category"] == cat and q is not p]
@@ -512,9 +516,9 @@ def build_product(p):
 <h1>{e(heading)}</h1>
 <p style="margin:6px 0 0">{e(p["themeJa"])}{(" · " + e(volume)) if volume else ""}</p>
 <p class="price">{yen(p["price"])} <span class="note">{tax_label()}</span></p>
-<p class="note">{'税・送料は確認中です。' if STAGING else f'送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}'}</p>
-<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'検証用カートに入れる' if STAGING else 'カートに入れる'}</button>{amazon}</div>
-<p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a>（価格は公式サイトより高めです）</p>
+<p class="note">{price_note}</p>
+<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}</div>
+<p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
 {f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
 <dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{vol}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
 {notes}
@@ -727,7 +731,7 @@ def build_contact():
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
-<div><span class="kicker">CONTACT</span><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">ご注文・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
+<div><span class="kicker">CONTACT</span><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
 <div class="sns" style="margin-top:20px">{sns}</div></div>
 <form class="form" data-contact>
@@ -740,17 +744,18 @@ def build_contact():
 <p class="note">送信ボタンを押すと、入力内容を入れたメールがお使いのメールアプリで開きます。このサイトには入力内容を保存しません。</p>
 </form></div></section>
 """
-    page("contact/", "Contact", "saw へのお問い合わせ。ご注文、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)
+    page("contact/", "Contact", "saw へのお問い合わせ。商品、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)
 
 
 def build_cart():
-    if STAGING:
+    if STAGING or not SALES_ENABLED:
         c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
 <section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
-<p class="lead">検証用カートです。送料は試算用で、注文・決済はできません。</p>
+<p class="lead">商品と送料の試算用です。このカートでは注文・決済はできません。</p>
+<p><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで商品を見る</a></p>
 <div data-cart style="margin-top:20px"><noscript>カートの表示にはJavaScriptが必要です。</noscript></div>
 </div></section>"""
-        page("cart/", "Cart", "saw の検証用カート。", "", c, noindex=True)
+        page("cart/", "Cart", "saw の試算用カート。", "", c, noindex=True)
         return
     s = S["sales"]
     pay = "".join(f"<option>{e(x)}</option>" for x in s["payment"])
@@ -777,7 +782,15 @@ def build_cart():
 def build_legal():
     s, ct = S["sales"], S["contact"]
     mail = f'<a href="mailto:{e(ct["email"])}">{e(ct["email"])}</a>'
-    review_note = '<p class="note">このページは公開前の確認用です。販売条件・税・送料は確認中で、この検証サイトからの注文は受け付けていません。</p>' if STAGING else ''
+    sales_open = SALES_ENABLED and not STAGING
+    sales_notice = (f'<p>このサイトのカートは試算用です。現在の販売価格・送料・販売条件は、'
+                    f'<a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a>でご確認ください。</p>')
+    seller_details = (f'<dt>販売事業者名</dt><dd>{e(ct["seller"])}</dd><dt>運営責任者</dt><dd>{e(ct["manager"])}</dd>'
+                      f'<dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd>'
+                      f'<dt>メールアドレス</dt><dd>{mail}</dd>')
+    purchase_terms = (f'<h2 class="h2">2. 購入</h2><p>注文手続きの完了をもって売買契約が成立します。</p>'
+                      f'<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>'
+                      f'<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>') if sales_open else sales_notice
     bodies = {
         "shopping-guide": f"""<h2 class="h2">ご注文</h2><p>商品をカートに入れて、注文メールを作成してください。複数の商品をまとめて注文できます。</p>
 <h2 class="h2">お支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。銀行振込は入金確認後の発送です。</p>
@@ -792,23 +805,25 @@ def build_legal():
 <h2 class="h2">4. 外部サービス</h2><p>決済やサイトの運営に外部サービスを利用する場合があります。</p>
 <h2 class="h2">5. お問い合わせ</h2><p>個人情報の取り扱いに関するお問い合わせは {mail} まで。</p>""",
         "terms": f"""<h2 class="h2">1. 適用</h2><p>本規約は、sawのWebサイトとオンラインショップの利用に適用されます。</p>
-<h2 class="h2">2. 購入</h2><p>注文手続きの完了をもって売買契約が成立します。</p>
-<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>
-<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>
+{purchase_terms}
 <h2 class="h2">5. 禁止事項</h2><p>サイトの運営を妨げる行為、他者の権利を侵害する行為を禁止します。</p>
 <h2 class="h2">6. 知的財産</h2><p>写真・文章・ロゴ・デザインはsawまたは正当な権利者に帰属します。無断での複製・転用はできません。</p>
 <h2 class="h2">7. サービスの変更・停止</h2><p>sawは予告なくサービスを変更・停止することがあります。</p>
 <h2 class="h2">8. 免責</h2><p>法令で認められる範囲を超えて、サイトに関する損害の責任を負いません。</p>
 <h2 class="h2">9. 規約の変更</h2><p>必要に応じて本規約を変更することがあります。</p>
 <h2 class="h2">10. お問い合わせ</h2><p>{mail}</p>""",
-        "tokushoho": f"""<dl class="dl"><dt>販売事業者名</dt><dd>{e(ct["seller"])}</dd><dt>運営責任者</dt><dd>{e(ct["manager"])}</dd><dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd><dt>メールアドレス</dt><dd>{mail}</dd>
+        "tokushoho": f"""<dl class="dl">{seller_details}
 <dt>販売価格</dt><dd>各商品ページに表示{tax_label()}</dd><dt>商品代金以外の必要料金</dt><dd>送料{s["shippingFee"]}円。{e(s["transferFee"])}。</dd><dt>支払方法</dt><dd>{e("・".join(s["payment"]))}</dd><dt>引き渡し時期</dt><dd>{e(s["leadTime"])}</dd><dt>返品・交換</dt><dd><a href="{BASE}legal/returns/">Returns</a> をご覧ください。</dd></dl>""",
     }
     for k, t in LEGAL_TITLES.items():
+        sales_page = k in ("shopping-guide", "shipping", "tokushoho")
+        body = sales_notice if sales_page and not sales_open else bodies[k]
+        if k == "tokushoho" and not sales_open:
+            body += f'<dl class="dl">{seller_details}</dl>'
         c = f"""{crumbs([("Home", BASE), (t, None)])}
-<section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{review_note}{bodies[k]}</div></div></section>
+<section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{body}</div></div></section>
 """
-        page(f"legal/{k}/", t, f"saw {t}", "", c)
+        page(f"legal/{k}/", t, f"saw {t}", "", c, noindex=sales_page and not sales_open)
 
 
 # ───────── 旧URL → 新URL ─────────
@@ -857,8 +872,9 @@ location.replace(target.href);
 def catalog_js():
     items = [{"id": pid(p), "sku": p["sku"], "label": plabel(p), "price": p["price"], "sort": p["sortOrder"], "url": purl(p),
               "color": p["colorHex"], "img": product_image_url(p)} for p in PRODUCTS]
+    sales_open = SALES_ENABLED and not STAGING
     data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"],
-            "preview": STAGING, "checkout": None if STAGING else S["sales"].get("checkoutEndpoint"), "products": items}
+            "preview": not sales_open, "checkout": S["sales"].get("checkoutEndpoint") if sales_open else None, "products": items}
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
@@ -893,12 +909,12 @@ def clean():
 
 
 def main():
-    if not STAGING:
+    if SALES_ENABLED and not STAGING:
         sales = S["sales"]
         if sales["taxIncluded"] is None or not sales["shippingVerified"]:
-            raise SystemExit("公開前に税区分と送料を確認してください。")
+            raise SystemExit("受注開始前に税区分と送料を確認してください。")
         if any(not (p["verified"]["ingredients"] and p["verified"]["volume"]) for p in PRODUCTS):
-            raise SystemExit("公開前に商品マスターの原料・容量を実物と照合してください。")
+            raise SystemExit("受注開始前に商品マスターの原料・容量を実物と照合してください。")
     clean()
     og_source(); catalog_js(); checkout_worker()
     build_home(); build_food(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal()

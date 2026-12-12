@@ -12,7 +12,7 @@
 - **生成物（`saw/**/index.html`、`catalog.js`、`sitemap.xml`、`redirects.json`、`worker.js`）を直接編集しない。** データかビルダーを直して、再生成してコミットする。
 - 手で書くファイル：`saw/data/products.json`（商品マスター）、`saw/data/site.json`（問い合わせ・SNS・販売条件・活動実績・取扱店・写真）、`saw/assets/saw.css`、`saw/assets/saw.js`、`tools/build_saw.py`、`tools/saw-checkout/worker.template.js`。
 - 確認：`python3 -m http.server` をリポジトリのルートで動かし、`http://localhost:8000/saw/` を開く。
-- 公開パス・正規URL・検証モードは `tools/build_saw.py` 冒頭の `BASE` / `CANONICAL` / `STAGING`。`STAGING=True` のあいだは全ページ noindex。公開時にルートの `robots.txt` に `https://sawwaudio.github.io/saw/sitemap.xml` を追加し、既存 SAE のサイトマップは維持する。
+- 公開パス・正規URL・検証モードは `tools/build_saw.py` 冒頭の `BASE` / `CANONICAL` / `STAGING`。`STAGING=True` のあいだは全ページ noindex。公開時にルートの `robots.txt` に `https://sawwaudio.github.io/saw/sitemap.xml` を追加し、既存 SAE のサイトマップは維持する。受注は `SALES_ENABLED` で別管理し、税区分・送料・商品仕様の確認およびオーナー側の販路設定後に有効化する。
 
 ## 商品のルール（オーナー指示 2026-12-12）
 - 公開は10SKUのみ：Yadom Premium 13〜18（各¥1,200）、Perfume 01・02・04（各¥2,480）、Perfume 03（¥3,980）。

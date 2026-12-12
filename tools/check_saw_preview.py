@@ -52,7 +52,11 @@ class SawPreview(unittest.TestCase):
         product = (SAW / "products/perfume/01/index.html").read_text()
         redirect = (SAW / "shop/perfume/night/index.html").read_text()
         self.assertIn(f'rel="canonical" href="{PUBLIC_URL}"', home)
-        self.assertIn('name="robots" content="noindex,nofollow"', home)
+        self.assertNotIn('name="robots" content="noindex,nofollow"', home)
+        robots = (ROOT / "robots.txt").read_text()
+        self.assertIn(f"Sitemap: {PUBLIC_URL}sitemap.xml", robots)
+        self.assertIn('Sitemap: https://sawwaudio.github.io/sitemap.xml', robots)
+        self.assertNotIn('"offers"', product)
         self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
         self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
         self.assertIn('id="senses"', home)
@@ -75,7 +79,7 @@ class SawPreview(unittest.TestCase):
             self.assertIn('id="pricing"', page)
 
     def test_production_gate_runs_before_generation(self):
-        with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "clean") as clean:
+        with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "SALES_ENABLED", True), patch.object(build_saw, "clean") as clean:
             with self.assertRaisesRegex(SystemExit, "税区分と送料"):
                 build_saw.main()
             with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True):
