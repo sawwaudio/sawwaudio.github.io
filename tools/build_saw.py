@@ -214,7 +214,7 @@ def scent_explorer():
         mixes = [mix for mix in S["mixes"] if key in mix["pairs"]]
         mix_links = "".join(f'<a href="{BASE}space/sound/#{e(mix["id"])}">この香りに合わせたMix · {e(mix["title"])}</a>' for mix in mixes)
         panels.append(f"""<article class="scent-panel" id="scent-{key}">
-<div class="scent-image vis">{visual(product)}</div>
+<div class="scent-number" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true">{e(product["sku"])}</div>
 <div class="scent-copy">
 <p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
 <h3>{e(name)}</h3>
@@ -228,11 +228,15 @@ def scent_explorer():
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h2" id="explore-title">香りを選ぶ。</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
+<div class="sec-hd"><h2 class="h2" id="explore-title">香りを選ぶ</h2><a class="more" href="{BASE}products/">商品一覧</a></div>
 <div class="scent-explorer" data-scent-explorer>
 <div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
 <div class="scent-panels">{"".join(panels)}</div>
-</div></div></section>"""
+</div>
+<nav class="scent-categories" aria-label="商品カテゴリ">
+<a id="yadom" class="quiet-link" href="{BASE}products/yadom/">ヤードム一覧</a>
+<a id="perfume" class="quiet-link" href="{BASE}products/perfume/">香水一覧</a>
+</nav></div></section>"""
 
 
 def next_pages(links):
@@ -261,7 +265,6 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
 
 def senses_section():
     data = S["senses"]
-    film = data["film"]
     entries = []
     for entry in data["entries"]:
         href = entry["url"] if "url" in entry else BASE + entry["path"]
@@ -270,16 +273,22 @@ def senses_section():
 <span class="sense-link"><strong>{e(entry["title"])}</strong><small>{e(entry["brand"])}</small></span>
 <span aria-hidden="true">↗</span></a></li>""")
     return f"""<section class="sec senses-section" id="senses" aria-labelledby="senses-title">
-<div class="wrap">
-<div class="sec-hd"><div><h2 class="h2" id="senses-title">五感をつなぐ。</h2><p class="lead">{e(data["intro"])}</p></div></div>
-<div class="senses-grid">
+<div class="wrap senses-grid">
+<div class="senses-copy"><h2 class="h2" id="senses-title">五感をつなぐ</h2><p class="lead">{e(data["intro"])}</p></div>
 <ol class="sense-list">{"".join(entries)}</ol>
-<figure class="sense-film">
-<video controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+</div></section>"""
+
+
+def featured_film():
+    film = S["senses"]["film"]
+    return f"""<figure class="sense-film">
+<div class="sense-screen">
+<video id="saw-film" controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<button type="button" class="film-start" data-film-start aria-controls="saw-film" hidden><span aria-hidden="true">▶</span> 音の形を見る</button>
+</div>
 <figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
-<div class="links"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
-</figure>
-</div></div></section>"""
+<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
+</figure>"""
 
 
 def instagram_posts():
@@ -314,30 +323,20 @@ def build_home():
 <div class="hero-copy">
 <p class="hero-en">{e(S["taglineEn"])}</p>
 <h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
-<p class="lead">{e(S["description"])}</p>
-<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="#senses">五感をつなぐ</a></div>
+<p class="lead">{e(S["homeIntro"])}</p>
+<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="quiet-link" href="#senses">五感をつなぐ <span aria-hidden="true">↓</span></a></div>
 </div>
-<div class="brand-stage"><img src="{BASE}assets/logo.webp" alt="saw" width="1000" height="1000" fetchpriority="high" decoding="async"></div>
+{featured_film()}
 </div></section>
 
-<nav class="home-index" aria-label="トップページの目次"><div class="wrap">
-<a href="#explore">Products</a><a href="#senses">五感</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a><a href="#instagram">Instagram</a>
-</div></nav>
-
 {scent_explorer()}
+
+{senses_section()}
 
 <section class="sec intro"><div class="wrap split">
 <div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
 <div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
-
-{senses_section()}
-
-<nav class="home-categories" aria-label="商品の種類"><div class="wrap next-grid">
-<a class="next-card" id="yadom" href="{BASE}products/yadom/"><span><strong>YADOM</strong><small>香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</small></span><span aria-hidden="true">↗</span></a>
-<a class="next-card" id="perfume" href="{BASE}products/perfume/"><span><strong>PERFUME</strong><small>空間と気分を変えるための香り。</small></span><span aria-hidden="true">↗</span></a>
-<a class="next-card" href="{BASE}food/"><span><strong>{e(S["food"]["title"])}</strong><small>植物と食の活動</small></span><span aria-hidden="true">↗</span></a>
-</div></nav>
 
 <section class="sec editorial" id="space"><div class="wrap split">
 <div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2></div>
