@@ -85,10 +85,24 @@ class SawPreview(unittest.TestCase):
             with patch.dict(build_saw.S["sales"], taxIncluded=None):
                 with self.assertRaisesRegex(SystemExit, "税区分と送料"):
                     build_saw.main()
-            with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True):
-                with self.assertRaisesRegex(SystemExit, "原料・容量"):
+            perfume = next(p for p in build_saw.PRODUCTS if p["category"] == "perfume")
+            with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True, checkoutEndpoint=None):
+                with patch.dict(perfume["verified"], volume=False):
+                    with self.assertRaisesRegex(SystemExit, "香水の容量"):
+                        build_saw.main()
+                with self.assertRaisesRegex(SystemExit, "HTTPS URL"):
                     build_saw.main()
             clean.assert_not_called()
+
+    def test_yadom_usage_period_without_volume(self):
+        catalog = (SAW / "products/index.html").read_text()
+        yadom_table = catalog.split('<caption class="vh">yadom の比較</caption>',1)[1].split("</table>",1)[0]
+        self.assertIn("使用目安", yadom_table)
+        self.assertNotIn("容量", yadom_table)
+        for sku in range(13, 19):
+            page = (SAW / f"products/yadom/{sku}/index.html").read_text()
+            self.assertIn("<dt>使用目安</dt><dd>約半年〜1年</dd>", page)
+            self.assertNotIn("<dt>容量</dt>", page)
 
 
 if __name__ == "__main__":
