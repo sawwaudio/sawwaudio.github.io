@@ -138,7 +138,7 @@ def header(active):
 GROUP = "https://sawwaudio.github.io/"
 FAMILY = [("saw", "植物は使える", BASE, True),
           ("SAE", "自然を楽器にする", GROUP, False),
-          ("SSA", "名曲を、実録の楽器で鳴らす", GROUP + "sound-archeology/home.html", False),
+          ("SSA", "名曲を、実録の楽器で鳴らす", S["soundArcheology"]["url"], False),
           ("DAWW", "素材を、曲に仕上げる", GROUP + "daww/", False),
           ("AXIOM VISION", "音を形にする", GROUP + "axiom-vision/", False)]
 
@@ -393,6 +393,7 @@ def mix_artwork(mix):
 
 
 def build_home():
+    ssa = S["soundArcheology"]
     series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
     featured = []
     for product in PRODUCTS:
@@ -443,9 +444,10 @@ def build_home():
 </div></section>
 
 <section class="night" id="sound"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Mix と香り</a></div>
+<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと組み合わせて聴くDJ Mixと、音を鳴らし、曲をつくるためのアプリ。</p></div><a class="more" href="{BASE}space/sound/">Mix と香り</a></div>
 <div class="sound-grid">{featured_film()}
-<ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
+<ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li>
+<li><div class="item-hd"><h3>{e(ssa["name"])}</h3><span class="tag">SSA</span></div><p class="note" style="margin:4px 0 0">{e(ssa["summary"])}</p><div class="links"><a href="{BASE}space/sound/#sound-archeology">SSAについて</a><a href="{e(ssa["url"])}" rel="noopener">SSA公式サイト</a></div></li></ul>
 </div></div></section>
 
 <section class="sec soft" id="research"><div class="wrap split">
@@ -646,18 +648,22 @@ def build_space():
 <figcaption><a href="{e(m["credit"]["url"])}" rel="noopener">{e(m["credit"]["label"])}</a></figcaption></figure>
 <div><span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
 <div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}</div></div></li>"""
+    ssa = S["soundArcheology"]
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Sound", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SOUND</span><h1 class="h-en">SOUND</h1><p class="lead" style="margin-top:12px">香りと同じ世界を、音で。DJ・電子音楽・フィールドレコーディング。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">{mixes}</ul></div></section>
 <section class="sec editorial"><div class="wrap">
 <div><span class="kicker">NATURE AS AN INSTRUMENT</span><h2 class="h2">saww audio ecosystem</h2><p>世界中で録られた生き物と自然環境の実録音を、楽器のように組み合わせて鳴らすアプリ。上のMixはその試作から生まれました。</p>
 <div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a><a href="https://www.instagram.com/saww_audio_ecosystem/" rel="noopener">Instagram @saww_audio_ecosystem</a></div></div></div></section>
+<section class="sec editorial" id="sound-archeology"><div class="wrap">
+<div><span class="kicker">SOUND ARCHEOLOGY / SSA</span><h2 class="h2">{e(ssa["tagline"])}</h2><p>{e(ssa["description"])}</p>
+<div class="links"><a href="{e(ssa["url"])}" rel="noopener">SSA公式サイト</a><a href="{e(ssa["instagram"]["url"])}" rel="noopener">Instagram {e(ssa["instagram"]["handle"])}</a></div></div></div></section>
 """
     c += next_pages([
         (f"{BASE}#explore", "香りを選ぶ", "ヤードムと香水を、使う場面から見比べる。"),
         (f"{BASE}space/popup/", "ポップアップ", "音と香りを組み合わせた出店。"),
     ])
-    page("space/sound/", "Sound", "saw の音楽・Sound活動。DJ Mix #0101 From Furniture to Ambient、#0401 畏 Osore、saww audio ecosystem。", "space/", c)
+    page("space/sound/", "Sound", "saw の音楽活動。DJ Mix #0101 From Furniture to Ambient、#0401 畏 Osore、saww audio ecosystem、sound archeology。", "space/", c)
 
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Pop-up", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / POP-UP</span><h1 class="h-en">POP-UP</h1><p class="lead" style="margin-top:12px">sawのポップアップは、商品を並べるだけではありません。音と香りで、その場をつくります。</p></div></section>
