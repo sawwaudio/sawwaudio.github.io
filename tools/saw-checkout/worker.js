@@ -134,9 +134,8 @@ async function stripeWebhook(req, env, live) {
 export default {
   async fetch(req, env) {
     const live = env.CHECKOUT_MODE === "live";
-    const mode = live ? "live" : "test";
     if (!env.ORDERS || !/^whsec_\S+$/.test(env.STRIPE_WEBHOOK_SECRET || "") ||
-        !new RegExp(`^[rs]k_${mode}_\\S+$`).test(env.STRIPE_SECRET_KEY || "") ||
+        !(live ? /^(?:rk|sk)_live_\S+$/ : /^(?:rk|sk|rkcs)_test_\S+$/).test(env.STRIPE_SECRET_KEY || "") ||
         (live && TAX_INCLUDED !== true)) return json({error: "checkout_unavailable"}, 503);
 
     let site;
