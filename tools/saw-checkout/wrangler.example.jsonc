@@ -6,6 +6,7 @@
     "SITE_URL": "https://sawwaudio.github.io/saw/",
     "CHECKOUT_MODE": "test"
   },
+  "triggers": {"crons": ["*/5 * * * *"]},
   "d1_databases": [
     {
       "binding": "ORDERS",

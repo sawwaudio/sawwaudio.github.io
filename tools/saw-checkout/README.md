@@ -21,3 +21,14 @@ node --test tools/saw-checkout/worker.test.mjs
 オーナー確認後に Stripe の税区分・商品ラベルと現物を照合する。税込の金額として承認された商品価格、国内送料500円を使用する。別 Worker/D1、専用の本番用制限付きキーと本番署名シークレットを用意し、Webhookの配信を確認する。本番 Worker の URL を `saw/data/site.json` の `sales.checkoutEndpoint` に反映し、`SALES_ENABLED` を有効にしてサイトを再生成する。Worker は税込設定が確認されるまで本番キーを受け付けない。
 
 出荷と返金はStripe Dashboardと既存業務で対応する。D1の状態は注文照会用で、出荷指示には使用しない。
+
+## 購入確認メールとStripe領収書
+
+支払い成功のWebhookで、注文と送信待ちをD1に記録する。5分ごとのWorker Cronが、Stripeで確認した購入明細・送料・合計・領収書リンクを1通にまとめて送る。カード情報・住所・メールアドレスはD1に保存しない。Stripe領収書は決済の受領証であり、適格請求書の発行設定は含まない。
+
+- D1のマイグレーションをWorkerのデプロイ前に適用し、設定例の `triggers.crons` を有効にする。
+- Resendで送信ドメインを認証し、送信専用の `RESEND_API_KEY` をWorkerのSecretsに登録する。認証済み送信元を `ORDER_MAIL_FROM` に設定する。
+- Stripeの制限付きキーにはCheckout Sessionsの読み書きと、領収書取得用のPayment Intents・Chargesの読み取り権限を付ける。
+- Sandboxは `ORDER_MAIL_TEST_TO` で指定した受信箱にだけ送る。この設定なしでは送信処理を実行しない。本番ではCheckoutで購入者が入力したメールアドレスに送る。
+- 送信が一時的に失敗した場合は自動で再試行する。Resendの重複防止が有効な時間内で解決しない注文は `order_emails` の `needs_review` で確認し、Resendの送信履歴を照合する。
+- 領収書は購入確認メールのリンクから取得できる。Stripe Dashboardの「成功した決済」メールを別途有効にすると、Stripeからも領収書メールが届く。

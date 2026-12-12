@@ -12,15 +12,29 @@ const apiKey = ["rk", "test", "fixture"].join("_");
 
 test("Checkout persists server-priced carts and records signed Stripe events idempotently", async t => {
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(readFileSync(new URL("./migrations/0001_orders.sql", import.meta.url), "utf8"));
+  for (const name of ["0001_orders.sql", "0002_order_emails.sql"]) {
+    sqlite.exec(readFileSync(new URL("./migrations/" + name, import.meta.url), "utf8"));
+  }
   t.after(() => sqlite.close());
   const DB = {
     prepare(sql) {
       const statement = sqlite.prepare(sql);
       return {bind: (...values) => ({
         first: async () => statement.get(...values),
-        run: async () => statement.run(...values),
+        all: async () => ({results: statement.all(...values)}),
+        run: () => statement.run(...values),
       })};
+    },
+    async batch(statements) {
+      sqlite.exec("BEGIN");
+      try {
+        const result = statements.map(statement => statement.run());
+        sqlite.exec("COMMIT");
+        return result;
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
     },
   };
   const env = {ORDERS:DB, STRIPE_WEBHOOK_SECRET:signingSecret, STRIPE_SECRET_KEY:apiKey, SITE_URL:origin+"/saw/"};
@@ -28,7 +42,23 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   const checkoutUrl = "https://checkout.stripe.com/c/pay/testfixture";
   const sessionId = "cs_test_fixture";
   const calls = [];
+  const emails = [];
+  let mailFailure = true;
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url === "https://api.resend.com/emails") {
+      emails.push({key: options.headers["idempotency-key"], data:JSON.parse(options.body)});
+      return mailFailure ? Response.json({}, {status:503}) : Response.json({id:"email_fixture"});
+    }
+    if (url.endsWith("/line_items?limit=100")) return Response.json({data:[
+      {description:"Perfume 03",quantity:1,amount_total:3980,currency:"jpy"},
+      {description:"Yadom 13",quantity:2,amount_total:2400,currency:"jpy"},
+    ],has_more:false});
+    if (url.includes("?expand")) return Response.json({
+      id:sessionId,livemode:false,client_reference_id:id,metadata:{shop:"saw"},
+      payment_status:"paid",currency:"jpy",amount_subtotal:6380,amount_total:6880,
+      total_details:{amount_shipping:500},customer_details:{email:"buyer@example.com"},
+      payment_intent:{latest_charge:{receipt_url:"https://pay.stripe.com/receipts/test-fixture"}},
+    });
     calls.push({url, ...options});
     return Response.json({id:sessionId,url:checkoutUrl,expires_at:Math.floor(Date.now()/1000)+16000});
   });
@@ -74,6 +104,7 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   assert.equal((await send("checkout.session.completed","paid",{live:true})).status,200);
   assert.equal((await send("checkout.session.completed","unpaid")).status,200);
   assert.equal(await status(),"pending");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_emails").get().n,0);
   await send("checkout.session.async_payment_failed","unpaid");
   assert.equal(await status(),"failed");
   await send("checkout.session.async_payment_succeeded","paid");
@@ -81,4 +112,26 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   await send("checkout.session.expired","unpaid");
   assert.equal(await status(),"paid");
   assert.equal((await start(cart)).status,409);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_emails").get().n,1);
+
+  const mailEnv = {...env, RESEND_API_KEY:"fixture", ORDER_MAIL_FROM:"saw <orders@example.com>"};
+  await worker.scheduled({},mailEnv);
+  assert.equal(emails.length,0,"Sandbox must have a dedicated test recipient");
+  mailEnv.ORDER_MAIL_TEST_TO = "test@example.com";
+  await Promise.all([worker.scheduled({},mailEnv),worker.scheduled({},mailEnv)]);
+  assert.equal(emails.length,1);
+  assert.equal(sqlite.prepare("SELECT state FROM order_emails").get().state,"pending");
+  assert.deepEqual(emails[0].data.to,["test@example.com"]);
+  assert.match(emails[0].data.text,/Perfume 03 × 1/);
+  assert.match(emails[0].data.text,/¥6,880/);
+  assert.match(emails[0].data.text,/https:\/\/pay\.stripe\.com\/receipts\/test-fixture/);
+  mailFailure = false;
+  sqlite.exec("UPDATE order_emails SET next_attempt_at = 0");
+  await worker.scheduled({},mailEnv);
+  assert.equal(emails.length,2);
+  assert.equal(emails[0].key,emails[1].key);
+  assert.equal(sqlite.prepare("SELECT state FROM order_emails").get().state,"sent");
+  await send("checkout.session.completed","paid");
+  await worker.scheduled({},mailEnv);
+  assert.equal(emails.length,2);
 });

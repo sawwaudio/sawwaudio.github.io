@@ -1,5 +1,7 @@
 // 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。
 // saw Stripe Checkout. The product master is the source of prices.
+import {sendDueOrderEmails} from "./order-email.mjs";
+
 const PRICES = {"yadom-13": 1200, "yadom-14": 1200, "yadom-15": 1200, "yadom-16": 1200, "yadom-17": 1200, "yadom-18": 1200, "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480};
 const NAMES = {"yadom-13": "YADOM PREMIUM 13 SLEEP", "yadom-14": "YADOM PREMIUM 14 FOCUS", "yadom-15": "YADOM PREMIUM 15 GROUND", "yadom-16": "YADOM PREMIUM 16 ELEGANCE", "yadom-17": "YADOM PREMIUM 17 ENERGIZE", "yadom-18": "YADOM PREMIUM 18 APPETITE", "perfume-01": "PERFUME 01 NIGHT", "perfume-02": "PERFUME 02 MORNING", "perfume-03": "PERFUME 03 PERFUME", "perfume-04": "PERFUME 04 DEEP FOREST"};
 const SHIPPING = 500;
@@ -123,15 +125,28 @@ async function stripeWebhook(req, env, live) {
   if (!order?.stripe_session || order.stripe_session !== session.id) return json({error: "order_unavailable"}, 503);
 
   // Atomic and safe to replay. Unpaid/delayed/older events cannot overwrite payment.
-  await env.ORDERS.prepare(`
+  const now = Math.floor(Date.now() / 1000);
+  const update = env.ORDERS.prepare(`
     UPDATE orders SET status = ?, updated_at = ?
     WHERE id = ? AND stripe_session = ? AND status != ?
       AND (status = 'pending' OR (? = 'paid' AND status IN ('failed', 'expired')))
-  `).bind(status, Math.floor(Date.now() / 1000), id, session.id, status, status).run();
+  `).bind(status, now, id, session.id, status, status);
+  if (status === "paid") {
+    const enqueue = env.ORDERS.prepare(`
+      INSERT OR IGNORE INTO order_emails (order_id, livemode, next_attempt_at) VALUES (?, ?, ?)
+    `).bind(id, Number(live), now);
+    await env.ORDERS.batch([update, enqueue]);
+  } else {
+    await update.run();
+  }
   return json({received: true});
 }
 
 export default {
+  async scheduled(_controller, env) {
+    await sendDueOrderEmails(env, API_VERSION);
+  },
+
   async fetch(req, env) {
     const live = env.CHECKOUT_MODE === "live";
     const mode = live ? "live" : "test";
