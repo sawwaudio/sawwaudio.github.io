@@ -223,6 +223,42 @@ def grid(cat):
     return f'<div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(p) for p in items)}</div>'
 
 
+def scent_explorer():
+    tabs = []
+    panels = []
+    for index, product in enumerate(PRODUCTS):
+        key = pid(product)
+        name = product["theme"] if product["category"] == "yadom" else product["name"]
+        label = e(plabel(product))
+        panels.append(f"""<article class="scent-panel" id="scent-{key}">
+<div class="scent-image vis">{visual(product)}</div>
+<div class="scent-copy">
+<p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
+<h3>{e(name)}</h3>
+<p class="scent-theme">{e(product["themeJa"])}</p>
+<p>{e(product["description"])}</p>
+<p class="scent-scene">{e(product["scene"])}</p>
+<div class="scent-action"><span class="scent-price">{yen(product["price"])} <small>税込</small></span>
+<a class="btn" href="{purl(product)}" aria-label="{label} の詳細を見る">詳しく見る <span aria-hidden="true">↗</span></a></div>
+</div></article>""")
+        thumbnail = product_image_url(product)
+        image = f'<img src="{e(thumbnail)}" alt="" loading="lazy" width="48" height="48">' if thumbnail else ""
+        tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
+{image}<span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
+    return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
+<div class="sec-hd"><div><h2 class="h2" id="explore-title">香りを選ぶ。</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
+<div class="scent-explorer" data-scent-explorer>
+<div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
+<div class="scent-panels">{"".join(panels)}</div>
+</div></div></section>"""
+
+
+def next_pages(links):
+    cards = "".join(f'<a class="next-card" href="{e(url)}"><span><strong>{e(title)}</strong><small>{e(detail)}</small></span><span aria-hidden="true">↗</span></a>'
+                    for url, title, detail in links)
+    return f'<nav class="next-pages" aria-label="関連ページ"><div class="wrap"><h2 class="h2">もう少し、見てみる。</h2><div class="next-grid">{cards}</div></div></nav>'
+
+
 def product_ld(p):
     d = {"@context": "https://schema.org", "@type": "Product", "name": f"saw {plabel(p)}", "sku": f"saw-{pid(p)}",
          "brand": {"@type": "Brand", "name": "saw"}, "description": p["description"], "category": p["series"],
@@ -242,8 +278,8 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
 
 def build_home():
     acts = [a for a in S["activities"] if a["area"] == "scent"]
-    act_list = "".join(f'<li><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p class="note" style="margin:4px 0 0">{e(a["text"])}</p></li>' for a in acts[:5])
-    mixes = "".join(f'<li><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3><span class="tag">{e(m["type"])}</span></div><p class="note" style="margin:4px 0 0">{e(m["text"])}</p><div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a></div></li>' for m in S["mixes"])
+    act_list = "".join(f'<li><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p class="note" style="margin:4px 0 0">{e(a["text"])}</p><div class="links"><a href="{BASE}activities/#{e(a["id"])}">活動の詳細を見る <span class="vh">（{e(a["title"])}）</span></a></div></li>' for a in acts[:5])
+    mixes = "".join(f'<li><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3><span class="tag">{e(m["type"])}</span></div><p class="note" style="margin:4px 0 0">{e(m["text"])}</p><div class="links"><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香りを見る <span class="vh">（{e(m["title"])}）</span></a><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a></div></li>' for m in S["mixes"])
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
@@ -254,29 +290,26 @@ def build_home():
 <p class="hero-en">{e(S["taglineEn"])}</p>
 <h1 id="home-title"><span class="hero-logo">saw</span><span class="hero-tag">{e(S["tagline"])}</span></h1>
 <p class="lead">{e(S["description"])}</p>
-<div class="hero-cta"><a class="btn" href="{BASE}products/">商品を見る</a><a class="btn ghost" href="{e(S["social"][0]["url"])}" rel="noopener">Instagram</a></div>
+<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="{BASE}products/">商品一覧</a></div>
 </div>
 {editorial_photo(photos["hero"], hero=True)}
 </div></section>
 
-<nav class="home-index wrap" aria-label="トップページの目次">
-<a href="#yadom">Yadom</a><a href="#perfume">Perfume</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a>
-</nav>
+<nav class="home-index" aria-label="トップページの目次"><div class="wrap">
+<a href="#explore">Products</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a>
+</div></nav>
+
+{scent_explorer()}
 
 <section class="sec intro"><div class="wrap split">
 <div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
 <div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
 
-<section class="sec" id="yadom"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h-en">YADOM</h2><p class="lead">香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</p></div><a class="more" href="{BASE}products/yadom/">All Yadom</a></div>
-{grid("yadom")}
-</div></section>
-
-<section class="sec" id="perfume"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h-en">PERFUME</h2><p class="lead">植物由来の原料だけでつくる、空間と雰囲気を変える香り。</p></div><a class="more" href="{BASE}products/perfume/">All Perfume</a></div>
-{grid("perfume")}
-</div></section>
+<nav class="home-categories" aria-label="商品の種類"><div class="wrap next-grid">
+<a class="next-card" id="yadom" href="{BASE}products/yadom/"><span><strong>YADOM</strong><small>香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</small></span><span aria-hidden="true">↗</span></a>
+<a class="next-card" id="perfume" href="{BASE}products/perfume/"><span><strong>PERFUME</strong><small>植物由来の原料だけでつくる、空間と雰囲気を変える香り。</small></span><span aria-hidden="true">↗</span></a>
+</div></nav>
 
 <section class="sec editorial" id="space"><div class="wrap split">
 {editorial_photo(photos["space"])}
@@ -323,10 +356,11 @@ def build_products():
     il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": CANONICAL + purl(p).replace(BASE, "", 1), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
     c = f"""{crumbs([("Home", BASE), ("Products", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">公開中の商品は Yadom Premium 6種と Perfume 4種です。価格はすべて税込。</p></div></section>
-<section class="sec"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">YADOM PREMIUM</h2><a class="more" href="{BASE}products/yadom/">Yadom</a></div>{grid("yadom")}</div></section>
-<section class="sec"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">PERFUME</h2><a class="more" href="{BASE}products/perfume/">Perfume</a></div>{grid("perfume")}</div></section>
-<section class="sec"><div class="wrap"><h2 class="h2">くらべる</h2>{compare("yadom")}<div style="height:28px"></div>{compare("perfume")}</div></section>
+<section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">公開中の商品は Yadom Premium 6種と Perfume 4種です。価格はすべて税込。</p>
+<nav class="hero-cta" aria-label="商品一覧の目次"><a class="btn ghost small" href="#yadom">ヤードム</a><a class="btn ghost small" href="#perfume">香水</a><a class="btn ghost small" href="#compare">原料・価格を比較</a></nav></div></section>
+<section class="sec" id="yadom"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">YADOM PREMIUM</h2><a class="more" href="{BASE}products/yadom/">Yadom</a></div>{grid("yadom")}</div></section>
+<section class="sec" id="perfume"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">PERFUME</h2><a class="more" href="{BASE}products/perfume/">Perfume</a></div>{grid("perfume")}</div></section>
+<section class="sec" id="compare"><div class="wrap"><h2 class="h2">原料・価格をくらべる</h2>{compare("yadom")}<div style="height:28px"></div>{compare("perfume")}</div></section>
 """
     page("products/", "Products", "saw の公開商品一覧。Yadom Premium 13〜18（各¥1,200）と Perfume 01〜04。", "products/", c, jsonld=[il])
 
@@ -368,8 +402,9 @@ def build_product(p):
     series = "YADOM PREMIUM" if cat == "yadom" else "PERFUME"
     others = [q for q in PRODUCTS if q["category"] == cat and q is not p]
     mixes = [m for m in S["mixes"] if pid(p) in m["pairs"]]
-    pair = "".join(f'<li><a href="{BASE}space/sound/#{m["id"]}">{e(m["no"])} {e(m["title"])}</a></li>' for m in mixes)
-    pair_html = f'<h2>PAIRS WITH</h2><ul class="chips">{pair}</ul>' if pair else ""
+    related = [(f'{BASE}?scent={pid(p)}#explore', "香りを見比べる", "この香りから、ほかの商品へ切り替える。")]
+    related += [(f'{BASE}space/sound/#{m["id"]}', f'{m["no"]} {m["title"]}', "この香りに合わせた DJ Mix。") for m in mixes]
+    related.append((f"{BASE}research/", "植物と香りの研究", "メンソール、伊予柑、からだの観察。"))
     cr = [("Home", BASE), ("Products", BASE + "products/"), (series.title(), f"{BASE}products/{cat}/"), (f"{p['sku']} {heading}", None)]
     c = f"""{crumbs(cr)}
 <div class="wrap"><article class="pd">
@@ -388,9 +423,9 @@ def build_product(p):
 <h2>INGREDIENTS</h2><ul class="chips">{ing}</ul>
 <h2>HOW TO USE</h2><ol class="steps">{usage}</ol>
 <h2>CAUTION</h2><ul class="note" style="padding-left:1.2em;margin:0">{caut}</ul>
-{pair_html}
 </div>
 </article></div>
+{next_pages(related)}
 <section class="sec"><div class="wrap"><div class="sec-hd"><h2 class="h2">ほかの{series.title()}</h2><a class="more" href="{BASE}products/{cat}/">All</a></div>
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
 """
@@ -415,6 +450,11 @@ def build_space():
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
 <div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space">空間の香りを相談する</a></div></section>
 """
+    c += next_pages([
+        (f"{BASE}space/popup/", "ポップアップ", "DJ や香りの演出を組み合わせた出店。"),
+        (f"{BASE}space/sound/", "音と香り", "香りと組み合わせて聴く DJ Mix。"),
+        (f"{BASE}activities/", "活動実績", "出店や共同制作をたどる。"),
+    ])
     page("space/", "Scent for Space", "saw の香りによる空間演出。縛華外伝、MAVERICK、SONIC BOOM、WATERMELON などの実績と料金の目安。", "space/", c)
 
     mixes = ""
@@ -431,6 +471,10 @@ def build_space():
 <div><span class="kicker">NATURE AS AN INSTRUMENT</span><h2 class="h2">saww audio ecosystem</h2><p>世界中で録られた生き物と自然環境の実録音を、楽器のように組み合わせて鳴らすアプリ。上のMixはその試作から生まれました。</p>
 <div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a><a href="https://www.instagram.com/saww_audio_ecosystem/" rel="noopener">Instagram @saww_audio_ecosystem</a></div></div></div></section>
 """
+    c += next_pages([
+        (f"{BASE}#explore", "香りを選ぶ", "ヤードムと香水を、使う場面から見比べる。"),
+        (f"{BASE}space/popup/", "ポップアップ", "音と香りを組み合わせた出店。"),
+    ])
     page("space/sound/", "Sound", "saw の音楽・Sound活動。DJ Mix #0101 From Furniture to Ambient、#0401 畏 Osore、saww audio ecosystem。", "space/", c)
 
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Pop-up", None)])}
@@ -460,6 +504,11 @@ def build_research():
 <section class="sec"><div class="wrap split"><div><span class="kicker">03 — BODY RESEARCH</span><h2 class="h2">{e(S["body"]["title"])}</h2><p>{e(S["body"]["text"])}</p><a class="more" href="{BASE}research/body/">Body Research</a></div>
 <div><span class="kicker">04 — ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">Profile</a></div></div></section>
 """
+    c += next_pages([
+        (f"{BASE}products/yadom/", "ヤードム", "持ち歩ける香りの6種。"),
+        (f"{BASE}activities/#iyokan", "伊予柑 Yadom", "原料づくりから始まった活動を読む。"),
+        (f"{BASE}space/", "空間の香り", "香りを使った空間演出の事例へ。"),
+    ])
     page("research/", "Research", "saw の植物研究と商品開発。メンソール（TRPM8）、伊予柑 Yadom、Body Research。効能はうたいません。", "research/", c)
 
     b = S["body"]

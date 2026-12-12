@@ -37,3 +37,56 @@ var cf=document.querySelector("[data-contact]");
 if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(location.search).get("type");if(qt&&sel){var m={stockist:"WHOLESALE",product:"PRODUCT / OEM",general:"GENERAL"};var v=(m[qt]||qt).toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value.toUpperCase()===v)sel.value=o.value})}
  cf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(cf);var body=["お名前: "+f.get("name"),"メール: "+f.get("email"),"ご依頼種別: "+f.get("type"),"EARLY PARTNER: "+f.get("early"),"","内容:",f.get("message")].join("\n");location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【お問い合わせ】"+f.get("type"))+"&body="+encodeURIComponent(body)})}
 })();
+
+// 香りのガイド。JavaScript が使えない場合はすべての商品を順番に表示する。
+(() => {
+  const explorer = document.querySelector("[data-scent-explorer]");
+  if (!explorer) return;
+
+  const tablist = explorer.querySelector('[role="tablist"]');
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  let selected = 0;
+
+  function select(index, focus = false, reveal = true) {
+    selected = index;
+    tabs.forEach((tab, position) => {
+      const active = index === position;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[position].hidden = !active;
+    });
+    const tab = tabs[index];
+    if (focus) tab.focus({preventScroll: true});
+    if (!reveal) return;
+    const bounds = tab.getBoundingClientRect();
+    const rail = tablist.getBoundingClientRect();
+    if (bounds.left < rail.left || bounds.right > rail.right) {
+      tablist.scrollLeft += bounds.left - rail.left - (rail.width - bounds.width) / 2;
+    }
+  }
+
+  const requested = new URLSearchParams(window.location.search).get("scent");
+  const initial = panels.findIndex(panel => panel.id === "scent-" + requested);
+  panels.forEach((panel, index) => {
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tabs[index].id);
+    panel.tabIndex = 0;
+    tabs[index].addEventListener("click", () => select(index));
+  });
+  tablist.hidden = false;
+  select(Math.max(initial, 0), false, initial > 0);
+
+  tablist.addEventListener("keydown", event => {
+    const destinations = {
+      ArrowRight: (selected + 1) % tabs.length,
+      ArrowLeft: (selected + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const next = destinations[event.key];
+    if (typeof next !== "number") return;
+    event.preventDefault();
+    select(next, true);
+  });
+})();
