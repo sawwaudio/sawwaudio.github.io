@@ -62,7 +62,7 @@ class SawPreview(unittest.TestCase):
         for name in ("menthol", "mentha"):
             self.assertTrue((SAW / f"assets/research/{name}.webp").is_file())
             self.assertIn(f'src="/saw/assets/research/{name}.webp"', (SAW / "research/index.html").read_text())
-        self.assertIn('class="ig-embed"', (SAW / "activities/index.html").read_text())
+        self.assertIn('class="ig-win"', (SAW / "activities/index.html").read_text())
         self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
         self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
 

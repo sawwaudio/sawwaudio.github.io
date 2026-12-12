@@ -118,3 +118,31 @@ if (navigationMenu) {
     menuSummary.focus();
   });
 }
+/* 目次バー：いま見ている場所を光らせ、バー自体も横に追従させる */
+(function(){
+  var nav = document.querySelector("[data-toc]");
+  if (!nav) return;
+  var row = nav.querySelector(".wrap");
+  var links = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+  var map = {};
+  links.forEach(function(a){ var t = document.getElementById(a.getAttribute("href").slice(1)); if (t) map[t.id] = a; });
+  var current = null;
+  function set(id){
+    if (id === current) return; current = id;
+    links.forEach(function(a){ a.removeAttribute("aria-current"); });
+    var a = map[id]; if (!a) return;
+    a.setAttribute("aria-current", "true");
+    var x = a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, x), behavior: "smooth" });
+  }
+  var ids = links.map(function(a){ return a.getAttribute("href").slice(1); }).filter(function(id){ return map[id]; });
+  var tick = false;
+  function spy(){
+    tick = false;
+    var line = 150, hit = null;
+    ids.forEach(function(id){ if (document.getElementById(id).getBoundingClientRect().top <= line) hit = id; });
+    if (hit) set(hit); else { current = null; links.forEach(function(a){ a.removeAttribute("aria-current"); }); }
+  }
+  window.addEventListener("scroll", function(){ if (!tick) { tick = true; requestAnimationFrame(spy); } }, { passive: true });
+  spy();
+})();
