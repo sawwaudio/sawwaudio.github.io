@@ -80,6 +80,15 @@ class SawPreview(unittest.TestCase):
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 
+    def test_official_line_contact(self):
+        line_url = build_saw.S["contact"]["lineUrl"]
+        button = f'<a class="btn" href="{line_url}" rel="noopener">LINEで問い合わせる</a>'
+        for path in (SAW / "index.html", SAW / "contact/index.html"):
+            self.assertIn(button, path.read_text())
+        product = (SAW / "products/yadom/13/index.html").read_text()
+        self.assertIn(f'<a href="{line_url}" rel="noopener">LINEで問い合わせる</a>', product)
+        self.assertIn('data-contact', (SAW / "contact/index.html").read_text())
+
     def test_production_gate_runs_before_generation(self):
         with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "SALES_ENABLED", True), patch.object(build_saw, "clean") as clean:
             with patch.dict(build_saw.S["sales"], taxIncluded=None):
