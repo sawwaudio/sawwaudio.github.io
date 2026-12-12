@@ -10,12 +10,14 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 """
 import json, html, os, re, shutil
 from pathlib import Path
+from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
 BASE = "/saw/"
 CANONICAL = "https://saw-saww-official.com/"
 STAGING = True
+SITE_URL = f"https://sawwaudio.github.io{BASE}" if STAGING else CANONICAL
 YEAR = 2026
 
 P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))
@@ -44,6 +46,11 @@ def plabel(p):
 
 def img_of(p):
     return p["images"][0] if p.get("images") else None
+
+
+def product_image_url(p, base=BASE):
+    image = img_of(p)
+    return urljoin(base, image["src"]) if image else None
 
 
 # ───────── 植物の幾何学パターン（葉脈・細胞） ─────────
@@ -90,7 +97,7 @@ NAV = [("products/", "Products", "商品"), ("space/", "Space", "空間・音"),
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False):
     canon = CANONICAL + path
     full = title if title.startswith("saw") else f"{title} | saw"
-    og_img = og_image or (CANONICAL + "assets/og.png" if not STAGING else f"https://sawwaudio.github.io{BASE}assets/og.png")
+    og_img = og_image or urljoin(SITE_URL, "assets/og.png")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
     return f"""<!doctype html>
@@ -189,7 +196,7 @@ def page(path, title, desc, active, content, **kw):
 def visual(p, big=False):
     im = img_of(p)
     if im:
-        return f'<img src="{e(im["src"])}" alt="{e(im["alt"])}" loading="lazy" decoding="async" width="800" height="1000">'
+        return f'<img src="{e(product_image_url(p))}" alt="{e(im["alt"])}" loading="lazy" decoding="async" width="800" height="1000">'
     light = p.get("color") == "White"
     return (f'<div class="tile{" light" if light else ""}" style="background:{p["colorHex"]}" role="img" aria-label="{e(plabel(p))}（{e(p["color"] or "")}）">'
             f'<span class="cap">YADOM PREMIUM</span>{mol_svg()}<span class="big">{p["sku"]}</span><span class="cap">{e(p["theme"])} · {e((p["color"] or "").upper())}</span></div>')
@@ -214,8 +221,9 @@ def product_ld(p):
          "url": CANONICAL + purl(p).replace(BASE, "", 1),
          "offers": {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": CANONICAL + purl(p).replace(BASE, "", 1),
                     "seller": {"@type": "Organization", "name": "saw"}}}
-    if img_of(p):
-        d["image"] = [img_of(p)["src"]]
+    image_url = product_image_url(p, SITE_URL)
+    if image_url:
+        d["image"] = [image_url]
     return d
 
 
@@ -372,7 +380,7 @@ def build_product(p):
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
 """
     desc = f"saw {label}（{p['themeJa']}）{yen(p['price'])}（税込）。{p['description']}"
-    og = img_of(p)["src"] if img_of(p) else None
+    og = product_image_url(p, SITE_URL)
     page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], og_image=og)
 
 
@@ -653,7 +661,7 @@ def redirect_html(to):
 
 def catalog_js():
     items = [{"id": pid(p), "sku": p["sku"], "label": plabel(p), "price": p["price"], "sort": p["sortOrder"], "url": purl(p),
-              "color": p["colorHex"], "img": img_of(p)["src"] if img_of(p) else None} for p in PRODUCTS]
+              "color": p["colorHex"], "img": product_image_url(p)} for p in PRODUCTS]
     data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"], "checkout": S["sales"].get("checkoutEndpoint"), "products": items}
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 

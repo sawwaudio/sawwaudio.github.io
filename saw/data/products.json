@@ -24,7 +24,12 @@
       "notes": null,
       "description": "ラベンダーとイランイラン3rdを軸に、樹脂とスパイスを重ねた夜の香り。",
       "scene": "就寝の30分ほど前に、枕元やベッドのそばで。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-13.webp",
+          "alt": "saw ヤードム 13 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 13,
@@ -59,7 +64,12 @@
       "notes": null,
       "description": "和種ハッカとバジル、ユーカリ、ローズマリーを重ねた、すっきりとしたハーブの香り。",
       "scene": "作業や勉強を始める前、気分を切り替えたいときに。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-14.webp",
+          "alt": "saw ヤードム 14 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 14,
@@ -93,7 +103,12 @@
       "notes": null,
       "description": "ヒバとフランキンセンスを土台に、クローブとジュニパーを重ねた木と樹脂の香り。",
       "scene": "移動の合間や、ひと息ついて足元を整えたいときに。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-15.webp",
+          "alt": "saw ヤードム 15 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 15,
@@ -128,7 +143,12 @@
       "notes": null,
       "description": "プルメリアとゼラニウム、イランイラン1stを中心にした花の香り。",
       "scene": "出かける前や、人に会う前に。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-16.webp",
+          "alt": "saw ヤードム 16 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 16,
@@ -162,7 +182,12 @@
       "notes": null,
       "description": "ベルガモットとレモングラス、プチグレンを重ねた明るい香り。",
       "scene": "朝の支度や、午後に気分を上げたいときに。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-17.webp",
+          "alt": "saw ヤードム 17 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 17,
@@ -195,7 +220,12 @@
       "notes": null,
       "description": "グレープフルーツとキンモクセイを、パチュリとゼラニウムで支えた香り。",
       "scene": "食事の前後に、気分を切り替える香りとして。",
-      "images": [],
+      "images": [
+        {
+          "src": "assets/products/yadom-18.webp",
+          "alt": "saw ヤードム 18 のボトルと植物画（イメージ）"
+        }
+      ],
       "purchaseUrl": null,
       "published": true,
       "sortOrder": 18,
@@ -228,6 +258,10 @@
       "description": "一日の終わりに、枕や寝具のまわりの空気を夜へ切り替える香り。",
       "scene": "寝る前の寝室、枕・布団のまわりに。",
       "images": [
+        {
+          "src": "assets/products/perfume-01.webp",
+          "alt": "saw 香水 01 のボトルと植物画（イメージ）"
+        },
         {
           "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/d24d08a2efc0bddab5ecac59a1f899d1.jpeg",
           "alt": "saw Perfume 01 NIGHT のボトル"
@@ -265,6 +299,10 @@
       "description": "朝や、気分を切り替えたいときのためのミントとハーブの香り。",
       "scene": "朝の部屋、デスクまわり、出かける前に。",
       "images": [
+        {
+          "src": "assets/products/perfume-02.webp",
+          "alt": "saw 香水 02 のボトルと植物画（イメージ）"
+        },
         {
           "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/b3503a5230fac03786498a03941c5f11.jpeg",
           "alt": "saw Perfume 02 MORNING のボトル"
@@ -326,6 +364,10 @@
       "scene": "衣服や身のまわりに。自分のための香りとして。",
       "images": [
         {
+          "src": "assets/products/perfume-03.webp",
+          "alt": "saw 香水 03 のボトルと植物画（イメージ）"
+        },
+        {
           "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/4fb47100a31580fda00ef06d7bc34bc8.jpeg",
           "alt": "saw Perfume 03 のボトル"
         }
@@ -362,6 +404,10 @@
       "description": "クローブとティーツリー、アトラスシダーを重ねた、深い森の香り。",
       "scene": "玄関、キッチン、タオルや靴のまわりなど、空気を変えたい場所に。",
       "images": [
+        {
+          "src": "assets/products/perfume-04.webp",
+          "alt": "saw 香水 04 のボトルと植物画（イメージ）"
+        },
         {
           "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/03ae5fdad45af98a1279021f33e0710f.jpeg",
           "alt": "saw Perfume 04 のボトル"
