@@ -332,19 +332,46 @@ def featured_film():
 </figure>"""
 
 
-def instagram_post_url(a):
-    """活動の最初の Instagram 投稿URL（/p/ か /reel/）。なければ None。"""
+def instagram_post_urls(a):
+    """活動に紐づく Instagram 投稿・リールのURLを順に返す。"""
     for l in a.get("links", []):
         m = re.fullmatch(r"https://www\.instagram\.com(/(?:p|reel)/[\w-]+)/?", l["url"])
         if m:
-            return f"https://www.instagram.com{m.group(1)}/"
-    return None
+            yield f"https://www.instagram.com{m.group(1)}/"
 
 
-def ig_tile(post, title):
+def instagram_post_url(a):
+    return next(instagram_post_urls(a), None)
+
+
+def ig_tile(post, title, linked=False):
     """Instagram の埋め込みを「アカウント行＋写真」だけの窓で切り取る。高さは幅から決まるので巨大にならない。"""
+    focus = ' tabindex="-1"' if linked else ""
+    link = (f'<a class="ig-open" href="{e(post)}" rel="noopener" aria-label="Instagramで開く：{e(title)}"></a>'
+            if linked else "")
     return (f'<div class="ig"><div class="ig-win"><iframe src="{e(post)}embed/" title="Instagram：{e(title)}" loading="lazy" '
-            f'scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>')
+            f'scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen{focus}></iframe>{link}</div></div>')
+
+
+def home_instagram_rail():
+    by_id = {a["id"]: a for a in S["activities"]}
+    featured = S["featuredInstagram"]
+    activities = [by_id[key] for key in featured] + [a for a in S["activities"] if a["id"] not in featured]
+    posts = {}
+    for a in activities:
+        for url in instagram_post_urls(a):
+            posts.setdefault(url, a)
+    if not posts:
+        return ""
+    cards = "".join(act_card(a, id_prefix="instagram-", post=url) for url, a in posts.items())
+    return f"""<div class="instagram-rail" data-instagram-rail>
+<div class="instagram-rail-tools"><p class="note">横にスライドして投稿を見る</p>
+<div class="instagram-rail-buttons" data-rail-buttons hidden>
+<button type="button" aria-controls="instagram" aria-label="前のInstagram投稿" data-rail-prev>←</button>
+<button type="button" aria-controls="instagram" aria-label="次のInstagram投稿" data-rail-next>→</button>
+</div></div>
+<div class="act-grid instagram-track" id="instagram" role="region" aria-label="Instagramの投稿" tabindex="0">{cards}</div>
+</div>"""
 
 
 def toc(items, label="このページの目次"):
@@ -378,10 +405,6 @@ def build_home():
 {product_image_markup(image, "(min-width: 1200px) 295px, (min-width: 980px) 26vw, 46vw", decorative=True, eager=True)}
 <div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
 </a>""")
-    by_id = {a["id"]: a for a in S["activities"]}
-    featured_activities = [by_id[key] for key in S["featuredInstagram"]]
-    other_activities = "".join(f'<a href="{BASE}activities/#{e(a["id"])}">{e(a["title"])}</a>'
-                               for a in S["activities"] if a["id"] not in S["featuredInstagram"])
     mixes = "".join(f"""<li class="home-mix">
 {mix_artwork(m)}
 <div><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3></div>
@@ -433,8 +456,7 @@ def build_home():
 
 <section class="sec" id="activities"><div class="wrap">
 <div class="sec-hd"><h2 class="h-en">ACTIVITIES</h2><a class="more" href="{BASE}activities/">All Activities</a></div>
-<div class="act-grid rail-sp wide" id="instagram">{"".join(act_card(a, id_prefix="featured-") for a in featured_activities)}</div>
-<nav class="chips" aria-label="ほかの活動"><span>ほかの活動</span>{other_activities}</nav>
+{home_instagram_rail()}
 </div></section>
 
 <section class="sec" id="business"><div class="wrap">
@@ -576,11 +598,12 @@ def build_product(p):
     page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], og_image=og)
 
 
-def act_card(a, id_prefix=""):
+def act_card(a, id_prefix="", post=None):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a.get("links", []))
-    post = instagram_post_url(a)
-    tile = ig_tile(post, a["title"]) if post else ""
-    return (f'<article id="{e(id_prefix + a["id"])}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
+    url = post or instagram_post_url(a)
+    tile = ig_tile(url, a["title"], linked=post is not None) if url else ""
+    card_id = "-".join(post.rstrip("/").rsplit("/", 2)[-2:]) if post else a["id"]
+    return (f'<article id="{e(id_prefix + card_id)}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
             f'<span class="tag">{e(a["kind"])}</span><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
             f'{f"<div class=links>{links}</div>" if links else ""}</div></article>')
 

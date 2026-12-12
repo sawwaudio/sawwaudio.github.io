@@ -80,6 +80,17 @@ class SawPreview(unittest.TestCase):
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 
+    def test_home_instagram_rail_contains_all_confirmed_posts(self):
+        home = (SAW / "index.html").read_text()
+        section = home.split('<section class="sec" id="activities">', 1)[1].split("</section>", 1)[0]
+        expected = {url for activity in build_saw.S["activities"] for url in build_saw.instagram_post_urls(activity)}
+        embeds = re.findall(r'<iframe src="(https://www\.instagram\.com/[^"]+/)embed/"', section)
+        self.assertEqual(len(embeds), len(expected))
+        self.assertEqual(set(embeds), expected)
+        self.assertNotIn("ほかの活動", section)
+        for url in expected:
+            self.assertIn(f'class="ig-open" href="{url}"', section)
+
     def test_official_line_contact(self):
         line_url = build_saw.S["contact"]["lineUrl"]
         button = f'<a class="btn" href="{line_url}" rel="noopener">LINEで問い合わせる</a>'
