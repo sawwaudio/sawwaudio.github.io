@@ -84,7 +84,7 @@
 
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = "/assets/language-menu.css";
+  stylesheet.href = "/assets/language-menu.css?v=2";
   document.head.append(stylesheet);
   slot.replaceWith(details);
 
