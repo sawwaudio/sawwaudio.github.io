@@ -71,6 +71,11 @@ class SawPreview(unittest.TestCase):
         self.assertIn('class="ig-win"', (SAW / "activities/index.html").read_text())
         self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
         self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
+        ssa = build_saw.S["soundArcheology"]
+        self.assertIn('href="/saw/space/sound/#sound-archeology">SSAについて', home)
+        sound = (SAW / "space/sound/index.html").read_text().split('id="sound-archeology"', 1)[1]
+        self.assertIn(f'href="{ssa["url"]}" rel="noopener">SSA公式サイト', sound)
+        self.assertIn(f'href="{ssa["instagram"]["url"]}" rel="noopener">Instagram', sound)
 
     def test_sae_homepage_referrals(self):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):

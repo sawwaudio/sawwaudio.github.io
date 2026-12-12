@@ -91,6 +91,17 @@
     }
   ],
   "featuredInstagram": ["bakuka", "sonic-boom", "iyokan"],
+  "soundArcheology": {
+    "name": "sound archeology",
+    "tagline": "音の叡智で遊ぶ。",
+    "summary": "クラシックの名曲を、実際に録音された楽器の音で鳴らし、編曲できるブラウザーアプリ。",
+    "description": "著作権の切れたクラシックの楽譜を開き、弦楽器やピアノなどの実録音で演奏できます。音や編成を変えたり、エフェクトを重ねたりして、自分の解釈で曲をつくれます。",
+    "url": "https://sawwaudio.github.io/sound-archeology/home.html",
+    "instagram": {
+      "handle": "@saww_sound_archeology",
+      "url": "https://www.instagram.com/saww_sound_archeology/"
+    }
+  },
   "mixes": [
     {
       "id": "furniture-to-ambient-0101",
