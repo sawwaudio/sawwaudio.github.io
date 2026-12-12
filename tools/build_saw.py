@@ -18,7 +18,7 @@ BASE = "/saw/"
 CANONICAL = f"https://sawwaudio.github.io{BASE}"
 SANDBOX_CHECKOUT_URL = os.environ.get("SAW_SANDBOX_CHECKOUT_URL", "")
 STAGING = bool(SANDBOX_CHECKOUT_URL)
-SALES_ENABLED = False
+SALES_ENABLED = True
 YEAR = 2026
 
 P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))

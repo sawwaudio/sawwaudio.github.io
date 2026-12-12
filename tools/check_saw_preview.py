@@ -37,13 +37,20 @@ class SawPreview(unittest.TestCase):
         for path in SAW.rglob("*.html"):
             self.assertNotRegex(path.read_text(), r"(?i)\bCBD\b")
 
-    def test_preview_cart_and_body_page(self):
-        catalog = (SAW / "assets/catalog.js").read_text()
+    def test_cart_and_body_page(self):
+        catalog = (SAW / "assets/catalog.js").read_text().split("window.SAW_CATALOG=", 1)[1]
+        data = json.loads(catalog.strip().removesuffix(";"))
         cart = (SAW / "cart/index.html").read_text()
         body = (SAW / "research/body/index.html").read_text()
-        self.assertIn('"preview": true, "checkout": null', catalog)
-        self.assertIn("注文・決済はできません", cart)
-        self.assertNotIn("data-order", cart)
+        sales_open = build_saw.SALES_ENABLED and not build_saw.STAGING
+        self.assertEqual(data["preview"], not sales_open)
+        self.assertEqual(data["checkout"], build_saw.checkout_endpoint())
+        if data["checkout"]:
+            self.assertIn("data-checkout hidden>", cart)
+            self.assertIn("Stripeの決済ページ", cart)
+        else:
+            self.assertIn("注文・決済はできません", cart)
+            self.assertNotIn("data-checkout", cart)
         self.assertNotIn("予約・相談する", body)
         self.assertIn('name="robots" content="noindex,nofollow"', body)
 
@@ -56,7 +63,10 @@ class SawPreview(unittest.TestCase):
         robots = (ROOT / "robots.txt").read_text()
         self.assertIn(f"Sitemap: {PUBLIC_URL}sitemap.xml", robots)
         self.assertIn('Sitemap: https://sawwaudio.github.io/sitemap.xml', robots)
-        self.assertNotIn('"offers"', product)
+        if build_saw.SALES_ENABLED and not build_saw.STAGING:
+            self.assertIn('"offers"', product)
+        else:
+            self.assertNotIn('"offers"', product)
         self.assertIn("（税込）", product)
         self.assertIn("36ml", product)
         self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
