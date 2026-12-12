@@ -1,0 +1,402 @@
+{
+  "_note": "問い合わせ先・SNS・販売条件・活動実績・取扱店などの共通データ。出典は 2026-12-12 時点の https://saw-saww-official.com 。ここを1か所変えると全ページに反映される。",
+  "brand": "saw",
+  "tagline": "植物は使える",
+  "taglineEn": "Plants are useful.",
+  "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
+  "contact": {
+    "email": "saw.official.2023@gmail.com",
+    "phone": "080-2040-6846",
+    "seller": "saw",
+    "manager": "篠崎颯太",
+    "address": "神奈川県相模原市"
+  },
+  "sales": {
+    "shippingFee": 400,
+    "shippingNote": "複数の商品は、できるだけ同梱して発送します。",
+    "transferFee": "銀行振込の振込手数料は購入者負担",
+    "payment": [
+      "クレジットカード",
+      "銀行振込"
+    ],
+    "leadTime": "ご注文から通常3〜7営業日以内に発送します。",
+    "delayNote": "天候・交通事情・繁忙期により、お届けが遅れる場合があります。",
+    "mercariUrl": "https://jp.mercari.com/shops/profile/UgcedwXbd74LQdjAW4YZpk",
+    "mercariNote": "住所を直接伝えずに購入したい方は、メルカリShopsから匿名配送で購入できます（価格は公式サイトより高めです）。",
+    "checkoutEndpoint": null,
+    "_checkoutNote": "Stripe Checkout 用サーバー（tools/saw-checkout/worker.js）を公開したら、そのURLをここに入れる。null のあいだは注文メール方式。"
+  },
+  "social": [
+    {
+      "id": "saw",
+      "label": "saw official",
+      "handle": "@saw___official",
+      "url": "https://www.instagram.com/saw___official/",
+      "primary": true
+    },
+    {
+      "id": "souta",
+      "label": "Souta Shinozaki",
+      "handle": "@souta_shinozaki",
+      "url": "https://www.instagram.com/souta_shinozaki/"
+    },
+    {
+      "id": "saww",
+      "label": "saww audio ecosystem",
+      "handle": "@saww_audio_ecosystem",
+      "url": "https://www.instagram.com/saww_audio_ecosystem/"
+    }
+  ],
+  "related": [
+    {
+      "label": "saww audio ecosystem（公式サイト）",
+      "url": "https://sawwaudio.github.io/"
+    },
+    {
+      "label": "SoundCloud",
+      "url": "https://soundcloud.com/i-saw-248436271"
+    },
+    {
+      "label": "Oh!yadom",
+      "url": "https://www.instagram.com/oh_yadom/"
+    }
+  ],
+  "featuredInstagram": ["bakuka", "sonic-boom", "iyokan"],
+  "mixes": [
+    {
+      "id": "furniture-to-ambient-0101",
+      "no": "#0101",
+      "type": "DJ MIX",
+      "title": "From Furniture to Ambient",
+      "text": "サティからイーノへ、アンビエントの系譜をたどるMix。Perfume 01 NIGHT の空気に合わせてつくった最初のMix。",
+      "soundcloud": "https://soundcloud.com/i-saw-248436271/from-furniture-to-ambient-01-1",
+      "credit": {
+        "label": "Photo by 8",
+        "url": "https://www.instagram.com/8_local_freak/"
+      },
+      "pairs": [
+        "perfume-01"
+      ]
+    },
+    {
+      "id": "osore-0401",
+      "no": "#0401",
+      "type": "DJ MIX",
+      "title": "畏 Osore",
+      "text": "自然の「陰」の側を辿る、実験音楽のMix。",
+      "soundcloud": "https://soundcloud.com/i-saw-248436271/0401a1",
+      "credit": {
+        "label": "Photo by 8",
+        "url": "https://www.instagram.com/8_local_freak/"
+      },
+      "pairs": [
+        "perfume-04"
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "bakuka",
+      "title": "縛華外伝",
+      "kind": "Installation",
+      "area": "scent",
+      "text": "緊縛と生け花のインスタレーション。ブランドのためのYadomを1種と、空間のための香りを3種つくった。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DYURLrzEyrP/"
+        }
+      ],
+      "related": "collaboration"
+    },
+    {
+      "id": "maverick",
+      "title": "MAVERICK",
+      "kind": "Music × Scent Selection",
+      "area": "scent",
+      "text": "音楽と場の空気に合わせて変わる、イベントの香り。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DaF1PIEoEty/"
+        }
+      ]
+    },
+    {
+      "id": "sonic-boom",
+      "title": "SONIC BOOM",
+      "kind": "Science × Dance",
+      "area": "scent",
+      "text": "ハードテクノの夜のためのイベントの香り。主催 YUXI、会場 WOMB。",
+      "links": [
+        {
+          "label": "Instagram（reel）",
+          "url": "https://www.instagram.com/reel/DZ7QoYxhHvn/"
+        },
+        {
+          "label": "YUXI",
+          "url": "https://www.instagram.com/dj_yuxi/"
+        },
+        {
+          "label": "SONIC BOOM",
+          "url": "https://www.instagram.com/sonicboom.japan/"
+        }
+      ],
+      "related": "research"
+    },
+    {
+      "id": "watermelon",
+      "title": "WATERMELON",
+      "kind": "DJ × Personality",
+      "area": "scent",
+      "text": "イベントの香りと、DJ Namimi Sensei のための香り。映像 Reina Shitara。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DbmvAnhxvcW/"
+        },
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DelxpWDRSV_/"
+        },
+        {
+          "label": "Reina Shitara",
+          "url": "https://www.instagram.com/shitara.reina/"
+        }
+      ]
+    },
+    {
+      "id": "yaska",
+      "title": "YASKA 天岩戸開き",
+      "kind": "Scent Direction",
+      "area": "scent",
+      "text": "天岩戸の神話をもとにしたYASKAの発表で、香りの演出を担当。",
+      "links": []
+    },
+    {
+      "id": "take",
+      "title": "TAKE",
+      "kind": "Performance / Scent Performer",
+      "area": "scent",
+      "text": "着物リサイクルショップの店員として演じながら、会場にsawの香りを運ぶパフォーマンス。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DblXbTSj305/"
+        }
+      ]
+    },
+    {
+      "id": "aachan",
+      "title": "あーちゃん",
+      "kind": "Salon / Color Artist",
+      "area": "scent",
+      "text": "カラーセラピーのサロンで、空間にsawの香りを使用。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/aacyandayo"
+        }
+      ]
+    },
+    {
+      "id": "iyokan",
+      "title": "伊予柑 Yadom",
+      "kind": "Plant / Local",
+      "area": "product",
+      "text": "愛媛の伊予柑農家トモミさんが農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにした1年限りのプロジェクト。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DFMG1TaTMp4/"
+        }
+      ]
+    },
+    {
+      "id": "ohyadom",
+      "title": "Oh!yadom",
+      "kind": "Artist / Brand",
+      "area": "product",
+      "text": "sawとともに生まれたヤードムのブランド。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/oh_yadom/"
+        }
+      ]
+    },
+    {
+      "id": "nonplex",
+      "title": "NON PLEX",
+      "kind": "Training",
+      "area": "product",
+      "text": "メンソールなどの植物成分の研究を参照して設計した、トレーニングのための香り。",
+      "links": []
+    },
+    {
+      "id": "turning-point",
+      "title": "TURNING POINT",
+      "kind": "Web / E-Commerce",
+      "area": "web",
+      "text": "湘南・茅ヶ崎のHVバッテリー交換サービスのWebサイト制作。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/turningpoint.shonan/"
+        }
+      ]
+    }
+  ],
+  "stockists": [
+    {
+      "name": "ENIPIS",
+      "area": "",
+      "text": "新旧の着物と和小物の店。",
+      "url": "https://www.instagram.com/enipis_kimono/"
+    },
+    {
+      "name": "GROW BAR JOINT",
+      "area": "下北沢",
+      "text": "いい音楽が流れる、アーティストが集まるバー。",
+      "url": "https://www.instagram.com/grow_bar_joint/"
+    },
+    {
+      "name": "爪神",
+      "area": "",
+      "text": "Chichoのネイルサロン。UCC UTENJI でのサロンを予定。",
+      "url": "https://www.instagram.com/bybutterflyby/",
+      "extra": {
+        "label": "UCC UTENJI",
+        "url": "https://www.instagram.com/ucc_utenji/"
+      }
+    },
+    {
+      "name": "HOME PLANET",
+      "area": "吉祥寺",
+      "text": "ライブとDJのあるバー。",
+      "url": "https://www.instagram.com/p/DAOE1O7yr2K/"
+    },
+    {
+      "name": "AI TERRACE",
+      "area": "栃木",
+      "text": "ハワイの空気をまとった、オーガニック・エコ雑貨の店。",
+      "url": "https://www.instagram.com/alisa_kgmwi/"
+    },
+    {
+      "name": "STUDIO SONIC TEST",
+      "area": "練馬",
+      "text": "プロデューサー／DJ Taishin Inoue の音楽スタジオ。",
+      "url": "https://www.instagram.com/taishininoue/"
+    },
+    {
+      "name": "eyebrow Essence",
+      "area": "",
+      "text": "自然な眉を提案するアイブロウサロン（HBL公式推奨サロン）。",
+      "url": "https://www.instagram.com/p/DZKV0BaExXj/"
+    }
+  ],
+  "spacePricing": [
+    {
+      "label": "イベント・既存の香り",
+      "price": "¥12,000＋交通費（ポップアップ出店料 ¥0）"
+    },
+    {
+      "label": "イベント・オリジナルの香り",
+      "price": "¥30,000〜（素材と規模により変動）"
+    },
+    {
+      "label": "Scent Performer オプション",
+      "price": "＋¥10,000"
+    },
+    {
+      "label": "店舗・サロン（sawの香り）",
+      "price": "¥30,000〜／年"
+    },
+    {
+      "label": "店舗・サロン（オリジナルの香り）",
+      "price": "¥50,000〜／年"
+    }
+  ],
+  "profile": {
+    "name": "篠﨑颯太",
+    "nameEn": "Souta Shinozaki",
+    "role": "saw 代表",
+    "born": "1996年11月14日、栃木県宇都宮市生まれ。",
+    "summary": "応用生物学・分子生物学・進化生物学を学び、現在は植物を使った商品開発、香りのデザイン、音楽制作を行う。",
+    "history": [
+      [
+        "2015",
+        "栃木県立真岡高等学校 卒業"
+      ],
+      [
+        "2020",
+        "東京理科大学 応用生物科学科 卒業"
+      ],
+      [
+        "2021",
+        "東京大学大学院 新領域創成科学研究科 修士論文特別奨励賞"
+      ],
+      [
+        "2022",
+        "東京大学大学院 新領域創成科学研究科 修士課程 修了"
+      ],
+      [
+        "2021–2023",
+        "植物製品メーカーで商品開発とOEMの立ち上げに従事"
+      ],
+      [
+        "2023",
+        "sawとしての活動を開始"
+      ],
+      [
+        "2024–2025",
+        "約1年半、アクアポニックスと植物栽培を学ぶ"
+      ]
+    ],
+    "research": "修士研究では、シロオビアゲハ（Papilio polytes）のメスにみられるベイツ型擬態について、擬態型を制御する超遺伝子の分子基盤をRNAiとRNA-seqで調べた。",
+    "awardUrl": "https://www.ib.k.u-tokyo.ac.jp/campus_life/master_runnersup.html"
+  },
+  "body": {
+    "title": "柔 SOFTNESS",
+    "text": "14歳から10年以上続けてきた指圧。筋肉や腱の張りを観察し、体ごとに圧を変えながら柔らかさを探る。",
+    "sessions": [
+      [
+        "30分",
+        "¥4,000"
+      ],
+      [
+        "60分",
+        "¥7,000"
+      ]
+    ],
+    "note": "出張可（別途交通費）。医療行為ではありません。強い痛み・炎症・しびれ・けががある方は医療機関にご相談ください。"
+  },
+  "menthol": {
+    "refs": [
+      [
+        "McKemy, Neuhausser & Julius, Nature, 2002",
+        "https://pubmed.ncbi.nlm.nih.gov/11882888/"
+      ],
+      [
+        "Bautista et al., Nature, 2007",
+        "https://pubmed.ncbi.nlm.nih.gov/17538622/"
+      ],
+      [
+        "Eccles & Jones, The Journal of Laryngology & Otology, 1983",
+        null
+      ],
+      [
+        "Pereira et al., Respiratory Physiology & Neurobiology, 2013",
+        null
+      ],
+      [
+        "Wang et al., Journal of Thermal Biology, 2026",
+        "https://pubmed.ncbi.nlm.nih.gov/42385298/"
+      ],
+      [
+        "Jeffries & Waldron, Journal of Science and Medicine in Sport, 2019",
+        "https://pubmed.ncbi.nlm.nih.gov/30554924/"
+      ]
+    ]
+  }
+}

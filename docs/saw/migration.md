@@ -1,0 +1,49 @@
+# saw 公式サイト 新旧対応表（2026-12-12）
+
+旧：https://saw-saww-official.com （Readdy 製。2026-12-12 に全ページを取得して確認）
+新：このリポジトリの `saw/`（`tools/build_saw.py` で生成。検証用は https://sawwaudio.github.io/saw/ ）
+
+## ページ対応
+
+| 旧URL | 新URL | 内容の扱い |
+|---|---|---|
+| / | / | ロゴ・「植物は使える」・思想・Yadom・Perfume・空間・Sound・研究・活動・Business・Instagram |
+| /shop | /products/ | 公開10SKUのみ。比較表を追加 |
+| /shop/yadom | /products/yadom/ | 13〜18のみ。使い方3ステップを保持。01〜12は非掲載 |
+| /yadom/flavor/(13〜18のslug) | /products/yadom/13/ 〜 18/ | リダイレクト |
+| /yadom/flavor/(01〜12のslug) | /products/yadom/ | リダイレクト・noindex・サイトマップ除外 |
+| /shop/perfume | /products/perfume/ | 01〜04 |
+| /shop/perfume/night・morning・perfume・clean | /products/perfume/01/・02/・03/・04/ | リダイレクト |
+| /sound | /space/sound/ | #0101・#0401（SoundCloudリンク・写真クレジット 8）|
+| /saww | https://sawwaudio.github.io/ | saww audio ecosystem 公式サイトへ |
+| /cooperation/space | /space/ | 縛華外伝・MAVERICK・SONIC BOOM・WATERMELON・YASKA・TAKE・あーちゃん、料金の目安 |
+| /cooperation/event | /space/popup/ | POP-UP + DJ / POP-UP + SCENT |
+| /cooperation | /business/（問い合わせは /contact/）| フォームの依頼種別10種を保持 |
+| /cooperation/product | /business/oem/ | 最小30個・個別見積もり・4ステップ・伊予柑/Oh!yadom/NON PLEX |
+| /cooperation/wholesale | /business/wholesale/ | 70:30・4ステップ |
+| /cooperation/web | /business/web/ | 料金表・Early partner・TURNING POINT |
+| /cooperation/turning-point | /activities/#turning-point | 要約のみ（詳細ページは未移行） |
+| /stockists | /activities/#stockists | 7店舗とInstagramリンク |
+| /yadom/origin | /activities/#iyokan（研究ページにも掲載）| 伊予柑 Yadom の話 |
+| /research/menthol | /research/#menthol | 要約と参考文献6件。効能は断定しない |
+| /body-research | /research/body/ | 柔 SOFTNESS、30分¥4,000/60分¥7,000、医療行為ではない旨 |
+| /about | /about/ | WHY・BETWEEN |
+| /about/shinozakisouta | /about/#profile | 経歴・研究・受賞リンク |
+| /order-status | /contact/ | 注文状況の照会機能は移行できない（Readdyの機能） |
+| /legal/* | /legal/*/ | 同じパス。内容は現行どおり |
+
+リダイレクトの全一覧は `saw/data/redirects.json`。
+
+## 外部リンク（すべて継承）
+
+Instagram：@saw___official / @souta_shinozaki / @saww_audio_ecosystem / @8_local_freak / @oh_yadom / @dj_yuxi / @sonicboom.japan / @shitara.reina / @aacyandayo / @turningpoint.shonan / 取扱店7件 / 各投稿URL
+SoundCloud：from-furniture-to-ambient-01-1、0401a1
+メルカリShops：UgcedwXbd74LQdjAW4YZpk
+東京大学 修士論文特別奨励賞ページ
+
+## 移行していないもの
+
+- 現行サイトのカード決済（Readdy + Stripe）と注文状況照会。新サイトは「注文メール」方式。Stripe Checkout 用サーバーは `tools/saw-checkout/` に用意（未公開）。
+- About ページの gamma.app 埋め込みスライド、修士論文スライド（パスワード付き外部サイト）。
+- saww ページの旧版（アプリ紹介は sawwaudio.github.io に一本化）。
+- Readdy 上の画像は現在ホットリンク。ドメイン切替前にリポジトリへ保存が必要。

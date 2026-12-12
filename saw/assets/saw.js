@@ -1,0 +1,92 @@
+/* saw official — カート・注文メール・問い合わせ。商品・価格は catalog.js（商品マスターから生成）だけを参照する。 */
+(function(){
+"use strict";
+var C=window.SAW_CATALOG;if(!C)return;
+var KEY="saw-cart-v1",yen=function(n){return "¥"+n.toLocaleString("ja-JP")};
+var bySku={};C.products.forEach(function(p){bySku[p.id]=p});
+function load(){try{var c=JSON.parse(localStorage.getItem(KEY)||"{}");Object.keys(c).forEach(function(k){if(!bySku[k]||!(c[k]>0))delete c[k]});return c}catch(e){return{}}}
+function save(c){try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}paintCount(c)}
+function count(c){return Object.keys(c).reduce(function(a,k){return a+c[k]},0)}
+function paintCount(c){var n=count(c||load());document.querySelectorAll("[data-cart-count]").forEach(function(el){el.textContent=n;el.hidden=!n})}
+function totals(c){var sub=0;Object.keys(c).forEach(function(k){sub+=bySku[k].price*c[k]});var ship=sub>0?C.shippingFee:0;return{sub:sub,ship:ship,total:sub+ship}}
+function toast(html){var t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML=html;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},3200)}
+// 数量
+document.querySelectorAll("[data-qty]").forEach(function(q){var o=q.querySelector("output"),v=1;q.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;v=Math.max(1,Math.min(20,v+(b.value==="+"?1:-1)));o.textContent=v;q.dataset.v=v})});
+// カートに入れる
+document.addEventListener("click",function(e){var b=e.target.closest("[data-add]");if(!b)return;var id=b.getAttribute("data-add");if(!bySku[id])return;var q=document.querySelector("[data-qty]"),n=q&&q.dataset.v?+q.dataset.v:1;var c=load();c[id]=Math.min(20,(c[id]||0)+n);save(c);toast(bySku[id].label+" をカートに入れました。<a href=\""+C.base+"cart/\">カートを見る</a>")});
+paintCount();
+// カートページ
+var box=document.querySelector("[data-cart]");
+if(box){
+ var form=document.querySelector("[data-order]");
+ var render=function(){var c=load(),ids=Object.keys(c).sort(function(a,b){return bySku[a].sort-bySku[b].sort});
+  if(!ids.length){box.innerHTML='<p>カートは空です。</p><p><a class="btn ghost small" href="'+C.base+'products/">商品を見る</a></p>';if(form)form.hidden=true;return}
+  var h="";ids.forEach(function(id){var p=bySku[id];h+='<div class="cart-row"><a class="sw" href="'+p.url+'" style="background:'+p.color+'" aria-hidden="true" tabindex="-1">'+(p.img?'<img src="'+p.img+'" alt="" loading="lazy">':p.sku)+'</a><div><a href="'+p.url+'"><b>'+p.label+'</b></a><div class="note">'+yen(p.price)+' × <span class="qty"><button type="button" data-d="-1" data-id="'+id+'" aria-label="1つ減らす">−</button><output>'+c[id]+'</output><button type="button" data-d="1" data-id="'+id+'" aria-label="1つ増やす">+</button></span></div><button type="button" class="rm" data-rm="'+id+'">削除</button></div><div class="en">'+yen(p.price*c[id])+'</div></div>'});
+  var t=totals(c);h+='<dl class="totals"><dt>小計</dt><dd>'+yen(t.sub)+'</dd><dt>送料</dt><dd>'+yen(t.ship)+'</dd><dt class="sum">合計（税込）</dt><dd>'+yen(t.total)+'</dd></dl>';
+  box.innerHTML=h;if(form)form.hidden=false};
+ box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var c=load();if(b.dataset.rm){delete c[b.dataset.rm]}else if(b.dataset.d){var id=b.dataset.id;c[id]=Math.max(0,Math.min(20,(c[id]||0)+(+b.dataset.d)));if(!c[id])delete c[id]}save(c);render()});
+ render();
+ if(form)form.addEventListener("submit",function(e){e.preventDefault();var c=load(),ids=Object.keys(c);if(!ids.length)return;var t=totals(c),f=new FormData(form),L=[];
+  if(C.checkout){var btn=form.querySelector("button[type=submit]");btn.disabled=true;fetch(C.checkout,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({items:ids.map(function(id){return{id:id,qty:c[id]}})})}).then(function(r){return r.json()}).then(function(j){if(j.url)location.href=j.url;else throw 0}).catch(function(){btn.disabled=false;toast("決済ページを開けませんでした。時間をおいて再度お試しください。")});return}
+  L.push("saw 公式サイトからの注文","");ids.forEach(function(id){var p=bySku[id];L.push(p.label+"  "+yen(p.price)+" × "+c[id]+" = "+yen(p.price*c[id]))});
+  L.push("","小計 "+yen(t.sub),"送料 "+yen(t.ship),"合計（税込） "+yen(t.total),"","お名前: "+f.get("name"),"メール: "+f.get("email"),"郵便番号: "+f.get("zip"),"住所: "+f.get("address"),"電話: "+f.get("tel"),"お支払い方法の希望: "+f.get("pay"),"備考: "+(f.get("memo")||""));
+  location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【ご注文】saw 公式サイト")+"&body="+encodeURIComponent(L.join("\n"))});
+}
+// 問い合わせフォーム（メールアプリで送る）
+var cf=document.querySelector("[data-contact]");
+if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(location.search).get("type");if(qt&&sel){var m={stockist:"WHOLESALE",product:"PRODUCT / OEM",general:"GENERAL"};var v=(m[qt]||qt).toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value.toUpperCase()===v)sel.value=o.value})}
+ cf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(cf);var body=["お名前: "+f.get("name"),"メール: "+f.get("email"),"ご依頼種別: "+f.get("type"),"EARLY PARTNER: "+f.get("early"),"","内容:",f.get("message")].join("\n");location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【お問い合わせ】"+f.get("type"))+"&body="+encodeURIComponent(body)})}
+})();
+
+// 香りのガイド。JavaScript が使えない場合はすべての商品を順番に表示する。
+(() => {
+  const explorer = document.querySelector("[data-scent-explorer]");
+  if (!explorer) return;
+
+  const tablist = explorer.querySelector('[role="tablist"]');
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
+  let selected = 0;
+
+  function select(index, focus = false, reveal = true) {
+    selected = index;
+    tabs.forEach((tab, position) => {
+      const active = index === position;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panels[position].hidden = !active;
+    });
+    const tab = tabs[index];
+    if (focus) tab.focus({preventScroll: true});
+    if (!reveal) return;
+    const bounds = tab.getBoundingClientRect();
+    const rail = tablist.getBoundingClientRect();
+    if (bounds.left < rail.left || bounds.right > rail.right) {
+      tablist.scrollLeft += bounds.left - rail.left - (rail.width - bounds.width) / 2;
+    }
+  }
+
+  const requested = new URLSearchParams(window.location.search).get("scent");
+  const initial = panels.findIndex(panel => panel.id === "scent-" + requested);
+  panels.forEach((panel, index) => {
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tabs[index].id);
+    panel.tabIndex = 0;
+    tabs[index].addEventListener("click", () => select(index));
+  });
+  tablist.hidden = false;
+  select(Math.max(initial, 0), false, initial > 0);
+
+  tablist.addEventListener("keydown", event => {
+    const destinations = {
+      ArrowRight: (selected + 1) % tabs.length,
+      ArrowLeft: (selected + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const next = destinations[event.key];
+    if (typeof next !== "number") return;
+    event.preventDefault();
+    select(next, true);
+  });
+})();

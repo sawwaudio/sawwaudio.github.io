@@ -1,0 +1,435 @@
+{
+  "_note": "商品マスター。公開サイトの商品・価格・カート・構造化データ・サイトマップはすべてこのファイルから生成される（tools/build_saw.py）。published=false の商品は公開サイトに出ない。価格は税込・円。verified=false の項目は製品ラベル・製造記録との照合が済んでいない。",
+  "currency": "JPY",
+  "products": [
+    {
+      "sku": "13",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 13",
+      "theme": "SLEEP",
+      "themeJa": "眠る前",
+      "color": "Purple",
+      "colorHex": "#6B4FA0",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Lavender",
+        "Ylang Ylang 3rd",
+        "Frankincense",
+        "Patchouli",
+        "Caraway",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "ラベンダーとイランイラン3rdを軸に、樹脂とスパイスを重ねた夜の香り。",
+      "scene": "就寝の30分ほど前に、枕元やベッドのそばで。",
+      "images": [
+        {
+          "src": "assets/products/yadom-13.webp",
+          "alt": "saw ヤードム 13 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 13,
+      "legacyPaths": [
+        "yadom/flavor/lavender-ylang-frankincense"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "14",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 14",
+      "theme": "FOCUS",
+      "themeJa": "集中したいとき",
+      "color": "Green",
+      "colorHex": "#138218",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Japanese Mint",
+        "Sweet Basil",
+        "Eucalyptus Lemon",
+        "Rosemary",
+        "Eucalyptus Peppermint",
+        "Sage",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "和種ハッカとバジル、ユーカリ、ローズマリーを重ねた、すっきりとしたハーブの香り。",
+      "scene": "作業や勉強を始める前、気分を切り替えたいときに。",
+      "images": [
+        {
+          "src": "assets/products/yadom-14.webp",
+          "alt": "saw ヤードム 14 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 14,
+      "legacyPaths": [
+        "yadom/flavor/hakka-basil-sage"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "15",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 15",
+      "theme": "GROUND",
+      "themeJa": "落ち着きたいとき",
+      "color": "Navy",
+      "colorHex": "#1F2F5C",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Hiba",
+        "Frankincense",
+        "Clove Bud",
+        "Juniper Berry",
+        "Carrot Seed",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "ヒバとフランキンセンスを土台に、クローブとジュニパーを重ねた木と樹脂の香り。",
+      "scene": "移動の合間や、ひと息ついて足元を整えたいときに。",
+      "images": [
+        {
+          "src": "assets/products/yadom-15.webp",
+          "alt": "saw ヤードム 15 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 15,
+      "legacyPaths": [
+        "yadom/flavor/hiba-frankincense-carrot-seed"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "16",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 16",
+      "theme": "ELEGANCE",
+      "themeJa": "華やかに",
+      "color": "White",
+      "colorHex": "#F4F4F0",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Plumeria",
+        "Geranium",
+        "Ylang Ylang 1st",
+        "Clove Bud",
+        "White Thyme",
+        "Lavender",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "プルメリアとゼラニウム、イランイラン1stを中心にした花の香り。",
+      "scene": "出かける前や、人に会う前に。",
+      "images": [
+        {
+          "src": "assets/products/yadom-16.webp",
+          "alt": "saw ヤードム 16 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 16,
+      "legacyPaths": [
+        "yadom/flavor/plumeria-geranium-ylang"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "17",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 17",
+      "theme": "ENERGIZE",
+      "themeJa": "動き出すとき",
+      "color": "Yellow",
+      "colorHex": "#E8C21A",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Bergamot",
+        "Ho Wood",
+        "Lemongrass",
+        "Petitgrain",
+        "Ylang Ylang 1st",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "ベルガモットとレモングラス、プチグレンを重ねた明るい香り。",
+      "scene": "朝の支度や、午後に気分を上げたいときに。",
+      "images": [
+        {
+          "src": "assets/products/yadom-17.webp",
+          "alt": "saw ヤードム 17 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 17,
+      "legacyPaths": [
+        "yadom/flavor/bergamot-ho-wood-petitgrain"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "18",
+      "category": "yadom",
+      "series": "Yadom Premium",
+      "name": "Yadom Premium 18",
+      "theme": "APPETITE",
+      "themeJa": "食事の時間に",
+      "color": "Magenta",
+      "colorHex": "#C2187A",
+      "price": 1200,
+      "volume": null,
+      "ingredients": [
+        "Grapefruit",
+        "Patchouli",
+        "Geranium",
+        "Osmanthus",
+        "Menthol"
+      ],
+      "notes": null,
+      "description": "グレープフルーツとキンモクセイを、パチュリとゼラニウムで支えた香り。",
+      "scene": "食事の前後に、気分を切り替える香りとして。",
+      "images": [
+        {
+          "src": "assets/products/yadom-18.webp",
+          "alt": "saw ヤードム 18 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 18,
+      "legacyPaths": [
+        "yadom/flavor/grapefruit-osmanthus-patchouli"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": false
+      }
+    },
+    {
+      "sku": "01",
+      "category": "perfume",
+      "series": "Perfume",
+      "name": "NIGHT",
+      "theme": "NIGHT / SLEEP",
+      "themeJa": "夜用",
+      "color": null,
+      "colorHex": "#2B2140",
+      "price": 2480,
+      "volume": "36ml",
+      "ingredients": [
+        "Lavandin Super",
+        "Ylang Ylang 1st",
+        "Patchouli",
+        "Frankincense"
+      ],
+      "notes": null,
+      "description": "一日の終わりに、枕や寝具のまわりの空気を夜へ切り替える香り。",
+      "scene": "寝る前の寝室、枕・布団のまわりに。",
+      "images": [
+        {
+          "src": "assets/products/perfume-01.webp",
+          "alt": "saw 香水 01 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 101,
+      "legacyPaths": [
+        "shop/perfume/night"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": true
+      }
+    },
+    {
+      "sku": "02",
+      "category": "perfume",
+      "series": "Perfume",
+      "name": "MORNING",
+      "theme": "MORNING",
+      "themeJa": "朝用",
+      "color": null,
+      "colorHex": "#8FB82A",
+      "price": 2480,
+      "volume": "36ml",
+      "ingredients": [
+        "Japanese Mint",
+        "Eucalyptus Lemon",
+        "Eucalyptus Peppermint",
+        "Sweet Basil"
+      ],
+      "notes": null,
+      "description": "朝や、気分を切り替えたいときのためのミントとハーブの香り。",
+      "scene": "朝の部屋、デスクまわり、出かける前に。",
+      "images": [
+        {
+          "src": "assets/products/perfume-02.webp",
+          "alt": "saw 香水 02 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 102,
+      "legacyPaths": [
+        "shop/perfume/morning"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": true
+      }
+    },
+    {
+      "sku": "03",
+      "category": "perfume",
+      "series": "Perfume",
+      "name": "PERFUME",
+      "theme": "Personal Perfume",
+      "themeJa": "香りを楽しむ用",
+      "color": null,
+      "colorHex": "#138218",
+      "price": 3980,
+      "volume": "10ml",
+      "ingredients": [
+        "White Thyme",
+        "Sage",
+        "Lemongrass",
+        "Geranium",
+        "Lavender",
+        "Rose",
+        "Ylang Ylang 1st",
+        "Patchouli",
+        "Frankincense",
+        "Vanilla"
+      ],
+      "notes": {
+        "top": [
+          "White Thyme",
+          "Sage",
+          "Lemongrass"
+        ],
+        "middle": [
+          "Geranium",
+          "Lavender",
+          "Rose"
+        ],
+        "base": [
+          "Ylang Ylang 1st",
+          "Patchouli",
+          "Frankincense",
+          "Vanilla"
+        ]
+      },
+      "description": "植物の香りを重ね、時間とともに花・ハーブ・樹脂へと移り変わる、持ち歩くための香り。",
+      "scene": "衣服や身のまわりに。自分のための香りとして。",
+      "images": [
+        {
+          "src": "assets/products/perfume-03.webp",
+          "alt": "saw 香水 03 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 103,
+      "legacyPaths": [
+        "shop/perfume/perfume"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": true
+      }
+    },
+    {
+      "sku": "04",
+      "category": "perfume",
+      "series": "Perfume",
+      "name": "DEEP FOREST",
+      "theme": "DEEP FOREST",
+      "themeJa": "森の香り",
+      "color": null,
+      "colorHex": "#0E4A2A",
+      "price": 2480,
+      "volume": "36ml",
+      "ingredients": [
+        "Clove Buds",
+        "Tea Tree",
+        "Cedarwood Atlas",
+        "Plant-derived Ethanol"
+      ],
+      "notes": null,
+      "description": "クローブとティーツリー、アトラスシダーを重ねた、深い森の香り。",
+      "scene": "玄関、キッチン、タオルや靴のまわりなど、空気を変えたい場所に。",
+      "images": [
+        {
+          "src": "assets/products/perfume-04.webp",
+          "alt": "saw 香水 04 のボトルと植物画（イメージ）"
+        }
+      ],
+      "purchaseUrl": null,
+      "published": true,
+      "sortOrder": 104,
+      "legacyPaths": [
+        "shop/perfume/clean"
+      ],
+      "verified": {
+        "ingredients": false,
+        "volume": true
+      }
+    }
+  ],
+  "usage": {
+    "yadom": [
+      "先端を片方の鼻に近づける",
+      "反対側の鼻を軽く押さえる",
+      "3秒ほど、ゆっくり深く吸い込む"
+    ],
+    "perfume": [
+      "使う前に、液が白くにごるまで軽く振る",
+      "衣服や寝具、空間に向けてプッシュする",
+      "量はお好みで調整する"
+    ]
+  },
+  "cautions": {
+    "yadom": [
+      "注意事項は製品ラベルをご確認ください。"
+    ],
+    "perfume": [
+      "目や口に入らないようにしてください。",
+      "妊娠中の方、胎児・乳幼児には使用しないでください。",
+      "肌への使用は自己責任でお願いします。",
+      "衣類へのシミは確認していますが、気になる方は目立たない場所でお試しください。"
+    ]
+  }
+}
