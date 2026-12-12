@@ -51,7 +51,7 @@
     "delayNote": "天候・交通事情・繁忙期により、お届けが遅れる場合があります。",
     "mercariUrl": "https://jp.mercari.com/shops/profile/UgcedwXbd74LQdjAW4YZpk",
     "mercariNote": "住所を直接伝えずに購入したい方は、メルカリShopsから匿名配送で購入できます（価格は公式サイトより高めです）。",
-    "checkoutEndpoint": null,
+    "checkoutEndpoint": "https://saw-checkout-live.saw-checkout.workers.dev/",
     "_checkoutNote": "Stripe Checkout 用サーバー（tools/saw-checkout/worker.js）を公開したら、そのURLをここに入れる。null のあいだは注文メール方式。"
   },
   "social": [
