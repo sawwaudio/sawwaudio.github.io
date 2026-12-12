@@ -40,7 +40,7 @@
   "sales": {
     "shippingFee": 500,
     "shippingVerified": true,
-    "taxIncluded": null,
+    "taxIncluded": true,
     "shippingNote": "複数の商品は、できるだけ同梱して発送します。",
     "transferFee": "銀行振込の振込手数料は購入者負担",
     "payment": [

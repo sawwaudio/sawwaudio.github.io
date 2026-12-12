@@ -38,7 +38,7 @@
         "yadom/flavor/lavender-ylang-frankincense"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -79,7 +79,7 @@
         "yadom/flavor/hakka-basil-sage"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -119,7 +119,7 @@
         "yadom/flavor/hiba-frankincense-carrot-seed"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -160,7 +160,7 @@
         "yadom/flavor/plumeria-geranium-ylang"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -200,7 +200,7 @@
         "yadom/flavor/bergamot-ho-wood-petitgrain"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -239,7 +239,7 @@
         "yadom/flavor/grapefruit-osmanthus-patchouli"
       ],
       "verified": {
-        "ingredients": false,
+        "ingredients": true,
         "volume": false
       }
     },
@@ -277,8 +277,8 @@
         "shop/perfume/night"
       ],
       "verified": {
-        "ingredients": false,
-        "volume": false
+        "ingredients": true,
+        "volume": true
       }
     },
     {
@@ -315,8 +315,8 @@
         "shop/perfume/morning"
       ],
       "verified": {
-        "ingredients": false,
-        "volume": false
+        "ingredients": true,
+        "volume": true
       }
     },
     {
@@ -376,8 +376,8 @@
         "shop/perfume/perfume"
       ],
       "verified": {
-        "ingredients": false,
-        "volume": false
+        "ingredients": true,
+        "volume": true
       }
     },
     {
@@ -414,8 +414,8 @@
         "shop/perfume/clean"
       ],
       "verified": {
-        "ingredients": false,
-        "volume": false
+        "ingredients": true,
+        "volume": true
       }
     }
   ],
