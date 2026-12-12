@@ -96,6 +96,19 @@ class SawPreview(unittest.TestCase):
         for url in expected:
             self.assertIn(f'class="ig-open" href="{url}"', section)
 
+    def test_yaska_and_watermelon_instagram_attribution(self):
+        cards = {
+            "watermelon": ("DbmvAnhxvcW", "WATERMELON"),
+            "yaska": ("DelxpWDRSV_", "YASKA 天岩戸開き"),
+        }
+        home = (SAW / "index.html").read_text()
+        activities = (SAW / "activities/index.html").read_text()
+        for activity, (post, title) in cards.items():
+            for page, anchor in ((home, f"instagram-p-{post}"), (activities, activity)):
+                card = page.split(f'<article id="{anchor}"', 1)[1].split("</article>", 1)[0]
+                self.assertIn(f'https://www.instagram.com/p/{post}/embed/', card)
+                self.assertIn(f'<h3>{title}</h3>', card)
+
     def test_official_line_contact(self):
         line_url = build_saw.S["contact"]["lineUrl"]
         button = f'<a class="btn" href="{line_url}" rel="noopener">LINEで問い合わせる</a>'
