@@ -126,6 +126,7 @@ def header(active):
 <nav class="nav" aria-label="メイン">{links}</nav>
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
 {cart}
+<span data-saw-language hidden></span>
 </div></header>
 {appbar()}
 <main id="main">
@@ -164,6 +165,7 @@ def footer():
 </div></footer>
 <script src="{BASE}assets/catalog.js"></script>
 <script src="{BASE}assets/saw.js" defer></script>
+<script src="/assets/language-menu.js" defer></script>
 </body>
 </html>
 """
