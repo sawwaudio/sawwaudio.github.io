@@ -8,7 +8,7 @@ import worker from "./worker.js";
 const origin = "https://sawwaudio.github.io";
 const workerUrl = "https://checkout.example.test";
 const signingSecret = ["whsec", "fixture"].join("_");
-const apiKey = ["rk", "test", "fixture"].join("_");
+const apiKey = ["rkcs", "test", "fixture"].join("_");
 
 test("Checkout persists server-priced carts and records signed Stripe events idempotently", async t => {
   const sqlite = new DatabaseSync(":memory:");
