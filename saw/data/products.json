@@ -1,6 +1,7 @@
 {
   "_note": "商品マスター。公開サイトの商品・価格・カート・構造化データ・サイトマップはすべてこのファイルから生成される（tools/build_saw.py）。published=false の商品は公開サイトに出ない。価格は税込・円。verified=false の項目は製品ラベル・製造記録との照合が済んでいない。",
   "currency": "JPY",
+  "yadomUsagePeriod": "約半年〜1年",
   "products": [
     {
       "sku": "13",

@@ -78,7 +78,7 @@ npx wrangler secret put RESEND_API_KEY --config wrangler.live.jsonc
 
 ### 4. 公開カートへ接続
 
-商品マスターのすべての公開SKUについて、税込の価格と照合済みの原料・容量が揃っていることを確認する。Stripeは承認済みの税込価格と国内送料500円を使う。D1とWebhookの接続・メール送信設定を揃えたら、WorkerのHTTPS URLを `saw/data/site.json` の `sales.checkoutEndpoint` に登録し、`tools/build_saw.py` の `SALES_ENABLED` を有効にして再生成する。Workerのキーはサイト側に渡さない。
+全商品の税込価格・原料と、香水の容量が確認済みであることを確認する。ヤードムは使用目安を掲載する。Stripeは承認済みの税込価格と国内送料500円を使う。D1とWebhookの接続・メール送信設定を揃えたら、WorkerのHTTPS URLを `saw/data/site.json` の `sales.checkoutEndpoint` に登録し、`tools/build_saw.py` の `SALES_ENABLED` を有効にして再生成する。Workerのキーはサイト側に渡さない。
 
 Sandboxで「支払い済み」「Webhook成功」「確認メールと領収書リンク」を確認してから本番を開く。出荷と返金はStripe Dashboardと既存業務で扱う。D1の状態は注文照会用。
 

@@ -466,8 +466,20 @@ def build_food():
 def build_products():
     def compare(cat):
         items = [p for p in PRODUCTS if p["category"] == cat]
-        rows = "".join(f'<tr><th scope="row"><a href="{purl(p)}">{p["sku"]} {e(p["theme"] if cat=="yadom" else p["name"])}</a></th><td>{e(p["themeJa"])}</td><td>{e(" / ".join(p["ingredients"]) if p["verified"]["ingredients"] else "照合中")}</td><td>{e(verified_volume(p) or "照合中")}</td><td class="en">{yen(p["price"])}</td></tr>' for p in items)
-        return f'<div class="tbl-scroll"><table class="compare"><caption class="vh">{cat} の比較</caption><thead><tr><th scope="col">No.</th><th scope="col">用途</th><th scope="col">原料</th><th scope="col">容量</th><th scope="col">価格</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        is_yadom = cat == "yadom"
+        spec_heading = "使用目安" if is_yadom else "容量"
+        rows = []
+        for product in items:
+            name = product["theme"] if is_yadom else product["name"]
+            ingredients = " / ".join(product["ingredients"]) if product["verified"]["ingredients"] else "照合中"
+            spec_value = P["yadomUsagePeriod"] if is_yadom else verified_volume(product) or "照合中"
+            rows.append(f'<tr><th scope="row"><a href="{purl(product)}">{e(product["sku"])} {e(name)}</a></th>'
+                        f'<td>{e(product["themeJa"])}</td><td>{e(ingredients)}</td><td>{e(spec_value)}</td>'
+                        f'<td class="en">{yen(product["price"])}</td></tr>')
+        return (f'<div class="tbl-scroll"><table class="compare"><caption class="vh">{cat} の比較</caption>'
+                f'<thead><tr><th scope="col">No.</th><th scope="col">用途</th><th scope="col">原料</th>'
+                f'<th scope="col">{spec_heading}</th><th scope="col">価格</th></tr></thead>'
+                f'<tbody>{"".join(rows)}</tbody></table></div>')
 
     il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "url": urljoin(CANONICAL, purl(p)), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
@@ -486,6 +498,7 @@ def build_products():
         usage = "".join(f"<li>{e(u)}</li>" for u in P["usage"][cat])
         extra = ""
         if cat == "yadom":
+            lead += f"使用目安は{P['yadomUsagePeriod']}です。"
             extra = f'<section class="sec"><div class="wrap split"><div><span class="kicker">ORIGIN</span><h2 class="h2">伊予柑 Yadom から始まった。</h2><p class="lead">愛媛で農薬を使わずに育てられた伊予柑の果皮から生まれた、最初のYadom。</p><a class="more" href="{BASE}activities/#iyokan">Story</a></div><div><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></div></section>'
         else:
             extra = f'<section class="sec"><div class="wrap"><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></section>'
@@ -514,7 +527,10 @@ def build_product(p):
     usage = "".join(f"<li>{e(u)}</li>" for u in P["usage"][cat])
     caut = "".join(f"<li>{e(u)}</li>" for u in P["cautions"][cat])
     volume = verified_volume(p)
-    vol = f'<dt>容量</dt><dd>{e(volume)}</dd>' if volume else ""
+    if cat == "yadom":
+        specification = f'<dt>使用目安</dt><dd>{e(P["yadomUsagePeriod"])}</dd>'
+    else:
+        specification = f'<dt>容量</dt><dd>{e(volume)}</dd>' if volume else ""
     amazon = f'<a class="btn ghost" href="{e(p["purchaseUrl"])}" rel="noopener">Amazonで購入</a>' if p.get("purchaseUrl") else ""
     sales_open = SALES_ENABLED and not STAGING
     price_note = (f'送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}'
@@ -539,7 +555,7 @@ def build_product(p):
 <div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}</div>
 <p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
 {f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
-<dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{vol}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
+<dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{specification}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
 {notes}
 <h2>INGREDIENTS</h2>{ing}
 <h2>HOW TO USE</h2><ol class="steps">{usage}</ol>
@@ -936,8 +952,9 @@ def main():
         sales = S["sales"]
         if sales["taxIncluded"] is not True or not sales["shippingVerified"]:
             raise SystemExit("受注開始前に税区分と送料を確認してください。")
-        if any(not (p["verified"]["ingredients"] and p["verified"]["volume"]) for p in PRODUCTS):
-            raise SystemExit("受注開始前に商品マスターの原料・容量を実物と照合してください。")
+        if any(not p["verified"]["ingredients"] or (p["category"] != "yadom" and not verified_volume(p))
+               for p in PRODUCTS):
+            raise SystemExit("受注開始前に原料・香水の容量を実物と照合してください。")
         validate_checkout_endpoint(checkout_endpoint())
     if SANDBOX_CHECKOUT_URL:
         validate_checkout_endpoint(SANDBOX_CHECKOUT_URL)
