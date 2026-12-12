@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
 BASE = "/saw/"
 CANONICAL = f"https://sawwaudio.github.io{BASE}"
-STAGING = False
+SANDBOX_CHECKOUT_URL = os.environ.get("SAW_SANDBOX_CHECKOUT_URL", "")
+STAGING = bool(SANDBOX_CHECKOUT_URL)
 SALES_ENABLED = False
 YEAR = 2026
 
@@ -747,8 +748,20 @@ def build_contact():
     page("contact/", "Contact", "saw へのお問い合わせ。商品、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)
 
 
+def checkout_endpoint():
+    if STAGING:
+        return SANDBOX_CHECKOUT_URL or None
+    return S["sales"]["checkoutEndpoint"] if SALES_ENABLED else None
+
+
+def validate_checkout_endpoint(value):
+    endpoint = urlsplit(value or "")
+    if endpoint.scheme != "https" or not endpoint.hostname or endpoint.path not in ("", "/") or endpoint.query or endpoint.fragment or endpoint.username or endpoint.password:
+        raise SystemExit("Stripe Checkout WorkerのHTTPS URLを設定してください。")
+
+
 def build_cart():
-    if STAGING or not SALES_ENABLED:
+    if not checkout_endpoint():
         c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
 <section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
 <p class="lead">商品と送料の試算用です。このカートでは注文・決済はできません。</p>
@@ -757,25 +770,14 @@ def build_cart():
 </div></section>"""
         page("cart/", "Cart", "saw の試算用カート。", "", c, noindex=True)
         return
-    s = S["sales"]
-    pay = "".join(f"<option>{e(x)}</option>" for x in s["payment"])
+    checkout_label = "Stripeテスト決済へ" if STAGING else "Stripeで支払う"
     c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">CART</span><h1 class="h-en">CART</h1>
-<div data-cart style="margin-top:20px"><noscript>カートの表示にはJavaScriptが必要です。ご注文はメール（{e(S["contact"]["email"])}）でも承ります。</noscript></div>
-<form class="form" data-order hidden style="margin-top:28px">
-<h2 class="h2">お届け先</h2>
-<label>お名前<input name="name" autocomplete="name" required></label>
-<label>メールアドレス<input name="email" type="email" autocomplete="email" required></label>
-<label>郵便番号<input name="zip" autocomplete="postal-code" inputmode="numeric" required></label>
-<label>住所<input name="address" autocomplete="street-address" required></label>
-<label>電話番号<input name="tel" type="tel" autocomplete="tel"></label>
-<label>お支払い方法の希望<select name="pay">{pay}</select></label>
-<label>備考<textarea name="memo"></textarea></label>
-<button class="btn" type="submit">注文メールを作成する</button>
-<p class="note">ボタンを押すと、注文内容と合計金額を入れたメールがお使いのメールアプリで開きます。送信後、sawからお支払い方法をご案内します。{e(s["transferFee"])}。{e(s["leadTime"])}</p>
-<p class="note">{e(s["mercariNote"])} <a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a></p>
-</form></div></section>
-"""
+<section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
+<p class="lead">お届け先とお支払い情報はStripeの決済ページで入力してください。</p>
+<p class="note" data-checkout-status role="status"></p>
+<div data-cart><noscript>カートの表示にはJavaScriptが必要です。</noscript></div>
+<button class="btn" type="button" data-checkout hidden>{checkout_label}</button>
+</div></section>"""
     page("cart/", "Cart", "saw のカート。", "", c, noindex=True)
 
 
@@ -792,8 +794,8 @@ def build_legal():
                       f'<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>'
                       f'<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>') if sales_open else sales_notice
     bodies = {
-        "shopping-guide": f"""<h2 class="h2">ご注文</h2><p>商品をカートに入れて、注文メールを作成してください。複数の商品をまとめて注文できます。</p>
-<h2 class="h2">お支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。銀行振込は入金確認後の発送です。</p>
+        "shopping-guide": f"""<h2 class="h2">ご注文</h2><p>商品をカートに入れ、Stripeの決済ページへお進みください。複数の商品をまとめて注文できます。</p>
+<h2 class="h2">お支払い</h2><p>ご利用いただけるお支払い方法は、Stripeの決済画面に表示されます。</p>
 <h2 class="h2">発送</h2><p>{e(s["leadTime"])}送料 {yen(s["shippingFee"])}。{e(s["shippingNote"])}</p>
 <h2 class="h2">匿名配送</h2><p>{e(s["mercariNote"])} <a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a></p>
 <h2 class="h2">お問い合わせ</h2><p>{mail} または <a href="{BASE}contact/?type=general">お問い合わせフォーム</a></p>""",
@@ -813,7 +815,7 @@ def build_legal():
 <h2 class="h2">9. 規約の変更</h2><p>必要に応じて本規約を変更することがあります。</p>
 <h2 class="h2">10. お問い合わせ</h2><p>{mail}</p>""",
         "tokushoho": f"""<dl class="dl">{seller_details}
-<dt>販売価格</dt><dd>各商品ページに表示{tax_label()}</dd><dt>商品代金以外の必要料金</dt><dd>送料{s["shippingFee"]}円。{e(s["transferFee"])}。</dd><dt>支払方法</dt><dd>{e("・".join(s["payment"]))}</dd><dt>引き渡し時期</dt><dd>{e(s["leadTime"])}</dd><dt>返品・交換</dt><dd><a href="{BASE}legal/returns/">Returns</a> をご覧ください。</dd></dl>""",
+<dt>販売価格</dt><dd>各商品ページに表示{tax_label()}</dd><dt>商品代金以外の必要料金</dt><dd>送料{s["shippingFee"]}円。</dd><dt>支払方法</dt><dd>Stripeの決済画面に表示される方法</dd><dt>引き渡し時期</dt><dd>{e(s["leadTime"])}</dd><dt>返品・交換</dt><dd><a href="{BASE}legal/returns/">Returns</a> をご覧ください。</dd></dl>""",
     }
     for k, t in LEGAL_TITLES.items():
         sales_page = k in ("shopping-guide", "shipping", "tokushoho")
@@ -874,7 +876,7 @@ def catalog_js():
               "color": p["colorHex"], "img": product_image_url(p)} for p in PRODUCTS]
     sales_open = SALES_ENABLED and not STAGING
     data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"],
-            "preview": not sales_open, "checkout": S["sales"].get("checkoutEndpoint") if sales_open else None, "products": items}
+            "preview": not sales_open, "checkout": checkout_endpoint(), "products": items}
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
@@ -883,7 +885,10 @@ def checkout_worker():
     tpl = (ROOT / "tools/saw-checkout/worker.template.js").read_text(encoding="utf-8")
     prices = {pid(p): p["price"] for p in PRODUCTS}
     names = {pid(p): plabel(p).upper() for p in PRODUCTS}
-    out = tpl.replace("/*PRICES*/", json.dumps(prices, ensure_ascii=False)).replace("/*NAMES*/", json.dumps(names, ensure_ascii=False))
+    out = (tpl.replace("/*PRICES*/", json.dumps(prices, ensure_ascii=False))
+           .replace("/*NAMES*/", json.dumps(names, ensure_ascii=False))
+           .replace("/*SHIPPING*/", json.dumps(S["sales"]["shippingFee"]))
+           .replace("/*TAX_INCLUDED*/", json.dumps(S["sales"]["taxIncluded"])))
     (ROOT / "tools/saw-checkout/worker.js").write_text("// 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。\n" + out, encoding="utf-8")
 
 
@@ -911,10 +916,13 @@ def clean():
 def main():
     if SALES_ENABLED and not STAGING:
         sales = S["sales"]
-        if sales["taxIncluded"] is None or not sales["shippingVerified"]:
+        if sales["taxIncluded"] is not True or not sales["shippingVerified"]:
             raise SystemExit("受注開始前に税区分と送料を確認してください。")
         if any(not (p["verified"]["ingredients"] and p["verified"]["volume"]) for p in PRODUCTS):
             raise SystemExit("受注開始前に商品マスターの原料・容量を実物と照合してください。")
+        validate_checkout_endpoint(checkout_endpoint())
+    if SANDBOX_CHECKOUT_URL:
+        validate_checkout_endpoint(SANDBOX_CHECKOUT_URL)
     clean()
     og_source(); catalog_js(); checkout_worker()
     build_home(); build_food(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal()

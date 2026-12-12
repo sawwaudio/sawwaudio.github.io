@@ -1,0 +1,17 @@
+{
+  "name": "saw-checkout-sandbox",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-12",
+  "vars": {
+    "SITE_URL": "https://sawwaudio.github.io/saw/",
+    "CHECKOUT_MODE": "test"
+  },
+  "d1_databases": [
+    {
+      "binding": "ORDERS",
+      "database_name": "saw-orders-sandbox",
+      "database_id": "REPLACE_WITH_SANDBOX_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
