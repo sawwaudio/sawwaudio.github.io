@@ -341,6 +341,12 @@ def research_photo(key):
             f'loading="lazy" decoding="async" width="{photo["width"]}" height="{photo["height"]}">')
 
 
+def mix_artwork(mix):
+    art = mix["artwork"]
+    return (f'<img class="mix-artwork" src="{BASE}{e(art["src"])}" alt="{e(art["alt"])}" '
+            f'width="{art["width"]}" height="{art["height"]}" loading="lazy" decoding="async">')
+
+
 def build_home():
     series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
     featured = []
@@ -356,7 +362,13 @@ def build_home():
 </a>""")
     acts = [a for a in S["activities"] if a["area"] == "scent"]
     act_list = "".join(f'<li><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p class="note" style="margin:4px 0 0">{e(a["text"])}</p><div class="links"><a href="{BASE}activities/#{e(a["id"])}">活動の詳細を見る <span class="vh">（{e(a["title"])}）</span></a></div></li>' for a in acts[:5])
-    mixes = "".join(f'<li><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3><span class="tag">{e(m["type"])}</span></div><p class="note" style="margin:4px 0 0">{e(m["text"])}</p><div class="links"><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香りを見る <span class="vh">（{e(m["title"])}）</span></a><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a></div></li>' for m in S["mixes"])
+    mixes = "".join(f"""<li class="home-mix">
+{mix_artwork(m)}
+<div><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3></div>
+<p class="note">{e(m["text"])}</p>
+<div class="links"><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香りを見る <span class="vh">（{e(m["title"])}）</span></a>
+<a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く <span class="vh">（{e(m["title"])}）</span></a></div></div></li>"""
+                    for m in S["mixes"])
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
@@ -559,9 +571,11 @@ def build_space():
     for m in S["mixes"]:
         pairs = [p for p in PRODUCTS if pid(p) in m["pairs"]]
         pl = "".join(f'<a href="{purl(p)}">Pairs with: {e(plabel(p))}</a>' for p in pairs)
-        mixes += f"""<li id="{m["id"]}">
-<span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
-<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}<a href="{e(m["credit"]["url"])}" rel="noopener">元の写真クレジット · {e(m["credit"]["label"])}</a></div></li>"""
+        mixes += f"""<li class="sound-mix" id="{e(m["id"])}">
+<figure>{mix_artwork(m)}
+<figcaption><a href="{e(m["credit"]["url"])}" rel="noopener">{e(m["credit"]["label"])}</a></figcaption></figure>
+<div><span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
+<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}</div></div></li>"""
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Sound", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SOUND</span><h1 class="h-en">SOUND</h1><p class="lead" style="margin-top:12px">香りと同じ世界を、音で。DJ・電子音楽・フィールドレコーディング。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">{mixes}</ul></div></section>

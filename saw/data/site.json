@@ -98,6 +98,13 @@
       "title": "From Furniture to Ambient",
       "text": "サティからイーノへ、アンビエントの系譜をたどるMix。Perfume 01 NIGHT の空気に合わせてつくった最初のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/from-furniture-to-ambient-01-1",
+      "artwork": {
+        "src": "assets/sound/from-furniture-to-ambient.webp",
+        "alt": "淡い光にかすみ、重なって見える水辺",
+        "width": 1200,
+        "height": 846,
+        "source": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/874d52e4ac8e931fd9e35cd074f40fd6.jpeg"
+      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"
@@ -113,6 +120,13 @@
       "title": "畏 Osore",
       "text": "自然の「陰」の側を辿る、実験音楽のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/0401a1",
+      "artwork": {
+        "src": "assets/sound/osore.webp",
+        "alt": "暗い岩場の水面に上がる水しぶきのモノクロ写真",
+        "width": 1200,
+        "height": 1200,
+        "source": "https://i1.sndcdn.com/artworks-JjZP9qywez6HqlXr-CfcWqA-original.jpg"
+      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"

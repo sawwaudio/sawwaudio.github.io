@@ -288,6 +288,14 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .night .btn.ghost:hover{border-color:var(--cream)}
 .sound-grid{display:grid;gap:clamp(24px,5vw,72px);align-items:start}
 @media (min-width:760px){.sound-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}}
+/* DJ Mix のアートワークは元の縦横比で表示する。 */
+.mix-artwork{display:block;width:100%;height:auto;border-radius:var(--r-s)}
+.home-mix{display:grid;grid-template-columns:minmax(70px,27%) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
+.home-mix .note{margin:4px 0 0}
+.sound-mix{display:grid;gap:clamp(20px,4vw,54px);align-items:center}
+.sound-mix figure{margin:0}
+.sound-mix figcaption a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub);font-size:13px}
+@media (min-width:760px){.sound-mix{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
 .night .list li{border-color:var(--cream-line)}
 .night .list .links a,.night .film-credit a{color:var(--gold)}
 .night .list .tag{background:var(--night-panel);color:var(--cream-sub);border-color:var(--cream-line)}
