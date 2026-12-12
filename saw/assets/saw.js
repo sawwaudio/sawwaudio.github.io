@@ -108,3 +108,13 @@ if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(loca
     });
   });
 })();
+
+const navigationMenu = document.querySelector(".menu");
+if (navigationMenu) {
+  const menuSummary = navigationMenu.querySelector("summary");
+  navigationMenu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !navigationMenu.open) return;
+    navigationMenu.open = false;
+    menuSummary.focus();
+  });
+}

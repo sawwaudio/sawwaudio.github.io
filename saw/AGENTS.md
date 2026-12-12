@@ -2,6 +2,11 @@
 
 ブランド「saw」（植物は使える）の公式サイト。静的HTMLを、このリポジトリの GitHub Pages から https://sawwaudio.github.io/saw/ で配信する。公開はオーナー承認後に行う。
 
+## 役割分担
+- UI・デザイン・回遊と画面上の機能は、オーナーが指定した担当がレビュー用ブランチで進める。CodexとClaudeの作業はブランチまたはWorktreeを分ける。
+- 決済・メールのバックグラウンドはオーナー側で進める。UIのPRは決済・送信処理と本番設定を変更しない。
+- データ項目を追加・変更したときは、表示への影響をPRに記載する。
+
 ## 作り方
 - 生成：`python3 tools/build_saw.py`（リポジトリのルートで）。`saw/` 以下の HTML・`saw/assets/catalog.js`・`saw/sitemap.xml`・旧URLのリダイレクト・`tools/saw-checkout/worker.js` を書き出す。
 - **生成物（`saw/**/index.html`、`catalog.js`、`sitemap.xml`、`redirects.json`、`worker.js`）を直接編集しない。** データかビルダーを直して、再生成してコミットする。
@@ -22,6 +27,7 @@
 - 新しい決済サービスを勝手に入れない。`site.json` の `sales.checkoutEndpoint` はオーナーが Stripe の設定を承認するまで `null`。検証用サイトのカートは試算のみ。
 
 ## ブランド
+- デザインシステム v2（`saw/assets/saw.css` 冒頭）。サイト群（SAE・SSA・DAWW・AXIOM VISION）と同じ骨格：上部の「saw のサイト」バー、大きな和文見出し（`.h-ja`）と英字見出し（`.h-en`）、角丸パネル、ピル型ボタン、数字の帯。白・緑・紙色（商品画の地色 `--paper`）が基本で、音の章だけ群の黒（`.night`）。
 - 表記は常に小文字の `saw`。ブランドカラー `#138218`、背景 白。
 - 英字・数字は Impact（ない環境は同梱の Anton、OFL）。日本語はロダン（Webフォントのライセンスがないため、端末にあれば使い、なければヒラギノ／Noto Sans JP）。
 - 植物の幾何学（葉脈・細胞・分子）は `vein_svg()` / `mol_svg()`。装飾だけの植物イラスト、強いグラデーション、ガラス風UI、スピリチュアル風は使わない。

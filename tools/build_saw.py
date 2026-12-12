@@ -127,8 +127,22 @@ def header(active):
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
 {cart}
 </div></header>
+{appbar()}
 <main id="main">
 """
+
+
+GROUP = "https://sawwaudio.github.io/"
+FAMILY = [("saw", "植物は使える", BASE, True),
+          ("SAE", "自然を楽器にする", GROUP, False),
+          ("SSA", "名曲を、実録の楽器で鳴らす", GROUP + "sound-archeology/home.html", False),
+          ("DAWW", "素材を、曲に仕上げる", GROUP + "daww/", False),
+          ("AXIOM VISION", "音を形にする", GROUP + "axiom-vision/", False)]
+
+
+def appbar():
+    items = "".join(f'<a href="{e(u)}"{" aria-current=true" if cur else ""}><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY)
+    return f'<nav class="appbar" aria-label="関連サイト"><div class="wrap"><span class="appbar-k">関連サイト</span>{items}</div></nav>'
 
 
 def footer():
@@ -228,7 +242,7 @@ def scent_explorer():
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
-<div class="sec-hd"><h2 class="h2" id="explore-title">香りを選ぶ</h2><a class="more" href="{BASE}products/">商品一覧</a></div>
+<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">香りを選ぶ</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">商品一覧</a></div>
 <div class="scent-explorer" data-scent-explorer>
 <div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
 <div class="scent-panels">{"".join(panels)}</div>
@@ -274,7 +288,7 @@ def senses_section():
 <span aria-hidden="true">↗</span></a></li>""")
     return f"""<section class="sec senses-section" id="senses" aria-labelledby="senses-title">
 <div class="wrap senses-grid">
-<div class="senses-copy"><h2 class="h2" id="senses-title">五感をつなぐ</h2><p class="lead">{e(data["intro"])}</p></div>
+<div class="senses-copy"><span class="kicker">Five Senses</span><h2 class="h-ja" id="senses-title">五感をつなぐ</h2><p class="lead">{e(data["intro"])}</p></div>
 <ol class="sense-list">{"".join(entries)}</ol>
 </div></section>"""
 
@@ -312,6 +326,18 @@ def instagram_posts():
 
 
 def build_home():
+    series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
+    featured = []
+    for product in PRODUCTS:
+        image = product_image_url(product)
+        if pid(product) not in S["featuredProducts"] or not image:
+            continue
+        category = product["category"]
+        english, japanese = series[category]
+        featured.append(f"""<a href="{BASE}products/{category}/" class="specimen-card">
+<img src="{e(image)}" alt="" width="312" height="390" decoding="async">
+<div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
+</a>""")
     acts = [a for a in S["activities"] if a["area"] == "scent"]
     act_list = "".join(f'<li><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p class="note" style="margin:4px 0 0">{e(a["text"])}</p><div class="links"><a href="{BASE}activities/#{e(a["id"])}">活動の詳細を見る <span class="vh">（{e(a["title"])}）</span></a></div></li>' for a in acts[:5])
     mixes = "".join(f'<li><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3><span class="tag">{e(m["type"])}</span></div><p class="note" style="margin:4px 0 0">{e(m["text"])}</p><div class="links"><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香りを見る <span class="vh">（{e(m["title"])}）</span></a><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a></div></li>' for m in S["mixes"])
@@ -324,31 +350,36 @@ def build_home():
 <p class="hero-en">{e(S["taglineEn"])}</p>
 <h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
 <p class="lead">{e(S["homeIntro"])}</p>
-<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="quiet-link" href="#senses">五感をつなぐ <span aria-hidden="true">↓</span></a></div>
+<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="#senses">五感をつなぐ <span aria-hidden="true">↓</span></a></div>
 </div>
-{featured_film()}
+<nav class="specimen" aria-label="香りのシリーズ">{"".join(featured)}</nav>
 </div></section>
 
-{scent_explorer()}
+<nav class="home-index" aria-label="トップページの目次"><div class="wrap">
+<a href="#explore">香り</a><a href="#senses">五感</a><a href="#space">空間演出</a><a href="#sound">音</a><a href="#research">研究</a><a href="#activities">活動</a><a href="#instagram">Instagram</a>
+</div></nav>
 
 {senses_section()}
 
-<section class="sec intro"><div class="wrap split">
+{scent_explorer()}
+
+<section class="sec" id="philosophy"><div class="wrap split">
 <div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
 <div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
 
-<section class="sec editorial" id="space"><div class="wrap split">
+<section class="sec soft" id="space"><div class="wrap split">
 <div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2></div>
 <div><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><div class="links"><a href="{BASE}space/">空間演出の事例</a><a href="{BASE}space/popup/">ポップアップ</a></div></div>
 </div></section>
 
-<section class="sec" id="sound"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
+<section class="night" id="sound"><div class="wrap">
+<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Mix と香り</a></div>
+<div class="sound-grid">{featured_film()}
 <ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
-</div></section>
+</div></div></section>
 
-<section class="sec editorial" id="research"><div class="wrap split">
+<section class="sec soft" id="research"><div class="wrap split">
 <div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2></div>
 <div><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="links"><a href="{BASE}research/#menthol">メンソールの研究</a><a href="{BASE}activities/#iyokan">伊予柑 Yadom</a></div></div>
 </div></section>
@@ -358,7 +389,7 @@ def build_home():
 <ul class="list">{act_list}</ul>
 </div></section>
 
-<section class="sec"><div class="wrap">
+<section class="sec" id="business"><div class="wrap">
 <span class="kicker">BUSINESS</span><h2 class="h2">卸売・OEM・共同制作</h2>
 <div class="grid g3" style="margin-top:20px">
 <a class="card" href="{BASE}business/wholesale/"><div class="body"><span class="nm">WHOLESALE</span><span class="th">店舗・サロンでsawを取り扱う</span></div></a>
@@ -366,7 +397,7 @@ def build_home():
 <a class="card" href="{BASE}business/collaboration/"><div class="body"><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と</span></div></a>
 </div></div></section>
 
-<section class="sec" id="follow"><div class="wrap split">
+<section class="sec paper" id="follow"><div class="wrap split">
 <div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
 <div class="sns">{sns}</div>
 </div><div class="wrap instagram-posts" id="instagram">
@@ -773,7 +804,12 @@ def redirects():
 def redirect_html(to):
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>移動しました | saw</title>
 <link rel="canonical" href="{e(urljoin(CANONICAL, to))}"><meta http-equiv="refresh" content="0; url={e(to)}">
-<script>location.replace({json.dumps(to)}+location.search)</script></head><body><p><a href="{e(to)}">新しいページへ移動しました</a></p></body></html>
+<script>
+const target = new URL({json.dumps(to)}, location.href);
+target.search = location.search;
+if (!target.hash) target.hash = location.hash;
+location.replace(target.href);
+</script></head><body><p><a href="{e(to)}">新しいページへ移動しました</a></p></body></html>
 """
 
 

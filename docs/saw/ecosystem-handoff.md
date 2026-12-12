@@ -25,7 +25,7 @@
 
 ## 決済と履行の接続
 
-SAEには購読・権限用の[既存Worker](https://github.com/sawwaudio/audio-ecosystem/tree/main/server)と[Sandboxの実装](https://github.com/sawwaudio/audio-ecosystem/tree/main/billing)がある。saw物販には既存の `tools/saw-checkout/` を使い、サーバー側のSKU・数量・価格と国内条件でCheckoutを作る。今回のWorkerはSandboxキー専用。実サービスへの接続確認にはsaw物販用の独立Sandbox、テスト用送料、テストWebhookが必要。
+SAEには購読・権限用の[既存Worker](https://github.com/sawwaudio/audio-ecosystem/tree/main/server)と[Sandboxの実装](https://github.com/sawwaudio/audio-ecosystem/tree/main/billing)がある。saw物販には既存の `tools/saw-checkout/` を使い、サーバー側のSKU・数量・価格と国内条件でCheckoutを作る。決済・メールの連携はオーナー側で進める。今回のPRは公開画面と試算カートの検証まで。実サービスへの接続確認にはsaw物販用の独立Sandbox、テスト用送料、テストWebhookが必要。
 
 実接続時は、物販の注文IDでCheckoutと注文台帳を対応づける。注文に `brand=saw`、商品タイプ、SKU、価格・税・送料のスナップショットを保持する。予約・一点物・受注生産・食品・デジタル商品・購読はそれぞれ既存の業務と履行を分離する。
 
@@ -54,7 +54,7 @@ SAEには購読・権限用の[既存Worker](https://github.com/sawwaudio/audio-
 python3 tools/build_family.py
 python3 tools/build_saw.py
 python3 -B tools/check_saw_preview.py
-node --test tools/saw-checkout/worker.test.mjs
+node --check saw/assets/saw.js
 ```
 
 `build_family.py` は既存ページに対して再実行する。`build.py` 単独の生成結果は現行の日英トップと差があるため、この変更の再生成には使わない。受注・返金・在庫のWebhook、倉庫や配信の接続はこのローカル試験の対象外。公開前レビューで現物照合とテスト接続の結果を記録する。

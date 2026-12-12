@@ -5,6 +5,7 @@
   "taglineEn": "Plants are useful.",
   "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
   "homeIntro": "植物から香りをつくる。自然のかたちを手がかりに、音や食、身体の感覚へつなげていく。",
+  "featuredProducts": ["yadom-14", "perfume-03"],
   "food": {
     "title": "スパイスカリー",
     "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
