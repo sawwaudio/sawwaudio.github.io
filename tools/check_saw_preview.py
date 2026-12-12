@@ -13,7 +13,6 @@ SAW = ROOT / "saw"
 PRICES = {f"yadom-{sku}": 1200 for sku in range(13, 19)} | {
     "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480,
 }
-REFERRAL = "https://saw-saww-official.com/?utm_source=sae_site&amp;utm_medium=referral&amp;utm_campaign=sensory_network"
 PUBLIC_URL = "https://sawwaudio.github.io/saw/"
 
 
@@ -60,14 +59,18 @@ class SawPreview(unittest.TestCase):
         for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
             self.assertIn(f'class="sense-name">{label}</span>', home)
         self.assertIn('src="/assets/v/humpback.mp4"', home)
+        for name in ("menthol", "mentha"):
+            self.assertTrue((SAW / f"assets/research/{name}.webp").is_file())
+            self.assertIn(f'src="/saw/assets/research/{name}.webp"', (SAW / "research/index.html").read_text())
+        self.assertIn('class="ig-embed"', (SAW / "activities/index.html").read_text())
+        self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
         self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
 
     def test_sae_homepage_referrals(self):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):
             page = path.read_text()
-            self.assertEqual(page.count(REFERRAL), 1)
-            self.assertIn(REFERRAL, page.split("<footer", 1)[1])
-            self.assertIn('id="appbar"', page)
+            appbar = page.split('id="appbar"', 1)[1].split("</nav>", 1)[0]
+            self.assertIn('href="/saw/"', appbar)
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 

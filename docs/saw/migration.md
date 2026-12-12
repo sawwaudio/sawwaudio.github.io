@@ -3,7 +3,7 @@
 旧：https://saw-saww-official.com （Readdy 製。2026-12-12 に全ページを取得して確認）
 新：このリポジトリの `saw/`（`tools/build_saw.py` で生成。公開予定URLは https://sawwaudio.github.io/saw/ ）
 
-GitHub Pages は `main` のルートを配信する。承認後に公開用ビルドを取り込み、ルートの `robots.txt` に saw のサイトマップを追加し、SAEの日英フッターのsawリンクを公開URLへ差し替える。プレビュー中は現行公式サイトへのリンクとnoindexを維持する。
+GitHub Pages は `main` のルートを配信する。承認後に公開用ビルドを取り込み、ルートの `robots.txt` に saw のサイトマップを追加し。SAEからは共通ナビで新しいパスにつながる。プレビュー中は現行公式サイトへの案内とnoindexを維持する。
 
 ## ページ対応
 
@@ -52,4 +52,4 @@ SoundCloud：from-furniture-to-ambient-01-1、0401a1
 - 現行サイトのカード決済（Readdy + Stripe）と注文状況照会。検証用サイトのカートは試算のみ。Stripe Checkout 用サーバーは `tools/saw-checkout/` に用意（未公開、Sandbox用）。
 - About ページの gamma.app 埋め込みスライド、修士論文スライド（パスワード付き外部サイト）。
 - saww ページの旧版（アプリ紹介は sawwaudio.github.io に一本化）。
-- 旧サイトの装飾画像は再利用していない。ロゴと商品画像はローカル配信。活動の写真・映像は確認済みのInstagram投稿を埋め込み、元投稿へのリンクを併記する。
+- ロゴ・商品画像・研究資料のメンソール結晶と和種ハッカの写真はローカル配信。研究写真の出典は `saw/data/site.json` に記録。活動の写真・映像は確認済みのInstagram投稿を埋め込み、元投稿へのリンクを併記する。

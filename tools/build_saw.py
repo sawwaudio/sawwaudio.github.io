@@ -305,24 +305,40 @@ def featured_film():
 </figure>"""
 
 
+def instagram_post_url(activity):
+    for link in activity["links"]:
+        url = urlsplit(link["url"])
+        if url.scheme == "https" and url.netloc == "www.instagram.com" and re.fullmatch(r"/(?:p|reel)/[\w-]+/?", url.path):
+            return f"https://www.instagram.com{url.path.rstrip('/')}/"
+    return ""
+
+
+def instagram_frame(post, title):
+    return (f'<iframe src="{e(post)}embed/" title="Instagram：{e(title)}" loading="lazy" '
+            'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>')
+
+
 def instagram_posts():
     cards = []
     activities = {activity["id"]: activity for activity in S["activities"]}
     for key in S["featuredInstagram"]:
         activity = activities[key]
-        for link in activity["links"]:
-            url = urlsplit(link["url"])
-            if url.scheme != "https" or url.hostname != "www.instagram.com" or not re.fullmatch(r"/(?:p|reel)/[\w-]+/?", url.path):
-                continue
-            post = f"https://www.instagram.com{url.path.rstrip('/')}/"
-            title = e(activity["title"])
-            cards.append(f"""<article class="instagram-card">
+        post = instagram_post_url(activity)
+        if not post:
+            continue
+        title = e(activity["title"])
+        cards.append(f"""<article class="instagram-card">
 <h3><a href="{BASE}activities/#{e(activity["id"])}">{title}</a></h3>
-<iframe src="{e(post)}embed/" title="Instagram：{title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+{instagram_frame(post, activity["title"])}
 <a class="more" href="{e(post)}" rel="noopener">Instagramで開く<span class="vh">（{title}）</span></a>
 </article>""")
-            break
     return "".join(cards)
+
+
+def research_photo(key):
+    photo = S["photos"][key]
+    return (f'<img class="research-photo" src="{BASE}{e(photo["src"])}" alt="{e(photo["alt"])}" '
+            f'loading="lazy" decoding="async" width="{photo["width"]}" height="{photo["height"]}">')
 
 
 def build_home():
@@ -380,6 +396,7 @@ def build_home():
 </div></div></section>
 
 <section class="sec soft" id="research"><div class="wrap split">
+{research_photo("menthol")}
 <div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2></div>
 <div><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="links"><a href="{BASE}research/#menthol">メンソールの研究</a><a href="{BASE}activities/#iyokan">伊予柑 Yadom</a></div></div>
 </div></section>
@@ -514,7 +531,11 @@ def build_product(p):
 
 def act_item(a):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a["links"])
-    return f'<li id="{a["id"]}"><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</li>'
+    post = instagram_post_url(a)
+    embed = f'<div class="ig-embed">{instagram_frame(post, a["title"])}</div>' if post else ""
+    return (f'<li id="{e(a["id"])}" class="act-row"><div><div class="item-hd"><h3>{e(a["title"])}</h3>'
+            f'<span class="tag">{e(a["kind"])}</span></div><p>{e(a["text"])}</p>'
+            f'{f"<div class=links>{links}</div>" if links else ""}</div>{embed}</li>')
 
 
 def build_space():
@@ -568,7 +589,8 @@ def build_research():
     refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">RESEARCH</span><h1 class="h-en">RESEARCH</h1><p class="lead" style="margin-top:12px">植物の研究を、商品の設計へ。論文を読み、試作し、確かめながらつくります。</p></div></section>
-<section class="sec editorial" id="menthol"><div class="wrap">
+<section class="sec soft" id="menthol"><div class="wrap split top">
+<div class="research-photos">{research_photo("mentha")}{research_photo("menthol")}</div>
 <div class="prose"><span class="kicker">01 — MENTHOL</span><h2 class="h2">植物から、分子へ。</h2>
 <p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
 <p>メンソールは冷感受容体TRPM8に作用し、実際に体温を下げるのではなく「冷たい」という感覚をつくります。鼻の通りを楽に感じさせるという報告もありますが、sawは鼻づまりの治療をうたいません。運動時の冷感や主観的なきつさについての研究もありますが、回復やパフォーマンスの向上はうたいません。</p>

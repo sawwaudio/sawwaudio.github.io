@@ -13,17 +13,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
-SAW_REFERRAL = 'https://saw-saww-official.com/?utm_source=sae_site&utm_medium=referral&utm_campaign=sensory_network'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
-CSSV = '4'
+CSSV = '5'
 APPS = {
  'ja': [
+  ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
   ('sae', 'saww audio ecosystem', 'SAE', '自然を楽器にする', '/', '/assets/v/humpback.webp', '自然の録音を、触って鳴らす楽器に。ルーパー・サンプラー・ペダルで音を作ります。'),
   ('ssa', 'sound archeology', 'SSA', '名曲を、実録の楽器で鳴らす', SSA + 'home.html?' + UTM, SSA_MEDIA, '著作権の切れた名曲を、実際に録音された楽器の音で鳴らして、変えて、重ねます。'),
   ('daww', 'DAWW', 'DAWW', '素材を、曲に仕上げる', '/daww/', '/assets/p/daww-session-ja.webp', 'SAE と SSA で作った音を、トラックに並べ、エフェクトとオートメーションで曲にします。'),
   ('axv', 'AXIOM VISION', 'AXIOM VISION', '音を形にする', '/axiom-vision/', '/assets/p/axv-poster.webp', '鳴らしている音を受け取って、目に見える形にします。そのままリール動画に。'),
  ],
  'en': [
+  ('saw', 'saw', 'saw', 'Plants are useful', '/saw/', '/saw/assets/og.png', 'The plant and scent brand behind saww: Yadom inhalers, perfume, scent for spaces, music and research (Japanese).'),
   ('sae', 'saww audio ecosystem', 'SAE', 'Nature as an instrument', '/en/', '/assets/v/humpback.webp', 'Field recordings become instruments you can touch. Make sound with the looper, sampler and pedals.'),
   ('ssa', 'sound archeology', 'SSA', 'Masterpieces on real instruments', SSA + 'en/home.html?' + UTM, SSA_MEDIA, 'Play public-domain masterpieces with real recorded instruments, then change and layer them.'),
   ('daww', 'DAWW', 'DAWW', 'Turn your material into a track', '/en/daww/', '/assets/p/daww-session-en.webp', 'Arrange what you make in SAE and SSA on tracks, and finish it with effects and automation.'),
@@ -31,8 +32,8 @@ APPS = {
  ],
 }
 TX = {
- 'ja': dict(bar='saww のアプリ', fam_k='saww のアプリ', fam_h='作る、仕上げる、形にする。', flow=['SAE・SSA で音を作る', 'DAWW で曲に仕上げる', 'AXIOM VISION で形にする'], open='くわしく見る', foot='saww のアプリ', here='いまのページ'),
- 'en': dict(bar='saww apps', fam_k='saww apps', fam_h='Make it, finish it, give it form.', flow=['Make sound in SAE and SSA', 'Finish it in DAWW', 'Give it form in AXIOM VISION'], open='Learn more', foot='saww apps', here='This page'),
+ 'ja': dict(bar='saw のサイト', fam_k='saww のアプリ', fam_h='作る、仕上げる、形にする。', flow=['SAE・SSA で音を作る', 'DAWW で曲に仕上げる', 'AXIOM VISION で形にする'], open='くわしく見る', foot='saww のアプリ', here='いまのページ'),
+ 'en': dict(bar='saw sites', fam_k='saww apps', fam_h='Make it, finish it, give it form.', flow=['Make sound in SAE and SSA', 'Finish it in DAWW', 'Give it form in AXIOM VISION'], open='Learn more', foot='saww apps', here='This page'),
 }
 PAGES = [('index.html', 'ja', 'sae'), ('en/index.html', 'en', 'sae'), ('daww/index.html', 'ja', 'daww'), ('en/daww/index.html', 'en', 'daww'),
          ('axiom-vision/index.html', 'ja', 'axv'), ('en/axiom-vision/index.html', 'en', 'axv'), ('download/index.html', 'ja', None), ('en/download/index.html', 'en', None)]
@@ -49,7 +50,7 @@ def family(lang, cur, sid='family'):
     t = TX[lang]
     cards = ''
     for k, name, short, tag, u, img, d in APPS[lang]:
-        if k == cur:
+        if k == cur or k == 'saw':
             continue
         cards += ('<a class="fam-card fam-%s" href="%s"><span class="fam-img"><img src="%s" alt="" width="640" height="360" loading="lazy" decoding="async"></span>'
                   '<span class="fam-txt"><span class="fam-name">%s</span><span class="fam-tag">%s</span><span class="fam-d">%s</span><span class="fam-more">%s →</span></span></a>') % (k, e(u), e(img), e(name), e(tag), e(d), e(t['open']))
@@ -60,30 +61,13 @@ def family(lang, cur, sid='family'):
 
 def footcol(lang):
     t = TX[lang]
-    return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang]))
-
-
-def saw_referral(page, lang):
-    start = page.index('<footer')
-    end = page.index('</footer>', start)
-    footer = page[start:end]
-    label, contact = {
-        'ja': ('saw｜植物・香り・食', 'お問い合わせ'),
-        'en': ('saw | Plants, fragrance and food', 'Contact'),
-    }[lang]
-    link = f'<a href="{e(SAW_REFERRAL)}">{e(label)}</a>'
-    if link in footer:
-        return page
-    anchor = f'<a href="mailto:info@saw-saww-official.com">{e(contact)}</a>'
-    if footer.count(anchor) != 1 or 'href="https://saw-saww-official.com/' in footer:
-        raise ValueError(f'{lang}: saw referral footer needs review')
-    return page[:start] + footer.replace(anchor, link + anchor, 1) + page[end:]
+    return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang] if k != 'saw'))
 
 
 CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 .appbar{border-bottom:1px solid var(--line);background:rgba(7,9,10,.55)}
 .appbar .wrap{display:flex;gap:6px;align-items:center;min-height:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.appbar .wrap::-webkit-scrollbar{display:none}
-.appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px;text-transform:uppercase}
+.appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px}
 .appbar a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:5px 14px;border-radius:12px;border:1px solid var(--line);color:var(--sub);text-decoration:none;line-height:1.25}
 .appbar a b{font:700 13px/1.2 var(--la);color:var(--ink);letter-spacing:.02em}.appbar a span{font-size:11px;color:var(--dim)}
 .appbar a:hover{border-color:var(--line2);color:var(--ink)}.appbar a[aria-current]{border-color:rgba(232,195,122,.6);background:rgba(232,195,122,.10)}.appbar a[aria-current] b{color:var(--gold2)}
@@ -129,7 +113,6 @@ def run():
             sec = re.sub(r'<a class="fam-card fam-ssa".*?</a>', '', sec, count=1, flags=re.S)
             j = h.index('</section>', h.index('id="sister"')) + len('</section>')
             h = h[:j] + '\n' + sec.rstrip('\n') + h[j:]
-            h = saw_referral(h, lang)
         else:
             j = h.index('</main>')
             h = h[:j] + family(lang, cur) + h[j:]

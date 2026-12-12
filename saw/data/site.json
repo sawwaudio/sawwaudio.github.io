@@ -38,8 +38,8 @@
     "address": "神奈川県相模原市"
   },
   "sales": {
-    "shippingFee": 400,
-    "shippingVerified": false,
+    "shippingFee": 500,
+    "shippingVerified": true,
     "taxIncluded": null,
     "shippingNote": "複数の商品は、できるだけ同梱して発送します。",
     "transferFee": "銀行振込の振込手数料は購入者負担",
@@ -415,5 +415,21 @@
         "https://pubmed.ncbi.nlm.nih.gov/30554924/"
       ]
     ]
+  },
+  "photos": {
+    "menthol": {
+      "src": "assets/research/menthol.webp",
+      "alt": "メンソールの結晶",
+      "source": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/55ae81fd-806f-4e22-9fed-87d988f6dcd4_compressed_Menthol_Crystals.webp",
+      "width": 1200,
+      "height": 900
+    },
+    "mentha": {
+      "src": "assets/research/mentha.webp",
+      "alt": "和種ハッカ（Mentha arvensis）",
+      "source": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/9251fe96-70c0-402b-a104-1c1fb37615ab_compressed_Menthaarvensis.webp",
+      "width": 880,
+      "height": 1200
+    }
   }
 }
