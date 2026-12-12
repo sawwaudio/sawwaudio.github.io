@@ -1,4 +1,6 @@
 // saw Stripe Checkout. The product master is the source of prices.
+import {sendDueOrderEmails} from "./order-email.mjs";
+
 const PRICES = /*PRICES*/;
 const NAMES = /*NAMES*/;
 const SHIPPING = /*SHIPPING*/;
@@ -122,15 +124,28 @@ async function stripeWebhook(req, env, live) {
   if (!order?.stripe_session || order.stripe_session !== session.id) return json({error: "order_unavailable"}, 503);
 
   // Atomic and safe to replay. Unpaid/delayed/older events cannot overwrite payment.
-  await env.ORDERS.prepare(`
+  const now = Math.floor(Date.now() / 1000);
+  const update = env.ORDERS.prepare(`
     UPDATE orders SET status = ?, updated_at = ?
     WHERE id = ? AND stripe_session = ? AND status != ?
       AND (status = 'pending' OR (? = 'paid' AND status IN ('failed', 'expired')))
-  `).bind(status, Math.floor(Date.now() / 1000), id, session.id, status, status).run();
+  `).bind(status, now, id, session.id, status, status);
+  if (status === "paid") {
+    const enqueue = env.ORDERS.prepare(`
+      INSERT OR IGNORE INTO order_emails (order_id, livemode, next_attempt_at) VALUES (?, ?, ?)
+    `).bind(id, Number(live), now);
+    await env.ORDERS.batch([update, enqueue]);
+  } else {
+    await update.run();
+  }
   return json({received: true});
 }
 
 export default {
+  async scheduled(_controller, env) {
+    await sendDueOrderEmails(env, API_VERSION);
+  },
+
   async fetch(req, env) {
     const live = env.CHECKOUT_MODE === "live";
     if (!env.ORDERS || !/^whsec_\S+$/.test(env.STRIPE_WEBHOOK_SECRET || "") ||
