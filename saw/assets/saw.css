@@ -249,15 +249,6 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .fam span{font-size:12px;color:var(--cream-dim)}
 
 /* ───── Instagram ───── */
-.instagram-posts{margin-top:clamp(44px,6vw,80px);overflow-x:clip}
-.instagram-posts>h3{font-size:clamp(20px,2.4vw,28px);margin-bottom:18px}
-.instagram-grid{display:grid;grid-auto-flow:column;grid-auto-columns:calc(100% - 28px);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:10px}
-.instagram-card{container-type:inline-size;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:#fff;scroll-snap-align:start}
-.instagram-card h3 a,.instagram-card>a{display:flex;align-items:center;min-height:52px;padding:8px 18px}
-.instagram-card h3 a{font:400 22px/1 var(--en);letter-spacing:.02em;color:var(--ink);text-decoration:none}
-.instagram-card iframe{display:block;width:100%;height:clamp(420px,calc(112cqw + 160px),630px);border:0;border-block:1px solid var(--line);background:#fff}
-@media (min-width:620px){.instagram-grid{grid-auto-columns:calc((100% - 34px) / 2)}}
-@media (min-width:1050px){.instagram-grid{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}}
 
 /* ───── product page ───── */
 .pd{align-items:start;display:grid;gap:clamp(28px,5vw,72px);padding:clamp(20px,3vw,36px) 0 clamp(64px,8vw,112px)}
@@ -348,8 +339,63 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .diagram{background:var(--paper);color:var(--g);border:1px solid var(--paper2);display:flex;align-items:center;justify-content:center}
 .diagram svg{width:100%;height:100%}
 .night .diagram{background:var(--night-panel);border-color:var(--cream-line);color:var(--gold)}
-.act-row{display:grid;gap:18px}
-@media (min-width:860px){.act-row:has(.ig-embed){grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
-.ig-embed{container-type:inline-size;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;max-width:420px}
-.ig-embed iframe{display:block;width:100%;height:clamp(440px,calc(112cqw + 170px),620px);border:0}
 .appbar-k{text-transform:none;letter-spacing:.12em;font-size:11px}
+
+/* ── v3: 目次バー・Instagram タイル・活動カード ── */
+.page-hd{padding:clamp(40px,6vw,72px) 0 clamp(24px,3vw,36px)}
+.toc{position:sticky;top:66px;z-index:15;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+.toc .wrap::-webkit-scrollbar{display:none}
+.toc a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);color:var(--sub);text-decoration:none;font:700 13px/1 var(--jp);letter-spacing:.04em;transition:background .15s,color .15s,border-color .15s}
+.toc a:hover{border-color:var(--ink);color:var(--ink)}
+.toc a[aria-current]{background:var(--g);border-color:var(--g);color:#fff}
+.count{font:400 18px/1 var(--en);color:var(--dim);letter-spacing:.03em}
+
+/* Instagram：アカウント行＋写真（正方形）だけを窓で切り取る（埋め込みの最小幅 326px） */
+.ig{container-type:inline-size;background:var(--paper)}
+.ig-win{height:calc(100cqw + 58px);max-height:480px;overflow:hidden;position:relative}
+.ig-win iframe{display:block;width:100%;height:calc(125cqw + 420px);border:0;background:#fff}
+
+.act-grid{display:grid;gap:clamp(12px,1.6vw,18px);grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));align-items:start}
+.act-grid+.act-grid{margin-top:clamp(12px,1.6vw,18px)}
+.act-grid.text{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));align-items:stretch}
+.act-card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.act-card:target{border-color:var(--g);box-shadow:0 0 0 3px var(--g-soft)}
+.act-b{padding:18px 20px 8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.act-b h3{font-family:var(--en);font-weight:400;font-size:clamp(26px,2.6vw,32px);line-height:1;letter-spacing:.015em}
+.act-b p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.8}
+.act-b .links{margin-top:0}
+
+.mini-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.mini{border:1px solid var(--line);border-radius:var(--r-s);padding:16px 18px 6px;background:#fff;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.mini h3{font-family:var(--en);font-weight:400;font-size:24px;line-height:1.05;letter-spacing:.015em}
+.mini p{margin:0;color:var(--sub);font-size:13px;line-height:1.7}
+.mini .links{margin-top:0}
+
+nav.chips{align-items:center;margin-top:22px}
+nav.chips>span{font:700 10px/1 var(--ui);letter-spacing:.2em;color:var(--dim);margin-right:6px}
+nav.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:99px;background:#fff;color:var(--ink);text-decoration:none;font:400 16px/1 var(--en);letter-spacing:.03em}
+nav.chips a:hover{border-color:var(--g);color:var(--g)}
+
+/* 空間と研究を 1 段に */
+.duo{display:grid;gap:clamp(14px,2vw,22px)}
+@media (min-width:860px){.duo{grid-template-columns:1fr 1fr}}
+.duo-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.duo-card>.ph{aspect-ratio:16/10;border-radius:0;margin:0}
+.duo-card>.ph img,.duo-card>.ph svg{width:100%;height:100%;object-fit:cover}
+.duo-b{padding:clamp(20px,2.6vw,32px)}
+.duo-b .h-ja{font-size:clamp(26px,3vw,36px)}
+.duo-b p{color:var(--sub);font-size:14px;line-height:1.85;margin:12px 0 0}
+.duo-b .hero-cta{margin-top:20px}
+
+/* スマホでは横にめくる（トップの商品、写真つきの活動） */
+@media (max-width:719px){
+ .rail-sp{margin-inline:calc(var(--pad) * -1)}
+ .act-grid:not(.text){margin-inline:calc(var(--pad) * -1)}
+ .rail-sp>.grid,.act-grid:not(.text){display:grid;grid-auto-flow:column;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--pad) 8px;scroll-padding-inline:var(--pad);scrollbar-width:none}
+ .rail-sp>.grid::-webkit-scrollbar,.act-grid:not(.text)::-webkit-scrollbar{display:none}
+ .rail-sp>.grid{grid-auto-columns:44%}
+ .act-grid:not(.text){grid-auto-columns:88%;align-items:stretch}
+ .act-grid:not(.text):has(>:only-child){grid-auto-columns:100%}
+ .rail-sp>.grid>*,.act-grid:not(.text)>*{scroll-snap-align:start}
+}
