@@ -57,6 +57,61 @@ def wordmark():
     return f'<a class="logo" href="{BASE}" aria-label="saw ホーム"><img src="{BASE}assets/wordmark.webp" alt="saw" width="448" height="244"></a>'
 
 
+def vein_svg(cls="pattern"):
+    """葉脈（主脈から側脈が分かれる）と細胞の六角格子。背景の幾何学模様。"""
+    import math
+    paths = []
+
+    def branch(x, y, ang, ln, depth):
+        if depth == 0 or ln < 6:
+            return
+        x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
+        paths.append(f"M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}")
+        for k in (1, 2, 3):
+            t = k / 4
+            bx, by = x + (x2 - x) * t, y + (y2 - y) * t
+            for sgn in (-1, 1):
+                branch(bx, by, ang + sgn * (0.72 + 0.05 * ((depth + k) % 3)), ln * 0.38, depth - 1)
+
+    branch(-40, 560, -0.42, 820, 3)
+    cells = []
+    r = 26
+    for row in range(10):
+        for col in range(12):
+            cx = 860 + col * r * 1.5
+            cy = row * r * 1.732 + (col % 2) * r * 0.866
+            pts = " ".join(f"{cx + r * math.cos(math.pi / 3 * i):.1f},{cy + r * math.sin(math.pi / 3 * i):.1f}" for i in range(6))
+            cells.append(f'<polygon points="{pts}"/>')
+    return (f'<svg class="{cls}" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
+            f'<g fill="none" stroke="currentColor" stroke-width="1.1"><path d="{" ".join(paths)}"/>{"".join(cells)}</g></svg>')
+
+
+def diagram(kind):
+    """写真のかわりに使う図版。space＝香りが空間へ広がる同心円と細胞、menthol＝メンソールの骨格式。"""
+    import math
+    if kind == "space":
+        rings = "".join(f'<circle cx="300" cy="225" r="{r}" stroke-opacity="{1 - i * 0.11:.2f}"/>' for i, r in enumerate(range(28, 260, 30)))
+        dots = "".join(f'<circle cx="{300 + math.cos(a) * d:.1f}" cy="{225 + math.sin(a) * d * .75:.1f}" r="{2.2 if d < 150 else 1.6}" fill="currentColor" stroke="none" opacity="{max(.15, 1 - d / 260):.2f}"/>'
+                       for a, d in ((i * 2.399, 18 + (i * 11) % 240) for i in range(90)))
+        body = f'<g fill="none" stroke="currentColor" stroke-width="1.2">{rings}</g>{dots}<rect x="280" y="205" width="40" height="40" rx="8" fill="currentColor"/>'
+        label = "SCENT DIFFUSION"
+    else:
+        # メンソール：シクロヘキサン環＋OH・イソプロピル・メチル
+        cx, cy, R = 300, 225, 70
+        pts = [(cx + R * math.cos(math.pi / 6 + i * math.pi / 3), cy + R * math.sin(math.pi / 6 + i * math.pi / 3)) for i in range(6)]
+        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        def arm(p, dx, dy):
+            return (p[0] + dx, p[1] + dy)
+        oh = arm(pts[0], 60, 30); ip = arm(pts[2], -60, 30); ip1 = arm(ip, -50, -30); ip2 = arm(ip, -10, 58); me = arm(pts[4], 0, -70)
+        lines = [(pts[0], oh), (pts[2], ip), (ip, ip1), (ip, ip2), (pts[4], me)]
+        seg = "".join(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>' for a, b in lines)
+        body = (f'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><polygon points="{ring}"/>{seg}</g>'
+                f'<text x="{oh[0] + 10:.1f}" y="{oh[1] + 12:.1f}" font-family="Impact,Anton,sans-serif" font-size="34" fill="currentColor">OH</text>')
+        label = "MENTHOL  C10H20O"
+    return (f'<div class="ph diagram" role="img" aria-label="{"香りが空間へ広がる図" if kind == "space" else "メンソールの構造式"}">'
+            f'<svg viewBox="0 0 600 450" aria-hidden="true">{body}<text x="24" y="430" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="12" letter-spacing="3" fill="currentColor" opacity=".6">{label}</text></svg></div>')
+
+
 def mol_svg():
     # 単純な分子構造（六員環＋側鎖）。Yadom のタイルに使う。
     return ('<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3">'
@@ -115,8 +170,22 @@ def header(active):
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
 {cart}
 </div></header>
+{appbar()}
 <main id="main">
 """
+
+
+GROUP = "https://sawwaudio.github.io/"
+FAMILY = [("saw", "植物は使える", BASE, True),
+          ("SAE", "自然を楽器にする", GROUP, False),
+          ("SSA", "名曲を、実録の楽器で鳴らす", GROUP + "sound-archeology/home.html", False),
+          ("DAWW", "素材を、曲に仕上げる", GROUP + "daww/", False),
+          ("AXIOM VISION", "音を形にする", GROUP + "axiom-vision/", False)]
+
+
+def appbar():
+    items = "".join(f'<a href="{e(u)}"{" aria-current=page" if cur else ""}><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY)
+    return f'<nav class="appbar" aria-label="saw のサイト"><div class="wrap"><span class="appbar-k">saw のサイト</span>{items}</div></nav>'
 
 
 def footer():
@@ -211,7 +280,7 @@ def scent_explorer():
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h2" id="explore-title">香りを選ぶ。</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
+<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">シーンで、選ぶ。</h2><p class="lead">眠る前、集中したいとき、出かける前。使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
 <div class="scent-explorer" data-scent-explorer>
 <div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
 <div class="scent-panels">{"".join(panels)}</div>
@@ -269,62 +338,79 @@ def build_home():
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
-    c = f"""<section class="hero" aria-labelledby="home-title"><div class="wrap hero-grid">
+    specimen = "".join(f'<a href="{purl(p)}" aria-label="{e(plabel(p))}"><img src="{e(product_image_url(p))}" alt="" width="312" height="390" decoding="async"><span>{e(p["sku"])}</span></a>' for p in PRODUCTS)
+    acts_cards = "".join(f'<a class="act" href="{BASE}activities/#{e(a["id"])}"><span class="tag" style="align-self:flex-start">{e(a["kind"])}</span><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p><span class="go">Read →</span></a>' for a in acts[:6])
+    wave = '<svg class="mix-wave" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="' + "".join(f"{'M' if i==0 else 'L'}{i*3} {23+ (((i*37)%19)-9)*(1.6 if 30<i<70 else .7):.1f}" for i in range(101)) + '"/></svg>'
+    mix_cards = "".join(f'<article class="mix-card" id="mix-{e(m["id"])}"><span class="no">{e(m["type"])} {e(m["no"])}</span><h3>{e(m["title"])}</h3>{wave}<p>{e(m["text"])}</p><div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香り</a></div></article>' for m in S["mixes"])
+    fam = "".join(f'<a href="{e(u)}" rel="noopener"><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY if not cur)
+    n_scent = len([a for a in S["activities"] if a["area"] == "scent"])
+    c = f"""<section class="hero" aria-labelledby="home-title">{vein_svg()}<div class="wrap hero-grid">
 <div class="hero-copy">
+<img class="hero-mark" src="{BASE}assets/wordmark.webp" alt="saw" width="448" height="244" fetchpriority="high">
 <p class="hero-en">{e(S["taglineEn"])}</p>
-<h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
-<p class="lead">{e(S["description"])}</p>
-<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="{BASE}products/">商品一覧</a></div>
+<h1 id="home-title" class="hero-tag">植物は<br>使える</h1>
+<p class="lead">植物を起点に香りをつくり、商品・音・空間・共同制作へ。育った土地と育てた人まで含めて、使える形にして届けます。</p>
+<div class="hero-cta"><a class="btn" href="{BASE}products/">商品を見る</a><a class="btn ghost" href="#explore">シーンで選ぶ</a></div>
 </div>
-<div class="brand-stage"><img src="{BASE}assets/logo.webp" alt="saw" width="1000" height="1000" fetchpriority="high" decoding="async"></div>
+<figure class="specimen" style="margin:0"><div class="specimen-grid">{specimen}</div>
+<figcaption class="specimen-cap"><span><b>Yadom Premium</b> 13–18</span><span><b>Perfume</b> 01–04</span></figcaption></figure>
 </div></section>
 
-<nav class="home-index" aria-label="トップページの目次"><div class="wrap">
-<a href="#explore">Products</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a><a href="#instagram">Instagram</a>
-</div></nav>
+<div class="stats-band"><div class="wrap stats">
+<div><b>{len(PRODUCTS)}</b><span>種類の香り</span></div>
+<div><b>{len(S["stockists"])}</b><span>取扱店</span></div>
+<div><b>{n_scent}</b><span>空間の香りの実績</span></div>
+<div><b>{len(S["mixes"])}</b><span>香りと対になるDJ Mix</span></div>
+</div></div>
+
+<section class="sec" id="philosophy"><div class="wrap split top">
+<div><span class="kicker">Philosophy</span><h2 class="h-ja">植物の背景ごと、<br>使える形にする。</h2></div>
+<div class="prose" style="padding-top:clamp(0px,4vw,52px)"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About saw</a></div>
+</div></section>
+
+<section class="sec paper" id="yadom"><div class="wrap">
+<div class="sec-hd"><div><span class="kicker">01 — Yadom Premium</span><h2 class="h-en">YADOM</h2><p class="lead">香りを嗅覚へまっすぐ届ける、手のひらの道具。鼻に近づけて3秒、ゆっくり吸い込む。</p></div><a class="more" href="{BASE}products/yadom/">All Yadom</a></div>
+{grid("yadom")}
+</div></section>
+
+<section class="sec" id="perfume"><div class="wrap">
+<div class="sec-hd"><div><span class="kicker">02 — Perfume</span><h2 class="h-en">PERFUME</h2><p class="lead">香りで空間や雰囲気を変える道具。衣服、寝具、部屋の空気に。</p></div><a class="more" href="{BASE}products/perfume/">All Perfume</a></div>
+{grid("perfume")}
+</div></section>
 
 {scent_explorer()}
 
-<section class="sec intro"><div class="wrap split">
-<div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
-<div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
+<section class="sec soft" id="space"><div class="wrap split">
+{diagram("space")}
+<div><span class="kicker">03 — Scent for Space</span><h2 class="h-ja">香りで、<br>場をつくる。</h2><p class="lead" style="margin-top:18px">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。縛華外伝、SONIC BOOM、MAVERICK、WATERMELON。</p><div class="hero-cta"><a class="btn" href="{BASE}space/">空間演出の事例</a><a class="btn ghost" href="{BASE}space/popup/">ポップアップ</a></div></div>
 </div></section>
 
-<nav class="home-categories" aria-label="商品の種類"><div class="wrap next-grid">
-<a class="next-card" id="yadom" href="{BASE}products/yadom/"><span><strong>YADOM</strong><small>香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</small></span><span aria-hidden="true">↗</span></a>
-<a class="next-card" id="perfume" href="{BASE}products/perfume/"><span><strong>PERFUME</strong><small>植物由来の原料だけでつくる、空間と雰囲気を変える香り。</small></span><span aria-hidden="true">↗</span></a>
-</div></nav>
-
-<section class="sec editorial" id="space"><div class="wrap split">
-<div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2></div>
-<div><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><div class="links"><a href="{BASE}space/">空間演出の事例</a><a href="{BASE}space/popup/">ポップアップ</a></div></div>
+<section class="night" id="sound"><div class="glow"></div><div class="wrap" style="position:relative">
+<div class="sec-hd"><div><span class="kicker">04 — Sound</span><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww のアプリ群。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
+<div class="mix">{mix_cards}</div>
+<div class="fam">{fam}</div>
 </div></section>
 
-<section class="sec" id="sound"><div class="wrap">
-<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
-<ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
+<section class="sec" id="research"><div class="wrap split rev">
+{diagram("menthol")}
+<div><span class="kicker">05 — Research</span><h2 class="h-ja">植物から、<br>分子まで。</h2><p class="lead" style="margin-top:18px">メンソールと冷感受容体 TRPM8、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="hero-cta"><a class="btn ghost" href="{BASE}research/">Research</a></div></div>
 </div></section>
 
-<section class="sec editorial" id="research"><div class="wrap split">
-<div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2></div>
-<div><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="links"><a href="{BASE}research/#menthol">メンソールの研究</a><a href="{BASE}activities/#iyokan">伊予柑 Yadom</a></div></div>
+<section class="sec soft" id="activities"><div class="wrap">
+<div class="sec-hd"><div><span class="kicker">06 — Activities</span><h2 class="h-en">ACTIVITIES</h2></div><a class="more" href="{BASE}activities/">All Activities</a></div>
+<div class="acts">{acts_cards}</div>
 </div></section>
 
-<section class="sec" id="activities"><div class="wrap">
-<div class="sec-hd"><h2 class="h-en">ACTIVITIES</h2><a class="more" href="{BASE}activities/">All Activities</a></div>
-<ul class="list">{act_list}</ul>
-</div></section>
-
-<section class="sec"><div class="wrap">
-<span class="kicker">BUSINESS</span><h2 class="h2">卸売・OEM・共同制作</h2>
-<div class="grid g3" style="margin-top:20px">
-<a class="card" href="{BASE}business/wholesale/"><div class="body"><span class="nm">WHOLESALE</span><span class="th">店舗・サロンでsawを取り扱う</span></div></a>
-<a class="card" href="{BASE}business/oem/"><div class="body"><span class="nm">OEM</span><span class="th">オリジナルの香りの商品をつくる（30個から）</span></div></a>
-<a class="card" href="{BASE}business/collaboration/"><div class="body"><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と</span></div></a>
+<section class="sec" id="business"><div class="wrap">
+<div class="sec-hd"><div><span class="kicker">07 — Business</span><h2 class="h-ja">卸売・OEM・共同制作</h2></div><a class="more" href="{BASE}business/">Business</a></div>
+<div class="grid g3">
+<a class="card text" href="{BASE}business/wholesale/"><div class="body"><span class="no">01</span><span class="nm">WHOLESALE</span><span class="th">店舗・サロン・ギャラリーでsawを取り扱う。</span></div></a>
+<a class="card text" href="{BASE}business/oem/"><div class="body"><span class="no">02</span><span class="nm">OEM</span><span class="th">植物と精油から、オリジナルの香りの商品を30個から。</span></div></a>
+<a class="card text" href="{BASE}business/collaboration/"><div class="body"><span class="no">03</span><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と、香りをつくる。</span></div></a>
 </div></div></section>
 
-<section class="sec" id="follow"><div class="wrap split">
-<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
+<section class="sec paper" id="follow"><div class="wrap split top">
+<div><span class="kicker">08 — Follow / Contact</span><h2 class="h-ja">新作と出店は、<br>Instagramで。</h2><p class="lead" style="margin-top:18px">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">お問い合わせ</a></div></div>
 <div class="sns">{sns}</div>
 </div><div class="wrap instagram-posts" id="instagram">
 <h3>Instagramの投稿</h3>
