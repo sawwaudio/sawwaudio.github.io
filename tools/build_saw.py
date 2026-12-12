@@ -198,10 +198,28 @@ def page(path, title, desc, active, content, **kw):
 
 
 # ───────── 商品カード ─────────
+def product_image_markup(image, sizes, *, decorative=False, eager=False):
+    variants = image.get("variants", {})
+    responsive = ""
+    if variants:
+        sources = {"312": image["src"], **variants}
+        srcset = ", ".join(f"{urljoin(BASE, path)} {width}w" for width, path in sources.items())
+        responsive = f' srcset="{e(srcset)}" sizes="{e(sizes)}"'
+    loading = "" if eager else ' loading="lazy"'
+    alt = "" if decorative else image["alt"]
+    return (f'<img src="{e(urljoin(BASE, image["src"]))}"{responsive} alt="{e(alt)}"'
+            f'{loading} decoding="async" width="312" height="390">')
+
+
 def visual(p, big=False):
     im = img_of(p)
     if im:
-        return f'<img src="{e(product_image_url(p))}" alt="{e(im["alt"])}" loading="lazy" decoding="async" width="800" height="1000">'
+        if big:
+            sizes = "(min-width: 1200px) 532px, (min-width: 900px) 45vw, calc(100vw - 48px)"
+        else:
+            desktop = "180px" if p["category"] == "yadom" else "275px"
+            sizes = f"(min-width: 1060px) {desktop}, (min-width: 720px) 31vw, 46vw"
+        return product_image_markup(im, sizes, eager=big)
     light = p.get("color") == "White"
     return (f'<div class="tile{" light" if light else ""}" style="background:{p["colorHex"]}" role="img" aria-label="{e(plabel(p))}（{e(p["color"] or "")}）">'
             f'<span class="cap">YADOM PREMIUM</span>{mol_svg()}<span class="big">{p["sku"]}</span><span class="cap">{e(p["theme"])} · {e((p["color"] or "").upper())}</span></div>')
@@ -345,13 +363,13 @@ def build_home():
     series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
     featured = []
     for product in PRODUCTS:
-        image = product_image_url(product)
+        image = img_of(product)
         if pid(product) not in S["featuredProducts"] or not image:
             continue
         category = product["category"]
         english, japanese = series[category]
         featured.append(f"""<a href="{BASE}products/{category}/" class="specimen-card">
-<img src="{e(image)}" alt="" width="312" height="390" decoding="async">
+{product_image_markup(image, "(min-width: 1200px) 295px, (min-width: 980px) 26vw, 46vw", decorative=True, eager=True)}
 <div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
 </a>""")
     by_id = {a["id"]: a for a in S["activities"]}
