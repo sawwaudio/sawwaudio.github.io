@@ -112,6 +112,23 @@ def diagram(kind):
             f'<svg viewBox="0 0 600 450" aria-hidden="true">{body}<text x="24" y="430" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="12" letter-spacing="3" fill="currentColor" opacity=".6">{label}</text></svg></div>')
 
 
+def photo(key, cls="ph"):
+    ph = (S.get("photos") or {}).get(key)
+    if not ph:
+        return diagram("menthol")
+    return f'<div class="{cls}"><img src="{e(ph["src"])}" alt="{e(ph["alt"])}" loading="lazy" decoding="async" width="1200" height="900"></div>'
+
+
+def ig_embed(a):
+    """活動の Instagram 投稿を埋め込む（押すまで重くならないよう lazy）。投稿URLがなければ何も出さない。"""
+    for l in a.get("links", []):
+        m = re.fullmatch(r"https://www\.instagram\.com(/(?:p|reel)/[\w-]+)/?", l["url"])
+        if m:
+            post = f"https://www.instagram.com{m.group(1)}/"
+            return f'<div class="ig-embed"><iframe src="{e(post)}embed/" title="Instagram：{e(a["title"])}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'
+    return ""
+
+
 def mol_svg():
     # 単純な分子構造（六員環＋側鎖）。Yadom のタイルに使う。
     return ('<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3">'
@@ -392,7 +409,7 @@ def build_home():
 </div></section>
 
 <section class="sec" id="research"><div class="wrap split rev">
-{diagram("menthol")}
+{photo("menthol")}
 <div><span class="kicker">05 — Research</span><h2 class="h-ja">植物から、<br>分子まで。</h2><p class="lead" style="margin-top:18px">メンソールと冷感受容体 TRPM8、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="hero-cta"><a class="btn ghost" href="{BASE}research/">Research</a></div></div>
 </div></section>
 
@@ -509,7 +526,7 @@ def build_product(p):
 
 def act_item(a):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a["links"])
-    return f'<li id="{a["id"]}"><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</li>'
+    return f'<li id="{a["id"]}" class="act-row"><div><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</div>{ig_embed(a)}</li>'
 
 
 def build_space():
@@ -563,7 +580,8 @@ def build_research():
     refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">RESEARCH</span><h1 class="h-en">RESEARCH</h1><p class="lead" style="margin-top:12px">植物の研究を、商品の設計へ。論文を読み、試作し、確かめながらつくります。</p></div></section>
-<section class="sec editorial" id="menthol"><div class="wrap">
+<section class="sec editorial" id="menthol"><div class="wrap split top">
+<div style="display:grid;gap:14px">{photo("mentha")}{photo("menthol")}</div>
 <div class="prose"><span class="kicker">01 — MENTHOL</span><h2 class="h2">植物から、分子へ。</h2>
 <p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
 <p>メンソールは冷感受容体TRPM8に作用し、実際に体温を下げるのではなく「冷たい」という感覚をつくります。鼻の通りを楽に感じさせるという報告もありますが、sawは鼻づまりの治療をうたいません。運動時の冷感や主観的なきつさについての研究もありますが、回復やパフォーマンスの向上はうたいません。</p>

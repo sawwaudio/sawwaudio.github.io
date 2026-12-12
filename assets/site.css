@@ -207,7 +207,7 @@ html[lang=en] .il-line{font-stretch:92%}
 /* family（tools/build_family.py が書く。手で直さない） */
 .appbar{border-bottom:1px solid var(--line);background:rgba(7,9,10,.55)}
 .appbar .wrap{display:flex;gap:6px;align-items:center;min-height:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.appbar .wrap::-webkit-scrollbar{display:none}
-.appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px;text-transform:uppercase}
+.appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px}
 .appbar a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:5px 14px;border-radius:12px;border:1px solid var(--line);color:var(--sub);text-decoration:none;line-height:1.25}
 .appbar a b{font:700 13px/1.2 var(--la);color:var(--ink);letter-spacing:.02em}.appbar a span{font-size:11px;color:var(--dim)}
 .appbar a:hover{border-color:var(--line2);color:var(--ink)}.appbar a[aria-current]{border-color:rgba(232,195,122,.6);background:rgba(232,195,122,.10)}.appbar a[aria-current] b{color:var(--gold2)}
