@@ -2,6 +2,11 @@
 
 ブランド「saw」（植物は使える）の公式サイト。静的HTMLで、GitHub Pages（このリポジトリ sawwaudio/sawwaudio.github.io）の `/saw/` で配信する。将来は独自ドメイン https://saw-saww-official.com に切り替える予定（未実施。DNS変更はオーナーの最終確認が必要）。
 
+## 役割分担（オーナー指示 2026-12-12）
+- **UI・デザイン・見た目・画面の機能**：Claude が統括。`saw/assets/saw.css`、`saw/assets/saw.js`、`tools/build_saw.py` のHTML・レイアウト部分、デザインシステムは Claude が担当する。Codex はここを変えない（変えたい場合は PR の説明に提案として書く）。
+- **バックグラウンド**：Codex（ChatGPT）が担当。商品・ブランド情報のデータ（`saw/data/*.json` の中身）、決済サーバー（`tools/saw-checkout/`）、配信・ドメイン・自動化など。
+- データの項目を増やす・名前を変えるときは、表示側の対応が要るので PR の説明に書く。
+
 ## 作り方
 - 生成：`python3 tools/build_saw.py`（リポジトリのルートで）。`saw/` 以下の HTML・`saw/assets/catalog.js`・`saw/sitemap.xml`・旧URLのリダイレクト・`tools/saw-checkout/worker.js` を書き出す。
 - **生成物（`saw/**/index.html`、`catalog.js`、`sitemap.xml`、`redirects.json`、`worker.js`）を直接編集しない。** データかビルダーを直して、再生成してコミットする。
