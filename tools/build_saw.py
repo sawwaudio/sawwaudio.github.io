@@ -791,7 +791,7 @@ def build_legal():
                       f'<dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd>'
                       f'<dt>メールアドレス</dt><dd>{mail}</dd>')
     purchase_terms = (f'<h2 class="h2">2. 購入</h2><p>注文手続きの完了をもって売買契約が成立します。</p>'
-                      f'<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>'
+                      '<h2 class="h2">3. 支払い</h2><p>利用できる方法はStripeの決済画面に表示されます。</p>'
                       f'<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>') if sales_open else sales_notice
     bodies = {
         "shopping-guide": f"""<h2 class="h2">ご注文</h2><p>商品をカートに入れ、Stripeの決済ページへお進みください。複数の商品をまとめて注文できます。</p>
