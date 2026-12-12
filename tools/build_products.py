@@ -31,10 +31,17 @@ T = {
     ('いま鳴っている音を録る', '● を押すと、SAE で鳴らしている自然と楽器とペダルの音を、そのままクリップとして録れます。'),
     ('トラックごとのエフェクト', 'SAE のペダルを、トラックごとに 6 個まで好きな順でつなげます。書き出しにも、聴いた通りの音で入ります。'),
     ('オートメーション', '音量とパンを、線で時間に沿って動かせます。点を押して足し、ドラッグで動かします。'),
+    ('ピアノロール', '実録音の楽器で旋律を打ち込めます。音符は、その楽器のいちばん近い実際の録音から鳴ります。'),
+    ('セッションビュー', 'マスを押して、次の小節の頭から繰り返し鳴らすライブ用の画面。シーンでまとめて切り替え、演奏をそのままアレンジに録れます。'),
     ('ワープ', '音の高さを変えずに、素材のテンポを BPM に合わせます。「小節に合わせる」で、ループ素材がちょうど 1・2・4・8 小節に。'),
     ('出どころつきの書き出し', 'WAV に書き出すと、BS.1770 の音量（LUFS）とトゥルーピークを表示し、使った録音のクレジットをファイルに添えます。'),
    ],
    flow_h='SAE・SSA と DAWW', flow_p='SAE と SSA が素材を作る楽器、DAWW がそれを曲にする場所です。サンプラーのパッドとクリップは行き来でき、DAWW で切った区間をサンプラーに戻すこともできます。',
+   media=('/assets/p/daww-ja.mp4', '/assets/p/daww-poster-ja.webp', 'DAWW を使っているところ', '再生してから、セッションビューでシーンを順に鳴らしたところ（音なしの画面録画）。'),
+   gallery=[('/assets/p/daww-arrange-ja.webp', 'アレンジ', '川・ウグイス・ヒグラシ・ハープ・雨を 5 トラックに。川の音量は線（オートメーション）で上げ下げしています。', 0),
+            ('/assets/p/daww-session-ja.webp', 'セッションビュー', 'マスを押すと次の小節の頭から繰り返し鳴ります。左の ▶ で行（シーン）をまとめて。「● アレンジに録る」で演奏がそのままクリップに。', 0),
+            ('/assets/p/daww-pianoroll-ja.webp', 'ピアノロール', '実録音のハープで旋律を打ち込み。音符を押して置き、ドラッグで動かします。', 0),
+            ('/assets/p/daww-phone-ja.webp', 'iPhone でも', '音を押してからマスや場所を押せば置けます。指だけで最後まで作れます。', 1)],
   ),
   axv=dict(
    title='AXIOM VISION — 音を形にする｜saww audio ecosystem',
@@ -50,6 +57,10 @@ T = {
     ('AXIOM VISION から', 'AXIOM VISION から SAE や SSA を開くと、上に案内が出ます。押すと音が鳴り、映像がその音に反応します。'),
    ],
    flow_h='SAE・SSA と AXIOM VISION', flow_p='SAE と SSA が音を鳴らし、AXIOM VISION がその音を形にします。接続の仕組み（AXIOM LINK）は、鳴っている音を映像の窓へ分けて送るだけで、再生の音には手を加えません。',
+   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION がヒグラシの声を形にしているところ', 'ヒグラシの録音（Σ64、CC BY 4.0、Wikimedia Commons）を AXIOM VISION で形にしたリール。音ありで再生できます。'),
+   gallery=[('/assets/p/axv-app.webp', 'AXIOM VISION の画面', '左が形のステージ、右で形（FORMS）と音の形（SHAPE）を選びます。上で入力を SAE・SSA・マイク・音声ファイルから選べます。', 0),
+            ('/assets/p/axv-form2.webp', '同じ音から、別の形', '準周期・液体・反応拡散など、形ごとに音の受け取り方が変わります。', 0),
+            ('/assets/p/axv-form9.webp', 'リールにする', '9:16 にして ● REC で、音つきの縦動画になります。', 0)],
   ),
   sec_k='SAE と SSA をつなぐ', sec_h='音を仕上げる DAWW、音を形にする AXIOM VISION。',
   sec_cards=[('DAWW', '素材をトラックに並べて、エフェクト・オートメーション・ワープで曲に仕上げる。', '/daww/'), ('AXIOM VISION', '音を形にする。鳴らしている音を目に見える形にして、操作しながらリールを作る。', '/axiom-vision/')],
@@ -65,6 +76,8 @@ T = {
    note='DAWW and audio file export are part of the PRO plan. Plans are shared between SAE and SSA.',
    k='What it does', h='Gather, arrange, finish.',
    cards=[
+    ('Piano roll', 'Write melodies for the real recorded instruments. Each note plays from the closest actual recording of that instrument.'),
+    ('Session view', 'A live screen: tap a slot and it loops from the next bar. Switch whole scenes at once and record the performance straight into the arrangement.'),
     ('Material straight onto tracks', 'Field recordings, real recorded instruments, sampler pads, looper takes and SSA takes: tap one and place it. Up to 16 tracks.'),
     ('Record what is playing', 'Press ● to capture the nature, instruments and pedals playing in SAE as a clip.'),
     ('Effects per track', 'Chain up to six of SAE’s pedals on each track, in any order. Exports sound exactly as you heard them.'),
@@ -73,6 +86,11 @@ T = {
     ('Export with provenance', 'WAV export shows BS.1770 loudness (LUFS) and true peak, and adds credits for the recordings you used to the file.'),
    ],
    flow_h='SAE, SSA and DAWW', flow_p='SAE and SSA are the instruments that make the material; DAWW is where it becomes a track. Sampler pads and clips go both ways: a section cut in DAWW can go back to a sampler pad.',
+   media=('/assets/p/daww-en.mp4', '/assets/p/daww-poster-en.webp', 'DAWW in use', 'Playing the arrangement, then launching scenes in the session view (screen recording, no sound).'),
+   gallery=[('/assets/p/daww-arrange-en.webp', 'Arrangement', 'River, warbler, cicadas, harp and rain on five tracks. The river volume rides an automation line.', 0),
+            ('/assets/p/daww-session-en.webp', 'Session view', 'Tap a slot and it loops from the next bar. ▶ on the left launches a whole row (scene). “● Record to arrangement” turns the performance into clips.', 0),
+            ('/assets/p/daww-pianoroll-en.webp', 'Piano roll', 'A melody on the real recorded harp. Tap to add notes, drag to move them.', 0),
+            ('/assets/p/daww-phone-en.webp', 'On iPhone too', 'Tap a sound, then tap a slot or a spot on the timeline. You can finish a track with just your fingers.', 1)],
   ),
   axv=dict(
    title='AXIOM VISION — giving sound a form | saww audio ecosystem',
@@ -88,6 +106,10 @@ T = {
     ('From AXIOM VISION', 'When AXIOM VISION opens SAE or SSA, a bar appears at the top. Press it to play; the visuals react to the sound.'),
    ],
    flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION gives it a form. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window; playback itself is untouched.',
+   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION giving form to a cicada call', 'A reel made in AXIOM VISION from a recording of Tanna japonensis (Σ64, CC BY 4.0, Wikimedia Commons). Play it with sound.'),
+   gallery=[('/assets/p/axv-app.webp', 'The AXIOM VISION screen', 'The stage on the left; pick a form (FORMS) and the sound’s shape (SHAPE) on the right. Choose the input at the top: SAE, SSA, mic or an audio file.', 0),
+            ('/assets/p/axv-form2.webp', 'One sound, many forms', 'Quasicrystal, liquid, reaction–diffusion: each form listens to the sound in its own way.', 0),
+            ('/assets/p/axv-form9.webp', 'Make it a reel', 'Switch to 9:16 and press ● REC for a vertical video with sound.', 0)],
   ),
   sec_k='Connecting SAE and SSA', sec_h='DAWW finishes the sound. AXIOM VISION gives it form.',
   sec_cards=[('DAWW', 'Arrange material on tracks and finish it with effects, automation and warp.', '/en/daww/'), ('AXIOM VISION', 'Gives sound a form: the sound you play becomes shapes you can see and shape while you make a reel.', '/en/axiom-vision/')],
@@ -119,15 +141,25 @@ def page(lang, key, slug):
     foot = tpl[tpl.index('</main>') + len('</main>'):]
     ctas = ''.join('<a class="btn %s" href="%s"%s>%s</a>' % (c, e(u), ' rel="noopener"' if u.startswith('http') else '', e(l)) for l, u, c in t['ctas'])
     cards = ''.join('<article class="role"><h3>%s</h3><p>%s</p></article>' % (e(a), e(b)) for a, b in t['cards'])
+    mv = t['media']
+    autoplay = ' autoplay muted' if key == 'daww' else ' muted controls'
+    media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s"%s loop playsinline preload="metadata" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(mv[0]), e(mv[1]), autoplay, e(mv[2]), e(mv[3]))
+    from PIL import Image as _I
+    def wh(img):
+        w, h = _I.open(os.path.join(ROOT, img.lstrip('/'))).size
+        return 'width="%d" height="%d"' % (w, h)
+    figs = ''.join('<figure%s><img src="%s" alt="%s" %s loading="lazy" decoding="async"><figcaption><b>%s</b>%s</figcaption></figure>' % (' class="g-phone"' if ph else '', e(img), e(ti), wh(img), e(ti), e(tx)) for img, ti, tx, ph in t['gallery'])
+    gk = {'ja': '使っているところ', 'en': 'In use'}[lang]
+    gallery = '<section class="tight" aria-labelledby="gh2"><div class="wrap"><p class="kicker">%s</p><h2 id="gh2">%s</h2><div class="gallery">%s</div></div></section>\n' % (e(gk), e(t['eyebrow']), figs)
     main = f'''<main id="main">
-<section class="hero" aria-labelledby="h1" style="padding-bottom:56px"><div class="wrap">
+<section class="hero" aria-labelledby="h1" style="padding-bottom:56px"><div class="wrap pm-hero"><div>
 <p class="eyebrow">{e(t['eyebrow'])}</p><h1 id="h1">{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p>
 <div class="ctas">{ctas}</div>
 <p class="note">{e(t['note'])}</p>
-</div></section>
+</div>{media}</div></section>
 <section class="tight" aria-labelledby="ch" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap"><p class="kicker">{e(t['k'])}</p><h2 id="ch">{e(t['h'])}</h2>
 <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:28px">{cards}</div></div></section>
-<section class="tight" aria-labelledby="fh2"><div class="narrow"><h2 id="fh2">{e(t['flow_h'])}</h2><p>{e(t['flow_p'])}</p></div></section>
+{gallery}<section class="tight" aria-labelledby="fh2"><div class="narrow"><h2 id="fh2">{e(t['flow_h'])}</h2><p>{e(t['flow_p'])}</p></div></section>
 </main>'''
     return head + main + foot
 

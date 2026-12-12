@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""saww のアプリ 4 つ（SAE・SSA・DAWW・AXIOM VISION）を、公式サイトのどのページからも行き来できるようにする
+（2026-12-12、オーナー「全てのサイト類を見直して綺麗に回遊出来るように俯瞰して再構築」）。
+
+python3 tools/build_products.py && python3 tools/build_family.py   ← この順で流す（何度流しても同じ結果）
+- 見出しのすぐ下に「アプリ」バー（スマホでは上のメニューが隠れるため、ここが行き来の入口になる）。いまのページに印。
+- 各ページの下（フッターの前）に「saww のアプリ」の欄（画像つき。いまのアプリは除く）。トップは #connect を作り直す。
+- フッターの「姉妹アプリ」の列を「アプリ」にして、4 つを同じ順で並べる。
+- CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
+"""
+import os, re, html
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+e = html.escape
+SSA = 'https://sawwaudio.github.io/sound-archeology/'
+UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
+SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
+CSSV = '4'
+APPS = {
+ 'ja': [
+  ('sae', 'saww audio ecosystem', 'SAE', '自然を楽器にする', '/', '/assets/v/humpback.webp', '自然の録音を、触って鳴らす楽器に。ルーパー・サンプラー・ペダルで音を作ります。'),
+  ('ssa', 'sound archeology', 'SSA', '名曲を、実録の楽器で鳴らす', SSA + 'home.html?' + UTM, SSA_MEDIA, '著作権の切れた名曲を、実際に録音された楽器の音で鳴らして、変えて、重ねます。'),
+  ('daww', 'DAWW', 'DAWW', '素材を、曲に仕上げる', '/daww/', '/assets/p/daww-session-ja.webp', 'SAE と SSA で作った音を、トラックに並べ、エフェクトとオートメーションで曲にします。'),
+  ('axv', 'AXIOM VISION', 'AXIOM VISION', '音を形にする', '/axiom-vision/', '/assets/p/axv-poster.webp', '鳴らしている音を受け取って、目に見える形にします。そのままリール動画に。'),
+ ],
+ 'en': [
+  ('sae', 'saww audio ecosystem', 'SAE', 'Nature as an instrument', '/en/', '/assets/v/humpback.webp', 'Field recordings become instruments you can touch. Make sound with the looper, sampler and pedals.'),
+  ('ssa', 'sound archeology', 'SSA', 'Masterpieces on real instruments', SSA + 'en/home.html?' + UTM, SSA_MEDIA, 'Play public-domain masterpieces with real recorded instruments, then change and layer them.'),
+  ('daww', 'DAWW', 'DAWW', 'Turn your material into a track', '/en/daww/', '/assets/p/daww-session-en.webp', 'Arrange what you make in SAE and SSA on tracks, and finish it with effects and automation.'),
+  ('axv', 'AXIOM VISION', 'AXIOM VISION', 'Giving sound a form', '/en/axiom-vision/', '/assets/p/axv-poster.webp', 'Takes the sound you play and turns it into shapes you can see, ready for a reel.'),
+ ],
+}
+TX = {
+ 'ja': dict(bar='saww のアプリ', fam_k='saww のアプリ', fam_h='作る、仕上げる、形にする。', flow=['SAE・SSA で音を作る', 'DAWW で曲に仕上げる', 'AXIOM VISION で形にする'], open='くわしく見る', foot='saww のアプリ', here='いまのページ'),
+ 'en': dict(bar='saww apps', fam_k='saww apps', fam_h='Make it, finish it, give it form.', flow=['Make sound in SAE and SSA', 'Finish it in DAWW', 'Give it form in AXIOM VISION'], open='Learn more', foot='saww apps', here='This page'),
+}
+PAGES = [('index.html', 'ja', 'sae'), ('en/index.html', 'en', 'sae'), ('daww/index.html', 'ja', 'daww'), ('en/daww/index.html', 'en', 'daww'),
+         ('axiom-vision/index.html', 'ja', 'axv'), ('en/axiom-vision/index.html', 'en', 'axv'), ('download/index.html', 'ja', None), ('en/download/index.html', 'en', None)]
+
+
+def appbar(lang, cur):
+    t = TX[lang]
+    items = ''.join('<a href="%s"%s><b>%s</b><span>%s</span></a>' % (e(u), ' aria-current="page"' if k == cur else '', e(short), e(tag)) for k, name, short, tag, u, img, d in APPS[lang])
+    js = '<script>(function(){var w=document.querySelector("#appbar .wrap"),a=w&&w.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>w.clientWidth)w.scrollLeft=a.offsetLeft-16})()</script>'
+    return '<nav class="appbar" id="appbar" aria-label="%s"><div class="wrap"><span class="appbar-k">%s</span>%s</div></nav>%s' % (e(t['bar']), e(t['bar']), items, js)
+
+
+def family(lang, cur, sid='family'):
+    t = TX[lang]
+    cards = ''
+    for k, name, short, tag, u, img, d in APPS[lang]:
+        if k == cur:
+            continue
+        cards += ('<a class="fam-card fam-%s" href="%s"><span class="fam-img"><img src="%s" alt="" width="640" height="360" loading="lazy" decoding="async"></span>'
+                  '<span class="fam-txt"><span class="fam-name">%s</span><span class="fam-tag">%s</span><span class="fam-d">%s</span><span class="fam-more">%s →</span></span></a>') % (k, e(u), e(img), e(name), e(tag), e(d), e(t['open']))
+    flow = ''.join('<li>%s</li>' % e(x) for x in t['flow'])
+    return ('<section id="%s" class="family tight" aria-labelledby="%s-h"><div class="wrap"><p class="kicker">%s</p><h2 id="%s-h">%s</h2>'
+            '<ol class="fam-flow">%s</ol><div class="fam-grid">%s</div></div></section>\n') % (sid, sid, e(t['fam_k']), sid, e(t['fam_h']), flow, cards)
+
+
+def footcol(lang):
+    t = TX[lang]
+    return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang]))
+
+
+CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
+.appbar{border-bottom:1px solid var(--line);background:rgba(7,9,10,.55)}
+.appbar .wrap{display:flex;gap:6px;align-items:center;min-height:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.appbar .wrap::-webkit-scrollbar{display:none}
+.appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px;text-transform:uppercase}
+.appbar a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:5px 14px;border-radius:12px;border:1px solid var(--line);color:var(--sub);text-decoration:none;line-height:1.25}
+.appbar a b{font:700 13px/1.2 var(--la);color:var(--ink);letter-spacing:.02em}.appbar a span{font-size:11px;color:var(--dim)}
+.appbar a:hover{border-color:var(--line2);color:var(--ink)}.appbar a[aria-current]{border-color:rgba(232,195,122,.6);background:rgba(232,195,122,.10)}.appbar a[aria-current] b{color:var(--gold2)}
+@media (max-width:700px){.appbar-k{display:none}.appbar .wrap{width:100%;padding:8px 14px}}
+.family h2{margin-bottom:10px}
+.fam-flow{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:0 0 30px;color:var(--sub);font-size:14px}.fam-flow li{position:relative}.fam-flow li+li::before{content:"→";margin-right:10px;color:var(--gold)}
+.fam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.fam-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.fam-card:hover{border-color:var(--line2);transform:translateY(-2px);color:var(--ink)}
+.fam-img{display:block;aspect-ratio:16/9;background:#000;overflow:hidden}.fam-img img{width:100%;height:100%;object-fit:cover}
+.fam-txt{display:flex;flex-direction:column;gap:4px;padding:18px 20px 20px}.fam-name{font:700 18px/1.3 var(--la)}.fam-tag{color:var(--gold);font-size:14px}.fam-d{color:var(--sub);font-size:14px;line-height:1.7}.fam-more{margin-top:6px;color:var(--gold);font-size:13.5px}
+.pm-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+@media (max-width:900px){.pm-hero{grid-template-columns:1fr;gap:26px}}
+.pm-media{border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}.pm-media video,.pm-media img{width:100%;height:auto}
+.pm-cap{margin:10px 2px 0;color:var(--dim);font-size:12.5px;line-height:1.6}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;margin-top:28px}
+.gallery figure{margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}.gallery img{width:100%;height:auto;background:#000}
+.gallery figcaption{padding:12px 16px 14px;font-size:14px;color:var(--sub);line-height:1.7}.gallery figcaption b{display:block;color:var(--ink);font-size:15px}
+@media (min-width:1061px){footer .wrap{grid-template-columns:1.2fr repeat(4,minmax(0,1fr))}}
+.gallery .g-phone{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center}.gallery .g-phone img{border-right:1px solid var(--line)}
+'''
+
+
+def run():
+    css_p = os.path.join(ROOT, 'assets/site.css')
+    css = open(css_p, encoding='utf-8').read()
+    i = css.find('/* family（')
+    css = (css[:i] if i >= 0 else css.rstrip('\n') + '\n') + CSS
+    open(css_p, 'w', encoding='utf-8').write(css)
+    for path, lang, cur in PAGES:
+        p = os.path.join(ROOT, path)
+        h = open(p, encoding='utf-8').read()
+        h = re.sub(r'site\.css\?v=\d+', 'site.css?v=' + CSSV, h)
+        h = re.sub(r'<nav class="appbar".*?</nav>(<script>\(function\(\)\{var w=document\.querySelector\("#appbar.*?</script>)?', '', h, count=1, flags=re.S)
+        i = h.index('</header>') + len('</header>')
+        h = h[:i] + appbar(lang, cur) + h[i:]
+        h = re.sub(r'<section id="family".*?</section>\n', '', h, count=1, flags=re.S)
+        if cur == 'sae':
+            # トップ：#connect（DAWW・AXIOM VISION）を画像つきに作り直す。SSA は上の #sister が大きく紹介している
+            h = re.sub(r'<section id="connect".*?</section>\n?', '', h, count=1, flags=re.S)
+            sec = family(lang, 'sae', 'connect')
+            # SSA のカードは #sister と重なるので外す
+            sec = re.sub(r'<a class="fam-card fam-ssa".*?</a>', '', sec, count=1, flags=re.S)
+            j = h.index('</section>', h.index('id="sister"')) + len('</section>')
+            h = h[:j] + '\n' + sec.rstrip('\n') + h[j:]
+        else:
+            j = h.index('</main>')
+            h = h[:j] + family(lang, cur) + h[j:]
+        # フッター「姉妹アプリ」→「アプリ」（4 つを同じ順で）
+        h = re.sub(r'<div><h4>(?:姉妹アプリ|Sister app|saww のアプリ|saww apps|アプリ|Apps)</h4><nav>(?:(?!</nav>).)*?(?:sound-archeology|/daww/)(?:(?!</nav>).)*</nav></div>', footcol(lang), h, count=1, flags=re.S)
+        open(p, 'w', encoding='utf-8').write(h)
+        print('family', path)
+
+
+run()
