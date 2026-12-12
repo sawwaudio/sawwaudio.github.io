@@ -66,19 +66,41 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
     method:"POST", body:JSON.stringify({id,items}),headers:{origin:source,"content-type":"application/json"},
   }), {...env,...overrides});
   const status = async () => (await (await worker.fetch(new Request(workerUrl+"/status?order="+id,{headers:{origin}}),env)).json()).status;
+  const signedRequest = (body, {secret=signingSecret, secondsAgo=0}={}) => {
+    const time = Math.floor(Date.now()/1000)-secondsAgo;
+    const signature = createHmac("sha256",secret).update(time+".").update(body).digest("hex");
+    return new Request(workerUrl+"/webhook",{method:"POST",body,headers:{"stripe-signature":`t=${time},v1=${signature}`}});
+  };
   const send = (type, paymentStatus, {secret=signingSecret, secondsAgo=0, live=false}={}) => {
     const body = JSON.stringify({livemode:live,type,data:{object:{
       id:sessionId, mode:"payment", client_reference_id:id, payment_status:paymentStatus, metadata:{shop:"saw",order_id:id},
     }}});
-    const time = Math.floor(Date.now()/1000)-secondsAgo;
-    const signature = createHmac("sha256",secret).update(time+"."+body).digest("hex");
-    return worker.fetch(new Request(workerUrl+"/webhook",{method:"POST",body,headers:{"stripe-signature":`t=${time},v1=${signature}`}}),env);
+    return worker.fetch(signedRequest(body,{secret,secondsAgo}),env);
   };
 
   const cart = [{id:"yadom-13",qty:2,price:1},{id:"perfume-03",qty:1}];
+  const streamedCart = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(12 * 1024));
+      controller.enqueue(new Uint8Array(5 * 1024));
+      controller.close();
+    },
+  });
+  const largeCart = await worker.fetch(new Request(workerUrl,{
+    method:"POST",body:streamedCart,duplex:"half",headers:{origin,"content-type":"application/json"},
+  }),env);
+  assert.equal(largeCart.status,413);
+  assert.equal(largeCart.headers.get("access-control-allow-origin"),origin);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM orders").get().n,0);
+  assert.equal((await worker.fetch(signedRequest(new Uint8Array(256 * 1024 + 1)),env)).status,413);
+  assert.equal((await worker.fetch(signedRequest("{"),env)).status,400);
+  assert.equal((await worker.fetch(signedRequest("null"),env)).status,400);
+  const eventWithUnicode = JSON.stringify({livemode:false,type:"other",description:"香り"});
+  assert.equal((await worker.fetch(signedRequest(eventWithUnicode),env)).status,200);
   assert.equal((await start(cart,"https://example.test")).status,403);
   assert.equal((await start(cart,origin,{CHECKOUT_MODE:"live"})).status,503);
   assert.equal((await start([{id:"old",qty:1}])).status,400);
+  assert.equal((await start([{id:["yadom-13"],qty:1}])).status,400);
   assert.equal((await start([{id:"yadom-13",qty:21}])).status,400);
   assert.equal((await start([...cart,cart[0]])).status,400);
   assert.equal((await start(null)).status,400);
