@@ -4,8 +4,8 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 
 - 商品・価格：saw/data/products.json（商品マスター）だけが出典。published=false は出力しない。
 - 問い合わせ・SNS・販売条件・活動実績：saw/data/site.json。
-- BASE：公開パス。sawwaudio.github.io 上の検証用は "/saw/"。独自ドメインへ切り替えるときは "/" にして、CANONICAL と STAGING を見直す。
-- STAGING=True のあいだは全ページ noindex（現行サイトと重複させないため）。
+- BASE：GitHub Pages 上の公開パス "/saw/"。正規URLは検証時も公開時も https://sawwaudio.github.io/saw/。
+- STAGING は検証表示と検索登録、SALES_ENABLED はサイト内の受注可否を制御する。
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
@@ -15,9 +15,9 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
 BASE = "/saw/"
-CANONICAL = "https://saw-saww-official.com/"
-STAGING = True
-SITE_URL = f"https://sawwaudio.github.io{BASE}" if STAGING else CANONICAL
+CANONICAL = f"https://sawwaudio.github.io{BASE}"
+STAGING = False
+SALES_ENABLED = False
 YEAR = 2026
 
 P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))
@@ -44,6 +44,19 @@ def plabel(p):
     return f"Perfume {p['sku']} {p['name']}"
 
 
+def product_description(p):
+    return p["description"] if p["verified"]["ingredients"] else p["scene"]
+
+
+def verified_volume(p):
+    return p["volume"] if p["verified"]["volume"] else None
+
+
+def tax_label():
+    value = S["sales"]["taxIncluded"]
+    return "" if value is None else ("（税込）" if value else "（税別）")
+
+
 def img_of(p):
     return p["images"][0] if p.get("images") else None
 
@@ -57,89 +70,6 @@ def wordmark():
     return f'<a class="logo" href="{BASE}" aria-label="saw ホーム"><img src="{BASE}assets/wordmark.webp" alt="saw" width="448" height="244"></a>'
 
 
-def vein_svg(cls="pattern"):
-    """葉脈（主脈から側脈が分かれる）と細胞の六角格子。背景の幾何学模様。"""
-    import math
-    paths = []
-
-    def branch(x, y, ang, ln, depth):
-        if depth == 0 or ln < 6:
-            return
-        x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
-        paths.append(f"M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}")
-        for k in (1, 2, 3):
-            t = k / 4
-            bx, by = x + (x2 - x) * t, y + (y2 - y) * t
-            for sgn in (-1, 1):
-                branch(bx, by, ang + sgn * (0.72 + 0.05 * ((depth + k) % 3)), ln * 0.38, depth - 1)
-
-    branch(-40, 560, -0.42, 820, 3)
-    cells = []
-    r = 26
-    for row in range(10):
-        for col in range(12):
-            cx = 860 + col * r * 1.5
-            cy = row * r * 1.732 + (col % 2) * r * 0.866
-            pts = " ".join(f"{cx + r * math.cos(math.pi / 3 * i):.1f},{cy + r * math.sin(math.pi / 3 * i):.1f}" for i in range(6))
-            cells.append(f'<polygon points="{pts}"/>')
-    return (f'<svg class="{cls}" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-            f'<g fill="none" stroke="currentColor" stroke-width="1.1"><path d="{" ".join(paths)}"/>{"".join(cells)}</g></svg>')
-
-
-def diagram(kind):
-    """写真のかわりに使う図版。space＝香りが空間へ広がる同心円と細胞、menthol＝メンソールの骨格式。"""
-    import math
-    if kind == "space":
-        rings = "".join(f'<circle cx="300" cy="225" r="{r}" stroke-opacity="{1 - i * 0.11:.2f}"/>' for i, r in enumerate(range(28, 260, 30)))
-        dots = "".join(f'<circle cx="{300 + math.cos(a) * d:.1f}" cy="{225 + math.sin(a) * d * .75:.1f}" r="{2.2 if d < 150 else 1.6}" fill="currentColor" stroke="none" opacity="{max(.15, 1 - d / 260):.2f}"/>'
-                       for a, d in ((i * 2.399, 18 + (i * 11) % 240) for i in range(90)))
-        body = f'<g fill="none" stroke="currentColor" stroke-width="1.2">{rings}</g>{dots}<rect x="280" y="205" width="40" height="40" rx="8" fill="currentColor"/>'
-        label = "SCENT DIFFUSION"
-    else:
-        # メンソール：シクロヘキサン環＋OH・イソプロピル・メチル
-        cx, cy, R = 300, 225, 70
-        pts = [(cx + R * math.cos(math.pi / 6 + i * math.pi / 3), cy + R * math.sin(math.pi / 6 + i * math.pi / 3)) for i in range(6)]
-        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-        def arm(p, dx, dy):
-            return (p[0] + dx, p[1] + dy)
-        oh = arm(pts[0], 60, 30); ip = arm(pts[2], -60, 30); ip1 = arm(ip, -50, -30); ip2 = arm(ip, -10, 58); me = arm(pts[4], 0, -70)
-        lines = [(pts[0], oh), (pts[2], ip), (ip, ip1), (ip, ip2), (pts[4], me)]
-        seg = "".join(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>' for a, b in lines)
-        body = (f'<g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><polygon points="{ring}"/>{seg}</g>'
-                f'<text x="{oh[0] + 10:.1f}" y="{oh[1] + 12:.1f}" font-family="Impact,Anton,sans-serif" font-size="34" fill="currentColor">OH</text>')
-        label = "MENTHOL  C10H20O"
-    return (f'<div class="ph diagram" role="img" aria-label="{"香りが空間へ広がる図" if kind == "space" else "メンソールの構造式"}">'
-            f'<svg viewBox="0 0 600 450" aria-hidden="true">{body}<text x="24" y="430" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="12" letter-spacing="3" fill="currentColor" opacity=".6">{label}</text></svg></div>')
-
-
-def photo(key, cls="ph"):
-    ph = (S.get("photos") or {}).get(key)
-    if not ph:
-        return diagram("menthol")
-    return f'<div class="{cls}"><img src="{e(ph["src"])}" alt="{e(ph["alt"])}" loading="lazy" decoding="async" width="1200" height="900"></div>'
-
-
-def ig_post(a):
-    """活動の最初の Instagram 投稿URL（/p/ か /reel/）。なければ None。"""
-    for l in a.get("links", []):
-        m = re.fullmatch(r"https://www\.instagram\.com(/(?:p|reel)/[\w-]+)/?", l["url"])
-        if m:
-            return f"https://www.instagram.com{m.group(1)}/"
-    return None
-
-
-def ig_tile(post, title):
-    """Instagram の埋め込みを「アカウント行＋写真」だけの窓で切り取る。高さは幅から決まるので巨大にならない。"""
-    return (f'<div class="ig"><div class="ig-win"><iframe src="{e(post)}embed/" title="Instagram：{e(title)}" loading="lazy" '
-            f'scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>')
-
-
-def toc(items, label="このページの目次"):
-    """見たいところへ飛ぶための目次バー（ヘッダーの下に貼り付く）。"""
-    links = "".join(f'<a href="#{e(i)}">{e(t)}</a>' for i, t in items)
-    return f'<nav class="toc" aria-label="{e(label)}" data-toc><div class="wrap">{links}</div></nav>'
-
-
 def mol_svg():
     # 単純な分子構造（六員環＋側鎖）。Yadom のタイルに使う。
     return ('<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3">'
@@ -147,7 +77,7 @@ def mol_svg():
 
 
 # ───────── 共通の枠 ─────────
-NAV = [("products/", "Products", "商品"), ("space/", "Space", "空間・音"), ("research/", "Research", "研究"),
+NAV = [("products/", "Products", "商品"), ("food/", "Food", "食"), ("space/", "Space", "空間・音"), ("research/", "Research", "研究"),
        ("activities/", "Activities", "活動実績"), ("about/", "About", "sawについて"), ("business/", "Business", "卸・OEM・協業"),
        ("contact/", "Contact", "問い合わせ")]
 
@@ -155,7 +85,7 @@ NAV = [("products/", "Products", "商品"), ("space/", "Space", "空間・音"),
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False):
     canon = CANONICAL + path
     full = title if title.startswith("saw") else f"{title} | saw"
-    og_img = og_image or urljoin(SITE_URL, "assets/og.png")
+    og_img = og_image or urljoin(CANONICAL, "assets/og.png")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
     return f"""<!doctype html>
@@ -197,6 +127,7 @@ def header(active):
 <nav class="nav" aria-label="メイン">{links}</nav>
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
 {cart}
+<span data-saw-language hidden></span>
 </div></header>
 {appbar()}
 <main id="main">
@@ -212,8 +143,8 @@ FAMILY = [("saw", "植物は使える", BASE, True),
 
 
 def appbar():
-    items = "".join(f'<a href="{e(u)}"{" aria-current=page" if cur else ""}><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY)
-    return f'<nav class="appbar" aria-label="saw のサイト"><div class="wrap"><span class="appbar-k">saw のサイト</span>{items}</div></nav>'
+    items = "".join(f'<a href="{e(u)}"{" aria-current=true" if cur else ""}><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY)
+    return f'<nav class="appbar" aria-label="関連サイト"><div class="wrap"><span class="appbar-k">関連サイト</span>{items}</div></nav>'
 
 
 def footer():
@@ -226,7 +157,7 @@ def footer():
 <div class="cols">
 <div>{wordmark()}<p>{e(S["tagline"])}<br><span class="en" style="font-size:14px">{e(S["taglineEn"])}</span></p></div>
 <div><h2>Products</h2><ul>{prods}<li><a href="{BASE}cart/">Cart</a></li></ul></div>
-<div><h2>Space / Research</h2><ul><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
+<div><h2>Space / Research</h2><ul><li><a href="{BASE}food/">Food</a></li><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
 <div><h2>Business</h2><ul><li><a href="{BASE}business/wholesale/">Wholesale</a></li><li><a href="{BASE}business/oem/">OEM</a></li><li><a href="{BASE}business/collaboration/">Collaboration</a></li><li><a href="{BASE}business/web/">Web / E-Commerce</a></li><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}contact/">Contact</a></li></ul></div>
 <div><h2>Follow</h2><ul>{sns}{rel}</ul></div>
 </div>
@@ -235,6 +166,7 @@ def footer():
 </div></footer>
 <script src="{BASE}assets/catalog.js"></script>
 <script src="{BASE}assets/saw.js" defer></script>
+<script src="/assets/language-menu.js" defer></script>
 </body>
 </html>
 """
@@ -247,7 +179,8 @@ def crumbs(items):
 
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": t, "item": CANONICAL + (u or "").replace(BASE, "", 1)} for i, (t, u) in enumerate(items) if u is not None or i == len(items) - 1]}
+        {"@type": "ListItem", "position": i + 1, "name": t, **({"item": urljoin(CANONICAL, u)} if u else {})}
+        for i, (t, u) in enumerate(items) if u is not None or i == len(items) - 1]}
 
 
 PAGES = []  # (path, include_in_sitemap)
@@ -261,7 +194,7 @@ def write(path, body, sitemap=True):
 
 
 def page(path, title, desc, active, content, **kw):
-    write(path, head(title, desc, path, **kw) + header(active) + content + footer())
+    write(path, head(title, desc, path, **kw) + header(active) + content + footer(), sitemap=not kw.get("noindex"))
 
 
 # ───────── 商品カード ─────────
@@ -276,7 +209,8 @@ def visual(p, big=False):
 
 def card(p):
     nm = p["theme"] if p["category"] == "yadom" else p["name"]
-    th = p["themeJa"] + (f" · {p['volume']}" if p.get("volume") else "")
+    volume = verified_volume(p)
+    th = p["themeJa"] + (f" · {volume}" if volume else "")
     return (f'<a class="card" href="{purl(p)}"><div class="vis">{visual(p)}</div><div class="body">'
             f'<span class="no">{"YADOM" if p["category"]=="yadom" else "PERFUME"} {p["sku"]}</span><span class="nm">{e(nm)}</span>'
             f'<span class="th">{e(th)}</span><span class="pr">{yen(p["price"])}</span></div></a>')
@@ -294,25 +228,32 @@ def scent_explorer():
         key = pid(product)
         name = product["theme"] if product["category"] == "yadom" else product["name"]
         label = e(plabel(product))
+        mixes = [mix for mix in S["mixes"] if key in mix["pairs"]]
+        mix_links = "".join(f'<a href="{BASE}space/sound/#{e(mix["id"])}">この香りに合わせたMix · {e(mix["title"])}</a>' for mix in mixes)
         panels.append(f"""<article class="scent-panel" id="scent-{key}">
-<div class="scent-image vis">{visual(product)}</div>
+<div class="scent-number" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true">{e(product["sku"])}</div>
 <div class="scent-copy">
 <p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
 <h3>{e(name)}</h3>
 <p class="scent-theme">{e(product["themeJa"])}</p>
-<p>{e(product["description"])}</p>
+{f'<p>{e(product["description"])}</p>' if product["verified"]["ingredients"] else ""}
 <p class="scent-scene">{e(product["scene"])}</p>
-<div class="scent-action"><span class="scent-price">{yen(product["price"])} <small>税込</small></span>
+<div class="scent-action"><span class="scent-price">{yen(product["price"])}</span>
 <a class="btn" href="{purl(product)}" aria-label="{label} の詳細を見る">詳しく見る <span aria-hidden="true">↗</span></a></div>
+{f'<div class="scent-mixes">{mix_links}</div>' if mix_links else ""}
 </div></article>""")
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">シーンで、選ぶ。</h2><p class="lead">眠る前、集中したいとき、出かける前。使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
+<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">香りを選ぶ</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">商品一覧</a></div>
 <div class="scent-explorer" data-scent-explorer>
 <div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
 <div class="scent-panels">{"".join(panels)}</div>
-</div></div></section>"""
+</div>
+<nav class="scent-categories" aria-label="商品カテゴリ">
+<a id="yadom" class="quiet-link" href="{BASE}products/yadom/">ヤードム一覧</a>
+<a id="perfume" class="quiet-link" href="{BASE}products/perfume/">香水一覧</a>
+</nav></div></section>"""
 
 
 def next_pages(links):
@@ -323,11 +264,12 @@ def next_pages(links):
 
 def product_ld(p):
     d = {"@context": "https://schema.org", "@type": "Product", "name": f"saw {plabel(p)}", "sku": f"saw-{pid(p)}",
-         "brand": {"@type": "Brand", "name": "saw"}, "description": p["description"], "category": p["series"],
-         "url": CANONICAL + purl(p).replace(BASE, "", 1),
-         "offers": {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": CANONICAL + purl(p).replace(BASE, "", 1),
-                    "seller": {"@type": "Organization", "name": "saw"}}}
-    image_url = product_image_url(p, SITE_URL)
+         "brand": {"@type": "Brand", "name": "saw"}, "description": product_description(p), "category": p["series"],
+         "url": urljoin(CANONICAL, purl(p))}
+    if not STAGING and SALES_ENABLED and S["sales"]["taxIncluded"] is not None:
+        d["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": d["url"],
+                       "seller": {"@type": "Organization", "name": "saw"}}
+    image_url = product_image_url(p, CANONICAL)
     if image_url:
         d["image"] = [image_url]
     return d
@@ -338,111 +280,190 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
                 "terms": "Terms", "tokushoho": "特定商取引法に基づく表記"}
 
 
+def senses_section():
+    data = S["senses"]
+    entries = []
+    for entry in data["entries"]:
+        href = entry["url"] if "url" in entry else BASE + entry["path"]
+        entries.append(f"""<li><a href="{e(href)}">
+<span class="sense-name">{e(entry["sense"])}</span>
+<span class="sense-link"><strong>{e(entry["title"])}</strong><small>{e(entry["brand"])}</small></span>
+<span aria-hidden="true">↗</span></a></li>""")
+    return f"""<section class="sec senses-section" id="senses" aria-labelledby="senses-title">
+<div class="wrap senses-grid">
+<div class="senses-copy"><span class="kicker">Five Senses</span><h2 class="h-ja" id="senses-title">五感をつなぐ</h2><p class="lead">{e(data["intro"])}</p></div>
+<ol class="sense-list">{"".join(entries)}</ol>
+</div></section>"""
+
+
+def featured_film():
+    film = S["senses"]["film"]
+    return f"""<figure class="sense-film">
+<div class="sense-screen">
+<video id="saw-film" controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<button type="button" class="film-start" data-film-start aria-controls="saw-film" hidden><span aria-hidden="true">▶</span> 音の形を見る</button>
+</div>
+<figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
+<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
+</figure>"""
+
+
+def instagram_post_url(a):
+    """活動の最初の Instagram 投稿URL（/p/ か /reel/）。なければ None。"""
+    for l in a.get("links", []):
+        m = re.fullmatch(r"https://www\.instagram\.com(/(?:p|reel)/[\w-]+)/?", l["url"])
+        if m:
+            return f"https://www.instagram.com{m.group(1)}/"
+    return None
+
+
+def ig_tile(post, title):
+    """Instagram の埋め込みを「アカウント行＋写真」だけの窓で切り取る。高さは幅から決まるので巨大にならない。"""
+    return (f'<div class="ig"><div class="ig-win"><iframe src="{e(post)}embed/" title="Instagram：{e(title)}" loading="lazy" '
+            f'scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>')
+
+
+def toc(items, label="このページの目次"):
+    """見たいところへ飛ぶための目次バー（ヘッダーの下に貼り付く）。"""
+    links = "".join(f'<a href="#{e(i)}">{e(t)}</a>' for i, t in items)
+    return f'<nav class="toc" aria-label="{e(label)}" data-toc><div class="wrap">{links}</div></nav>'
+
+
+def research_photo(key):
+    photo = S["photos"][key]
+    return (f'<img class="research-photo" src="{BASE}{e(photo["src"])}" alt="{e(photo["alt"])}" '
+            f'loading="lazy" decoding="async" width="{photo["width"]}" height="{photo["height"]}">')
+
+
+def mix_artwork(mix):
+    art = mix["artwork"]
+    return (f'<img class="mix-artwork" src="{BASE}{e(art["src"])}" alt="{e(art["alt"])}" '
+            f'width="{art["width"]}" height="{art["height"]}" loading="lazy" decoding="async">')
+
+
 def build_home():
-    acts = [a for a in S["activities"] if a["area"] == "scent"]
+    series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
+    featured = []
+    for product in PRODUCTS:
+        image = product_image_url(product)
+        if pid(product) not in S["featuredProducts"] or not image:
+            continue
+        category = product["category"]
+        english, japanese = series[category]
+        featured.append(f"""<a href="{BASE}products/{category}/" class="specimen-card">
+<img src="{e(image)}" alt="" width="312" height="390" decoding="async">
+<div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
+</a>""")
+    by_id = {a["id"]: a for a in S["activities"]}
+    featured_activities = [by_id[key] for key in S["featuredInstagram"]]
+    other_activities = "".join(f'<a href="{BASE}activities/#{e(a["id"])}">{e(a["title"])}</a>'
+                               for a in S["activities"] if a["id"] not in S["featuredInstagram"])
+    mixes = "".join(f"""<li class="home-mix">
+{mix_artwork(m)}
+<div><div class="item-hd"><h3>{e(m["no"])} {e(m["title"])}</h3></div>
+<p class="note">{e(m["text"])}</p>
+<div class="links"><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香りを見る <span class="vh">（{e(m["title"])}）</span></a>
+<a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く <span class="vh">（{e(m["title"])}）</span></a></div></div></li>"""
+                    for m in S["mixes"])
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
-    specimen = "".join(f'<a href="{purl(p)}" aria-label="{e(plabel(p))}"><img src="{e(product_image_url(p))}" alt="" width="312" height="390" decoding="async"><span>{e(p["sku"])}</span></a>' for p in PRODUCTS)
-    wave = '<svg class="mix-wave" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="' + "".join(f"{'M' if i==0 else 'L'}{i*3} {23+ (((i*37)%19)-9)*(1.6 if 30<i<70 else .7):.1f}" for i in range(101)) + '"/></svg>'
-    mix_cards = "".join(f'<article class="mix-card" id="mix-{e(m["id"])}"><span class="no">{e(m["type"])} {e(m["no"])}</span><h3>{e(m["title"])}</h3>{wave}<p>{e(m["text"])}</p><div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a><a href="{BASE}space/sound/#{e(m["id"])}">Mix と香り</a></div></article>' for m in S["mixes"])
-    fam = "".join(f'<a href="{e(u)}" rel="noopener"><b>{e(n)}</b><span>{e(d)}</span></a>' for n, d, u, cur in FAMILY if not cur)
-    n_scent = len([a for a in S["activities"] if a["area"] == "scent"])
-    by_id = {a["id"]: a for a in S["activities"]}
-    featured = [by_id[k] for k in S["featuredInstagram"]]
-    others = "".join(f'<a href="{BASE}activities/#{e(a["id"])}">{e(a["title"])}</a>' for a in S["activities"] if a["id"] not in S["featuredInstagram"])
-    c = f"""<section class="hero" aria-labelledby="home-title">{vein_svg()}<div class="wrap hero-grid">
+    c = f"""<section class="hero" aria-labelledby="home-title"><div class="wrap hero-grid">
 <div class="hero-copy">
-<img class="hero-mark" src="{BASE}assets/wordmark.webp" alt="saw" width="448" height="244" fetchpriority="high">
 <p class="hero-en">{e(S["taglineEn"])}</p>
-<h1 id="home-title" class="hero-tag">植物は<br>使える</h1>
-<p class="lead">植物を起点に香りをつくり、商品・音・空間・共同制作へ。育った土地と育てた人まで含めて、使える形にして届けます。</p>
-<div class="hero-cta"><a class="btn" href="{BASE}products/">商品を見る</a><a class="btn ghost" href="#explore">シーンで選ぶ</a></div>
+<h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
+<p class="lead">{e(S["homeIntro"])}</p>
+<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="#senses">五感をつなぐ <span aria-hidden="true">↓</span></a></div>
 </div>
-<figure class="specimen" style="margin:0"><div class="specimen-grid">{specimen}</div>
-<figcaption class="specimen-cap"><span><b>Yadom Premium</b> 13–18</span><span><b>Perfume</b> 01–04</span></figcaption></figure>
+<nav class="specimen" aria-label="香りのシリーズ">{"".join(featured)}</nav>
 </div></section>
 
-<div class="stats-band"><div class="wrap stats">
-<div><b>{len(PRODUCTS)}</b><span>種類の香り</span></div>
-<div><b>{len(S["stockists"])}</b><span>取扱店</span></div>
-<div><b>{n_scent}</b><span>空間の香りの実績</span></div>
-<div><b>{len(S["mixes"])}</b><span>香りと対になるDJ Mix</span></div>
-</div></div>
+{toc([("explore", "香り"), ("senses", "五感"), ("space", "空間演出"), ("sound", "音"), ("research", "研究"), ("activities", "活動"), ("follow", "SNS・お問い合わせ")], "トップページの目次")}
 
-<section class="sec" id="philosophy"><div class="wrap split top">
-<div><span class="kicker">Philosophy</span><h2 class="h-ja">植物の背景ごと、<br>使える形にする。</h2></div>
-<div class="prose" style="padding-top:clamp(0px,4vw,52px)"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About saw</a></div>
-</div></section>
-
-{toc([("yadom", "Yadom"), ("perfume", "Perfume"), ("explore", "シーンで選ぶ"), ("sound", "音"), ("space", "空間"), ("research", "研究"), ("activities", "活動"), ("business", "卸・OEM"), ("follow", "SNS・お問い合わせ")], "トップの目次")}
-
-<section class="sec paper" id="yadom"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">01 — Yadom Premium</span><h2 class="h-en">YADOM</h2><p class="lead">香りを嗅覚へまっすぐ届ける、手のひらの道具。鼻に近づけて3秒、ゆっくり吸い込む。</p></div><a class="more" href="{BASE}products/yadom/">All Yadom</a></div>
-<div class="rail-sp">{grid("yadom")}</div>
-</div></section>
-
-<section class="sec" id="perfume"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">02 — Perfume</span><h2 class="h-en">PERFUME</h2><p class="lead">香りで空間や雰囲気を変える道具。衣服、寝具、部屋の空気に。</p></div><a class="more" href="{BASE}products/perfume/">All Perfume</a></div>
-<div class="rail-sp">{grid("perfume")}</div>
-</div></section>
+{senses_section()}
 
 {scent_explorer()}
 
-<section class="night" id="sound"><div class="glow"></div><div class="wrap" style="position:relative">
-<div class="sec-hd"><div><span class="kicker">04 — Sound</span><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww のアプリ群。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
-<div class="mix">{mix_cards}</div>
-<div class="fam">{fam}</div>
+<section class="sec" id="philosophy"><div class="wrap split">
+<div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
+<div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
 
-<section class="sec soft duo-sec"><div class="wrap duo">
-<article class="duo-card" id="space">{diagram("space")}<div class="duo-b"><span class="kicker">03 — Scent for Space</span><h2 class="h-ja">香りで、場をつくる。</h2><p>店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。縛華外伝、SONIC BOOM、MAVERICK、WATERMELON。</p><div class="hero-cta"><a class="btn small" href="{BASE}space/">空間演出の事例</a><a class="btn ghost small" href="{BASE}space/popup/">ポップアップ</a></div></div></article>
-<article class="duo-card" id="research">{photo("menthol")}<div class="duo-b"><span class="kicker">05 — Research</span><h2 class="h-ja">植物から、分子まで。</h2><p>メンソールと冷感受容体 TRPM8、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="hero-cta"><a class="btn ghost small" href="{BASE}research/">研究を読む</a></div></div></article>
+<section class="sec soft" id="space"><div class="wrap split">
+<div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2></div>
+<div><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><div class="links"><a href="{BASE}space/">空間演出の事例</a><a href="{BASE}space/popup/">ポップアップ</a></div></div>
+</div></section>
+
+<section class="night" id="sound"><div class="wrap">
+<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Mix と香り</a></div>
+<div class="sound-grid">{featured_film()}
+<ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
+</div></div></section>
+
+<section class="sec soft" id="research"><div class="wrap split">
+{research_photo("menthol")}
+<div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2></div>
+<div><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="links"><a href="{BASE}research/#menthol">メンソールの研究</a><a href="{BASE}activities/#iyokan">伊予柑 Yadom</a></div></div>
 </div></section>
 
 <section class="sec" id="activities"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">06 — Activities</span><h2 class="h-en">ACTIVITIES</h2></div><a class="more" href="{BASE}activities/">All Activities</a></div>
-<div class="act-grid rail-sp wide">{"".join(act_card(a) for a in featured)}</div>
-<nav class="chips" aria-label="ほかの活動"><span>ほかの活動</span>{others}</nav>
+<div class="sec-hd"><h2 class="h-en">ACTIVITIES</h2><a class="more" href="{BASE}activities/">All Activities</a></div>
+<div class="act-grid rail-sp wide" id="instagram">{"".join(act_card(a, id_prefix="featured-") for a in featured_activities)}</div>
+<nav class="chips" aria-label="ほかの活動"><span>ほかの活動</span>{other_activities}</nav>
 </div></section>
 
 <section class="sec" id="business"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">07 — Business</span><h2 class="h-ja">卸売・OEM・共同制作</h2></div><a class="more" href="{BASE}business/">Business</a></div>
-<div class="grid g3">
-<a class="card text" href="{BASE}business/wholesale/"><div class="body"><span class="no">01</span><span class="nm">WHOLESALE</span><span class="th">店舗・サロン・ギャラリーでsawを取り扱う。</span></div></a>
-<a class="card text" href="{BASE}business/oem/"><div class="body"><span class="no">02</span><span class="nm">OEM</span><span class="th">植物と精油から、オリジナルの香りの商品を30個から。</span></div></a>
-<a class="card text" href="{BASE}business/collaboration/"><div class="body"><span class="no">03</span><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と、香りをつくる。</span></div></a>
+<span class="kicker">BUSINESS</span><h2 class="h2">卸売・OEM・共同制作</h2>
+<div class="grid g3" style="margin-top:20px">
+<a class="card" href="{BASE}business/wholesale/"><div class="body"><span class="nm">WHOLESALE</span><span class="th">店舗・サロンでsawを取り扱う</span></div></a>
+<a class="card" href="{BASE}business/oem/"><div class="body"><span class="nm">OEM</span><span class="th">オリジナルの香りの商品をつくる（30個から）</span></div></a>
+<a class="card" href="{BASE}business/collaboration/"><div class="body"><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と</span></div></a>
 </div></div></section>
 
-<section class="sec paper" id="follow"><div class="wrap split top">
-<div><span class="kicker">08 — Follow / Contact</span><h2 class="h-ja">新作と出店は、<br>Instagramで。</h2><p class="lead" style="margin-top:18px">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">お問い合わせ</a></div></div>
+<section class="sec paper" id="follow"><div class="wrap split">
+<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">商品や活動についてのご相談はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
 <div class="sns">{sns}</div>
 </div></section>
 """
     page("", "saw | 植物は使える", S["description"], "", c, jsonld=[org, site])
 
 
+def build_food():
+    food = S["food"]
+    c = f"""{crumbs([("Home", BASE), ("Food", None)])}
+<section class="sec"><div class="wrap">
+<span class="kicker">FOOD</span><h1 class="h2">{e(food["title"])}</h1>
+<p class="lead">{e(food["description"])}</p>
+</div></section>
+"""
+    c += next_pages([
+        (f"{BASE}research/", "植物の研究", "植物の構造や原料の背景をたどる。"),
+        (f"{BASE}activities/", "活動実績", "出店と共同制作を見る。"),
+    ])
+    page("food/", food["title"], food["description"], "food/", c)
+
+
 def build_products():
     def compare(cat):
         items = [p for p in PRODUCTS if p["category"] == cat]
-        rows = "".join(f'<tr><th scope="row"><a href="{purl(p)}">{p["sku"]} {e(p["theme"] if cat=="yadom" else p["name"])}</a></th><td>{e(p["themeJa"])}</td><td>{e(" / ".join(p["ingredients"]))}</td><td>{e(p["volume"] or "—")}</td><td class="en">{yen(p["price"])}</td></tr>' for p in items)
+        rows = "".join(f'<tr><th scope="row"><a href="{purl(p)}">{p["sku"]} {e(p["theme"] if cat=="yadom" else p["name"])}</a></th><td>{e(p["themeJa"])}</td><td>{e(" / ".join(p["ingredients"]) if p["verified"]["ingredients"] else "照合中")}</td><td>{e(verified_volume(p) or "照合中")}</td><td class="en">{yen(p["price"])}</td></tr>' for p in items)
         return f'<div class="tbl-scroll"><table class="compare"><caption class="vh">{cat} の比較</caption><thead><tr><th scope="col">No.</th><th scope="col">用途</th><th scope="col">原料</th><th scope="col">容量</th><th scope="col">価格</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
     il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "url": CANONICAL + purl(p).replace(BASE, "", 1), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
+        {"@type": "ListItem", "position": i + 1, "url": urljoin(CANONICAL, purl(p)), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
     c = f"""{crumbs([("Home", BASE), ("Products", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">公開中の商品は Yadom Premium 6種と Perfume 4種です。価格はすべて税込。</p>
+<section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">Yadom Premium と Perfume のラインアップ。原料と容量は、製品ラベルとの照合が済んだ項目を掲載します。</p>
 <nav class="hero-cta" aria-label="商品一覧の目次"><a class="btn ghost small" href="#yadom">ヤードム</a><a class="btn ghost small" href="#perfume">香水</a><a class="btn ghost small" href="#compare">原料・価格を比較</a></nav></div></section>
 <section class="sec" id="yadom"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">YADOM PREMIUM</h2><a class="more" href="{BASE}products/yadom/">Yadom</a></div>{grid("yadom")}</div></section>
 <section class="sec" id="perfume"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">PERFUME</h2><a class="more" href="{BASE}products/perfume/">Perfume</a></div>{grid("perfume")}</div></section>
 <section class="sec" id="compare"><div class="wrap"><h2 class="h2">原料・価格をくらべる</h2>{compare("yadom")}<div style="height:28px"></div>{compare("perfume")}</div></section>
 """
-    page("products/", "Products", "saw の公開商品一覧。Yadom Premium 13〜18（各¥1,200）と Perfume 01〜04。", "products/", c, jsonld=[il])
+    page("products/", "Products", "saw の商品一覧。Yadom Premium 13〜18 と Perfume 01〜04。", "products/", c, jsonld=[il])
 
     for cat, title, lead, desc in (
-        ("yadom", "YADOM PREMIUM", "ヤードムは、香りを嗅覚へ効率よく届けるための道具です。鼻に近づけて3秒、ゆっくり吸い込む。持ち歩いて、場所を選ばず香りを切り替えられます。", "saw Yadom Premium 13〜18。香りを嗅覚へ効率よく届ける、手のひらサイズの吸入アロマ。各¥1,200（税込）。"),
-        ("perfume", "PERFUME", "香水は、香りで空間や雰囲気を変えるための道具です。衣服や寝具、部屋の空気に。植物由来の原料だけでつくっています。", "saw Perfume 01〜04。植物由来の原料でつくる、空間と雰囲気を変える香り。")):
+        ("yadom", "YADOM PREMIUM", "ヤードムは、香りを嗅覚へ効率よく届けるための道具です。鼻に近づけて3秒、ゆっくり吸い込む。持ち歩いて、場所を選ばず香りを切り替えられます。", "saw Yadom Premium 13〜18。香りを嗅覚へ効率よく届ける、手のひらサイズの吸入アロマ。"),
+        ("perfume", "PERFUME", "香水は、香りで空間や雰囲気を変えるための道具です。衣服や寝具、部屋の空気に。", "saw Perfume 01〜04。空間と雰囲気を変える香り。")):
         usage = "".join(f"<li>{e(u)}</li>" for u in P["usage"][cat])
         extra = ""
         if cat == "yadom":
@@ -462,9 +483,10 @@ def build_products():
 def build_product(p):
     cat = p["category"]
     label = plabel(p)
-    ing = "".join(f"<li>{e(x)}</li>" for x in p["ingredients"])
+    ing = ('<ul class="chips">' + "".join(f"<li>{e(x)}</li>" for x in p["ingredients"]) + "</ul>"
+           if p["verified"]["ingredients"] else '<p class="note">製品ラベル・製造記録と照合中です。</p>')
     notes = ""
-    if p.get("notes"):
+    if p.get("notes") and p["verified"]["ingredients"]:
         n = p["notes"]
         notes = (f'<h2>NOTES</h2><div class="pyramid" role="list" aria-label="香りの構造">'
                  f'<div class="tier" role="listitem"><b>TOP</b><span>{e(" / ".join(n["top"]))}</span></div>'
@@ -472,8 +494,12 @@ def build_product(p):
                  f'<div class="tier" role="listitem"><b>BASE</b><span>{e(" / ".join(n["base"]))}</span></div></div>')
     usage = "".join(f"<li>{e(u)}</li>" for u in P["usage"][cat])
     caut = "".join(f"<li>{e(u)}</li>" for u in P["cautions"][cat])
-    vol = f'<dt>容量</dt><dd>{e(p["volume"])}</dd>' if p.get("volume") else ""
+    volume = verified_volume(p)
+    vol = f'<dt>容量</dt><dd>{e(volume)}</dd>' if volume else ""
     amazon = f'<a class="btn ghost" href="{e(p["purchaseUrl"])}" rel="noopener">Amazonで購入</a>' if p.get("purchaseUrl") else ""
+    sales_open = SALES_ENABLED and not STAGING
+    price_note = (f'送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}'
+                  if sales_open else "表示価格は参考です。購入時の価格は販売先でご確認ください。")
     heading = p["theme"] if cat == "yadom" else p["name"]
     series = "YADOM PREMIUM" if cat == "yadom" else "PERFUME"
     others = [q for q in PRODUCTS if q["category"] == cat and q is not p]
@@ -488,15 +514,15 @@ def build_product(p):
 <div>
 <span class="kicker">{series} {p["sku"]}</span>
 <h1>{e(heading)}</h1>
-<p style="margin:6px 0 0">{e(p["themeJa"])}{(" · " + e(p["volume"])) if p.get("volume") else ""}</p>
-<p class="price">{yen(p["price"])} <span class="note">税込</span></p>
-<p class="note">送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}</p>
-<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">カートに入れる</button>{amazon}</div>
-<p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a>（価格は公式サイトより高めです）</p>
-<p>{e(p["description"])}</p>
+<p style="margin:6px 0 0">{e(p["themeJa"])}{(" · " + e(volume)) if volume else ""}</p>
+<p class="price">{yen(p["price"])} <span class="note">{tax_label()}</span></p>
+<p class="note">{price_note}</p>
+<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}</div>
+<p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
+{f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
 <dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{vol}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
 {notes}
-<h2>INGREDIENTS</h2><ul class="chips">{ing}</ul>
+<h2>INGREDIENTS</h2>{ing}
 <h2>HOW TO USE</h2><ol class="steps">{usage}</ol>
 <h2>CAUTION</h2><ul class="note" style="padding-left:1.2em;margin:0">{caut}</ul>
 </div>
@@ -505,24 +531,24 @@ def build_product(p):
 <section class="sec"><div class="wrap"><div class="sec-hd"><h2 class="h2">ほかの{series.title()}</h2><a class="more" href="{BASE}products/{cat}/">All</a></div>
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
 """
-    desc = f"saw {label}（{p['themeJa']}）{yen(p['price'])}（税込）。{p['description']}"
-    og = product_image_url(p, SITE_URL)
+    desc = f"saw {label}（{p['themeJa']}）{yen(p['price'])}。{product_description(p)}"
+    og = product_image_url(p, CANONICAL)
     page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], og_image=og)
 
 
-def act_card(a, compact=False):
+def act_card(a, id_prefix=""):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a.get("links", []))
-    post = ig_post(a)
-    tile = ig_tile(post, a["title"]) if post and not compact else ""
-    return (f'<article id="{e(a["id"])}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
+    post = instagram_post_url(a)
+    tile = ig_tile(post, a["title"]) if post else ""
+    return (f'<article id="{e(id_prefix + a["id"])}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
             f'<span class="tag">{e(a["kind"])}</span><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
             f'{f"<div class=links>{links}</div>" if links else ""}</div></article>')
 
 
 def act_cards(items):
     """Instagram の写真がある活動は写真つきカード、ないものは文字だけの小さなカードにまとめる。"""
-    ig = [a for a in items if ig_post(a)]
-    rest = [a for a in items if not ig_post(a)]
+    ig = [a for a in items if instagram_post_url(a)]
+    rest = [a for a in items if not instagram_post_url(a)]
     out = ""
     if ig:
         out += f'<div class="act-grid">{"".join(act_card(a) for a in ig)}</div>'
@@ -537,7 +563,7 @@ def build_space():
     c = f"""{crumbs([("Home", BASE), ("Space", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SCENT</span><h1 class="h-en">SCENT FOR SPACE</h1><p class="lead" style="margin-top:12px">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p>
 <div class="hero-cta"><a class="btn ghost small" href="#cases">Cases</a><a class="btn ghost small" href="{BASE}space/sound/">Sound</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
-<section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(list(scent))}</div></section>
+<section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(scent)}</div></section>
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
 <div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space">空間の香りを相談する</a></div></section>
 """
@@ -552,9 +578,11 @@ def build_space():
     for m in S["mixes"]:
         pairs = [p for p in PRODUCTS if pid(p) in m["pairs"]]
         pl = "".join(f'<a href="{purl(p)}">Pairs with: {e(plabel(p))}</a>' for p in pairs)
-        mixes += f"""<li id="{m["id"]}">
-<span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
-<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}<a href="{e(m["credit"]["url"])}" rel="noopener">元の写真クレジット · {e(m["credit"]["label"])}</a></div></li>"""
+        mixes += f"""<li class="sound-mix" id="{e(m["id"])}">
+<figure>{mix_artwork(m)}
+<figcaption><a href="{e(m["credit"]["url"])}" rel="noopener">{e(m["credit"]["label"])}</a></figcaption></figure>
+<div><span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
+<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}</div></div></li>"""
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Sound", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SOUND</span><h1 class="h-en">SOUND</h1><p class="lead" style="margin-top:12px">香りと同じ世界を、音で。DJ・電子音楽・フィールドレコーディング。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">{mixes}</ul></div></section>
@@ -582,8 +610,8 @@ def build_research():
     refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">RESEARCH</span><h1 class="h-en">RESEARCH</h1><p class="lead" style="margin-top:12px">植物の研究を、商品の設計へ。論文を読み、試作し、確かめながらつくります。</p></div></section>
-<section class="sec editorial" id="menthol"><div class="wrap split top">
-<div style="display:grid;gap:14px">{photo("mentha")}{photo("menthol")}</div>
+<section class="sec soft" id="menthol"><div class="wrap split top">
+<div class="research-photos">{research_photo("mentha")}{research_photo("menthol")}</div>
 <div class="prose"><span class="kicker">01 — MENTHOL</span><h2 class="h2">植物から、分子へ。</h2>
 <p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
 <p>メンソールは冷感受容体TRPM8に作用し、実際に体温を下げるのではなく「冷たい」という感覚をつくります。鼻の通りを楽に感じさせるという報告もありますが、sawは鼻づまりの治療をうたいません。運動時の冷感や主観的なきつさについての研究もありますが、回復やパフォーマンスの向上はうたいません。</p>
@@ -602,12 +630,10 @@ def build_research():
     page("research/", "Research", "saw の植物研究と商品開発。メンソール（TRPM8）、伊予柑 Yadom、Body Research。効能はうたいません。", "research/", c)
 
     b = S["body"]
-    rows = "".join(f'<tr><th scope="row">{e(t)}</th><td>{e(v)}</td></tr>' for t, v in b["sessions"])
     c = f"""{crumbs([("Home", BASE), ("Research", BASE + "research/"), ("Body Research", None)])}
-<section class="sec"><div class="wrap split"><div><span class="kicker">BODY RESEARCH</span><h1 class="h-en">{e(b["title"])}</h1><p class="lead" style="margin-top:12px">{e(b["text"])}</p></div>
-<div><table class="price-tbl"><tbody>{rows}</tbody></table><p class="note" style="margin-top:12px">{e(b["note"])}</p><a class="btn" href="{BASE}contact/?type=general">予約・相談する</a></div></div></section>
+<section class="sec"><div class="wrap"><span class="kicker">BODY RESEARCH</span><h1 class="h2">{e(b["title"])}</h1><p class="lead">{e(b["text"])}</p></div></section>
 """
-    page("research/body/", "Body Research", "柔 SOFTNESS — saw の指圧。30分 ¥4,000 / 60分 ¥7,000。", "research/", c)
+    page("research/body/", b["title"], b["text"], "research/", c, noindex=True)
 
 
 def build_activities():
@@ -670,14 +696,14 @@ def build_business():
 <section class="sec"><div class="wrap split"><div><span class="kicker">BUSINESS / OEM</span><h1 class="h-en">MAKE A SCENT PRODUCT</h1><p class="lead" style="margin-top:12px">植物・精油・原料から、オリジナルの香りの商品をつくります。</p></div>
 <dl class="dl"><dt>最小ロット</dt><dd>30個から</dd><dt>価格</dt><dd>個別見積もり（植物・精油・原料・原料費・容器・仕様・製造内容によって変わります）</dd></dl></div></section>
 <section class="sec"><div class="wrap"><h2 class="h2">流れ</h2><ol class="steps"><li>Concept — 一緒にコンセプトをつくる</li><li>Make — 試作する</li><li>Feedback — 香りと使い心地を確かめて調整する</li><li>Production — 承認後に本生産へ</li></ol></div></section>
-<section class="sec"><div class="wrap"><h2 class="h2">これまでの制作</h2>{act_cards(list(prod))}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=product">OEMを相談する</a></div></div></section>
+<section class="sec"><div class="wrap"><h2 class="h2">これまでの制作</h2>{act_cards(prod)}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=product">OEMを相談する</a></div></div></section>
 """
     page("business/oem/", "OEM", "saw のOEM。最小ロット30個、個別見積もり。伊予柑 Yadom、Oh!yadom、NON PLEX。", "business/", c)
 
     collab = [a for a in S["activities"] if a["id"] in ("bakuka", "ohyadom", "iyokan", "watermelon", "take")]
     c = f"""{crumbs([("Home", BASE), ("Business", BASE + "business/"), ("Collaboration", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">BUSINESS / COLLABORATION</span><h1 class="h-en">COLLABORATION</h1><p class="lead" style="margin-top:12px">アーティストやブランドの世界観から香りと商品をつくる。地域で育った植物から商品をつくる。</p></div></section>
-<section class="sec"><div class="wrap">{act_cards(list(collab))}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=artist / brand">共同制作を相談する</a></div></div></section>
+<section class="sec"><div class="wrap">{act_cards(collab)}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=artist / brand">共同制作を相談する</a></div></div></section>
 """
     page("business/collaboration/", "Collaboration", "saw の共同制作。アーティスト・ブランド・地域との香りと商品づくり。", "business/", c)
 
@@ -705,7 +731,7 @@ def build_contact():
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
-<div><span class="kicker">CONTACT</span><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">ご注文・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
+<div><span class="kicker">CONTACT</span><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
 <div class="sns" style="margin-top:20px">{sns}</div></div>
 <form class="form" data-contact>
@@ -718,10 +744,19 @@ def build_contact():
 <p class="note">送信ボタンを押すと、入力内容を入れたメールがお使いのメールアプリで開きます。このサイトには入力内容を保存しません。</p>
 </form></div></section>
 """
-    page("contact/", "Contact", "saw へのお問い合わせ。ご注文、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)
+    page("contact/", "Contact", "saw へのお問い合わせ。商品、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)
 
 
 def build_cart():
+    if STAGING or not SALES_ENABLED:
+        c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
+<section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
+<p class="lead">商品と送料の試算用です。このカートでは注文・決済はできません。</p>
+<p><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで商品を見る</a></p>
+<div data-cart style="margin-top:20px"><noscript>カートの表示にはJavaScriptが必要です。</noscript></div>
+</div></section>"""
+        page("cart/", "Cart", "saw の試算用カート。", "", c, noindex=True)
+        return
     s = S["sales"]
     pay = "".join(f"<option>{e(x)}</option>" for x in s["payment"])
     c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
@@ -747,6 +782,15 @@ def build_cart():
 def build_legal():
     s, ct = S["sales"], S["contact"]
     mail = f'<a href="mailto:{e(ct["email"])}">{e(ct["email"])}</a>'
+    sales_open = SALES_ENABLED and not STAGING
+    sales_notice = (f'<p>このサイトのカートは試算用です。現在の販売価格・送料・販売条件は、'
+                    f'<a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a>でご確認ください。</p>')
+    seller_details = (f'<dt>販売事業者名</dt><dd>{e(ct["seller"])}</dd><dt>運営責任者</dt><dd>{e(ct["manager"])}</dd>'
+                      f'<dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd>'
+                      f'<dt>メールアドレス</dt><dd>{mail}</dd>')
+    purchase_terms = (f'<h2 class="h2">2. 購入</h2><p>注文手続きの完了をもって売買契約が成立します。</p>'
+                      f'<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>'
+                      f'<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>') if sales_open else sales_notice
     bodies = {
         "shopping-guide": f"""<h2 class="h2">ご注文</h2><p>商品をカートに入れて、注文メールを作成してください。複数の商品をまとめて注文できます。</p>
 <h2 class="h2">お支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。銀行振込は入金確認後の発送です。</p>
@@ -761,23 +805,25 @@ def build_legal():
 <h2 class="h2">4. 外部サービス</h2><p>決済やサイトの運営に外部サービスを利用する場合があります。</p>
 <h2 class="h2">5. お問い合わせ</h2><p>個人情報の取り扱いに関するお問い合わせは {mail} まで。</p>""",
         "terms": f"""<h2 class="h2">1. 適用</h2><p>本規約は、sawのWebサイトとオンラインショップの利用に適用されます。</p>
-<h2 class="h2">2. 購入</h2><p>注文手続きの完了をもって売買契約が成立します。</p>
-<h2 class="h2">3. 支払い</h2><p>{e("・".join(s["payment"]))}。{e(s["transferFee"])}。</p>
-<h2 class="h2">4. 発送</h2><p>{e(s["leadTime"])}</p>
+{purchase_terms}
 <h2 class="h2">5. 禁止事項</h2><p>サイトの運営を妨げる行為、他者の権利を侵害する行為を禁止します。</p>
 <h2 class="h2">6. 知的財産</h2><p>写真・文章・ロゴ・デザインはsawまたは正当な権利者に帰属します。無断での複製・転用はできません。</p>
 <h2 class="h2">7. サービスの変更・停止</h2><p>sawは予告なくサービスを変更・停止することがあります。</p>
 <h2 class="h2">8. 免責</h2><p>法令で認められる範囲を超えて、サイトに関する損害の責任を負いません。</p>
 <h2 class="h2">9. 規約の変更</h2><p>必要に応じて本規約を変更することがあります。</p>
 <h2 class="h2">10. お問い合わせ</h2><p>{mail}</p>""",
-        "tokushoho": f"""<dl class="dl"><dt>販売事業者名</dt><dd>{e(ct["seller"])}</dd><dt>運営責任者</dt><dd>{e(ct["manager"])}</dd><dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd><dt>メールアドレス</dt><dd>{mail}</dd>
-<dt>販売価格</dt><dd>各商品ページに表示（税込）</dd><dt>商品代金以外の必要料金</dt><dd>送料{s["shippingFee"]}円。{e(s["transferFee"])}。</dd><dt>支払方法</dt><dd>{e("・".join(s["payment"]))}</dd><dt>引き渡し時期</dt><dd>{e(s["leadTime"])}</dd><dt>返品・交換</dt><dd><a href="{BASE}legal/returns/">Returns</a> をご覧ください。</dd></dl>""",
+        "tokushoho": f"""<dl class="dl">{seller_details}
+<dt>販売価格</dt><dd>各商品ページに表示{tax_label()}</dd><dt>商品代金以外の必要料金</dt><dd>送料{s["shippingFee"]}円。{e(s["transferFee"])}。</dd><dt>支払方法</dt><dd>{e("・".join(s["payment"]))}</dd><dt>引き渡し時期</dt><dd>{e(s["leadTime"])}</dd><dt>返品・交換</dt><dd><a href="{BASE}legal/returns/">Returns</a> をご覧ください。</dd></dl>""",
     }
     for k, t in LEGAL_TITLES.items():
+        sales_page = k in ("shopping-guide", "shipping", "tokushoho")
+        body = sales_notice if sales_page and not sales_open else bodies[k]
+        if k == "tokushoho" and not sales_open:
+            body += f'<dl class="dl">{seller_details}</dl>'
         c = f"""{crumbs([("Home", BASE), (t, None)])}
-<section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{bodies[k]}</div></div></section>
+<section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{body}</div></div></section>
 """
-        page(f"legal/{k}/", t, f"saw {t}", "", c)
+        page(f"legal/{k}/", t, f"saw {t}", "", c, noindex=sales_page and not sales_open)
 
 
 # ───────── 旧URL → 新URL ─────────
@@ -791,7 +837,9 @@ def redirects():
          "cooperation/": "business/", "cooperation/space/": "space/", "cooperation/product/": "business/oem/",
          "cooperation/event/": "space/popup/", "cooperation/wholesale/": "business/wholesale/", "cooperation/web/": "business/web/",
          "cooperation/turning-point/": "activities/#turning-point", "stockists/": "activities/#stockists",
-         "yadom/origin/": "activities/#iyokan", "about/shinozakisouta/": "about/#profile", "order-status/": "contact/"}
+         "yadom/": "products/yadom/", "yadom/oem/": "business/oem/", "yadom/why-yadom/": "products/yadom/",
+         "yadom/brand/": "about/", "yadom/origin/": "activities/#iyokan", "about/shinozakisouta/": "about/#profile",
+         "order-status/": "contact/"}
     for p in PRODUCTS:
         for lp in p.get("legacyPaths", []):
             m[lp.strip("/") + "/"] = purl(p).replace(BASE, "", 1)
@@ -811,15 +859,22 @@ def redirects():
 
 def redirect_html(to):
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>移動しました | saw</title>
-<link rel="canonical" href="{e(to if to.startswith("http") else CANONICAL + to.replace(BASE, "", 1))}"><meta http-equiv="refresh" content="0; url={e(to)}">
-<script>location.replace({json.dumps(to)}+location.search)</script></head><body><p><a href="{e(to)}">新しいページへ移動しました</a></p></body></html>
+<link rel="canonical" href="{e(urljoin(CANONICAL, to))}"><meta http-equiv="refresh" content="0; url={e(to)}">
+<script>
+const target = new URL({json.dumps(to)}, location.href);
+target.search = location.search;
+if (!target.hash) target.hash = location.hash;
+location.replace(target.href);
+</script></head><body><p><a href="{e(to)}">新しいページへ移動しました</a></p></body></html>
 """
 
 
 def catalog_js():
     items = [{"id": pid(p), "sku": p["sku"], "label": plabel(p), "price": p["price"], "sort": p["sortOrder"], "url": purl(p),
               "color": p["colorHex"], "img": product_image_url(p)} for p in PRODUCTS]
-    data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"], "checkout": S["sales"].get("checkoutEndpoint"), "products": items}
+    sales_open = SALES_ENABLED and not STAGING
+    data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"],
+            "preview": not sales_open, "checkout": S["sales"].get("checkoutEndpoint") if sales_open else None, "products": items}
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
@@ -840,7 +895,6 @@ def sitemap():
     urls = [p for p, sm in PAGES if sm and not p.startswith("cart")]
     body = "".join(f"<url><loc>{CANONICAL}{u}</loc></url>\n" for u in urls)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"# 独自ドメインへ切り替えたときのための robots.txt（検証中は各ページが noindex）\nUser-agent: *\nAllow: /\nDisallow: /cart/\n\nSitemap: {CANONICAL}sitemap.xml\n", encoding="utf-8")
 
 
 def clean():
@@ -855,9 +909,15 @@ def clean():
 
 
 def main():
+    if SALES_ENABLED and not STAGING:
+        sales = S["sales"]
+        if sales["taxIncluded"] is None or not sales["shippingVerified"]:
+            raise SystemExit("受注開始前に税区分と送料を確認してください。")
+        if any(not (p["verified"]["ingredients"] and p["verified"]["volume"]) for p in PRODUCTS):
+            raise SystemExit("受注開始前に商品マスターの原料・容量を実物と照合してください。")
     clean()
     og_source(); catalog_js(); checkout_worker()
-    build_home(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal()
+    build_home(); build_food(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal()
     rows = redirects()
     sitemap()
     (OUT / "data/redirects.json").write_text(json.dumps([{"old": "/" + o, "new": n} for o, n in rows], ensure_ascii=False, indent=1), encoding="utf-8")

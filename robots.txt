@@ -145,3 +145,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://sawwaudio.github.io/sitemap.xml
+Sitemap: https://sawwaudio.github.io/saw/sitemap.xml

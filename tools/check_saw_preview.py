@@ -1,0 +1,92 @@
+"""Run after build_family.py and build_saw.py to check the handoff preview."""
+import json
+import re
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+import build_saw
+
+ROOT = Path(__file__).resolve().parents[1]
+SAW = ROOT / "saw"
+PRICES = {f"yadom-{sku}": 1200 for sku in range(13, 19)} | {
+    "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480,
+}
+PUBLIC_URL = "https://sawwaudio.github.io/saw/"
+
+
+class SawPreview(unittest.TestCase):
+    def test_public_catalog(self):
+        master = json.loads((SAW / "data/products.json").read_text())
+        catalog = (SAW / "assets/catalog.js").read_text().split("window.SAW_CATALOG=", 1)[1]
+        data = json.loads(catalog.strip().removesuffix(";"))
+        items = {p["id"]: p for p in data["products"]}
+        active = [p for p in master["products"] if p["published"]]
+        self.assertEqual(len(active), len(PRICES))
+        self.assertEqual(len(data["products"]), len(PRICES))
+        self.assertEqual({p["category"] + "-" + p["sku"]: p["price"] for p in active}, PRICES)
+        self.assertEqual({key: p["price"] for key, p in items.items()}, PRICES)
+        sitemap = {item.text for item in ElementTree.parse(SAW / "sitemap.xml").findall(".//{*}loc")}
+        self.assertTrue(all(url.startswith(PUBLIC_URL) for url in sitemap))
+        self.assertEqual({url for url in sitemap if re.search(r"/products/[^/]+/\d+/$", url)},
+                         {PUBLIC_URL + p["url"].removeprefix("/saw/") for p in items.values()})
+        self.assertIn(PUBLIC_URL + "food/", sitemap)
+        self.assertNotIn(PUBLIC_URL + "research/body/", sitemap)
+        self.assertFalse((ROOT / "docs/saw/legacy-products.json").exists())
+        for path in SAW.rglob("*.html"):
+            self.assertNotRegex(path.read_text(), r"(?i)\bCBD\b")
+
+    def test_preview_cart_and_body_page(self):
+        catalog = (SAW / "assets/catalog.js").read_text()
+        cart = (SAW / "cart/index.html").read_text()
+        body = (SAW / "research/body/index.html").read_text()
+        self.assertIn('"preview": true, "checkout": null', catalog)
+        self.assertIn("注文・決済はできません", cart)
+        self.assertNotIn("data-order", cart)
+        self.assertNotIn("予約・相談する", body)
+        self.assertIn('name="robots" content="noindex,nofollow"', body)
+
+    def test_github_pages_metadata_and_senses(self):
+        home = (SAW / "index.html").read_text()
+        product = (SAW / "products/perfume/01/index.html").read_text()
+        redirect = (SAW / "shop/perfume/night/index.html").read_text()
+        self.assertIn(f'rel="canonical" href="{PUBLIC_URL}"', home)
+        self.assertNotIn('name="robots" content="noindex,nofollow"', home)
+        robots = (ROOT / "robots.txt").read_text()
+        self.assertIn(f"Sitemap: {PUBLIC_URL}sitemap.xml", robots)
+        self.assertIn('Sitemap: https://sawwaudio.github.io/sitemap.xml', robots)
+        self.assertNotIn('"offers"', product)
+        self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
+        self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
+        self.assertIn('id="senses"', home)
+        for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
+            self.assertIn(f'class="sense-name">{label}</span>', home)
+        self.assertIn('src="/assets/v/humpback.mp4"', home)
+        for name in ("menthol", "mentha"):
+            self.assertTrue((SAW / f"assets/research/{name}.webp").is_file())
+            self.assertIn(f'src="/saw/assets/research/{name}.webp"', (SAW / "research/index.html").read_text())
+        self.assertIn('class="ig-win"', (SAW / "activities/index.html").read_text())
+        self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
+        self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
+
+    def test_sae_homepage_referrals(self):
+        for path in (ROOT / "index.html", ROOT / "en/index.html"):
+            page = path.read_text()
+            appbar = page.split('id="appbar"', 1)[1].split("</nav>", 1)[0]
+            self.assertIn('href="/saw/"', appbar)
+            self.assertIn('id="sister"', page)
+            self.assertIn('id="pricing"', page)
+
+    def test_production_gate_runs_before_generation(self):
+        with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "SALES_ENABLED", True), patch.object(build_saw, "clean") as clean:
+            with self.assertRaisesRegex(SystemExit, "税区分と送料"):
+                build_saw.main()
+            with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True):
+                with self.assertRaisesRegex(SystemExit, "原料・容量"):
+                    build_saw.main()
+            clean.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

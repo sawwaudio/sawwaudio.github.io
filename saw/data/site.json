@@ -4,6 +4,32 @@
   "tagline": "植物は使える",
   "taglineEn": "Plants are useful.",
   "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
+  "homeIntro": "植物から香りをつくる。自然のかたちを手がかりに、音や食、身体の感覚へつなげていく。",
+  "featuredProducts": ["yadom-14", "perfume-03"],
+  "food": {
+    "title": "スパイスカリー",
+    "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
+  },
+  "senses": {
+    "intro": "自然の構造や現象を知り、人が感じられる形にする。香りから音へ、音から形へ。味わうこと、触れることへも広げていきます。",
+    "entries": [
+      {"sense": "嗅覚", "title": "香りを選ぶ", "brand": "saw", "path": "#explore"},
+      {"sense": "聴覚", "title": "香りに合わせた音を聴く", "brand": "saww", "path": "space/sound/"},
+      {"sense": "視覚", "title": "音が描く形を見る", "brand": "sawww", "url": "https://sawwaudio.github.io/axiom-vision/"},
+      {"sense": "味覚", "title": "スパイスを味わう", "brand": "saw", "path": "food/"},
+      {"sense": "触覚", "title": "身体感覚を知る", "brand": "颯（ソウ）", "path": "research/body/"}
+    ],
+    "film": {
+      "title": "ザトウクジラの歌",
+      "description": "野外で録られた音の波形から描いた映像。saww audio ecosystem の「音の形」より。",
+      "src": "/assets/v/humpback.mp4",
+      "poster": "/assets/v/humpback.webp",
+      "credit": "MBARI_MARS",
+      "source": "https://freesound.org/people/MBARI_MARS/sounds/496870/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
   "contact": {
     "email": "saw.official.2023@gmail.com",
     "phone": "080-2040-6846",
@@ -13,6 +39,8 @@
   },
   "sales": {
     "shippingFee": 500,
+    "shippingVerified": true,
+    "taxIncluded": null,
     "shippingNote": "複数の商品は、できるだけ同梱して発送します。",
     "transferFee": "銀行振込の振込手数料は購入者負担",
     "payment": [
@@ -50,7 +78,7 @@
   "related": [
     {
       "label": "saww audio ecosystem（公式サイト）",
-      "url": "https://sawwaudio.github.io/"
+      "url": "https://sawwaudio.github.io/?utm_source=saw_site&utm_medium=referral&utm_campaign=sensory_network"
     },
     {
       "label": "SoundCloud",
@@ -61,11 +89,7 @@
       "url": "https://www.instagram.com/oh_yadom/"
     }
   ],
-  "featuredInstagram": [
-    "bakuka",
-    "sonic-boom",
-    "iyokan"
-  ],
+  "featuredInstagram": ["bakuka", "sonic-boom", "iyokan"],
   "mixes": [
     {
       "id": "furniture-to-ambient-0101",
@@ -74,6 +98,13 @@
       "title": "From Furniture to Ambient",
       "text": "サティからイーノへ、アンビエントの系譜をたどるMix。Perfume 01 NIGHT の空気に合わせてつくった最初のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/from-furniture-to-ambient-01-1",
+      "artwork": {
+        "src": "assets/sound/from-furniture-to-ambient.webp",
+        "alt": "淡い光にかすみ、重なって見える水辺",
+        "width": 1200,
+        "height": 846,
+        "source": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/874d52e4ac8e931fd9e35cd074f40fd6.jpeg"
+      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"
@@ -89,6 +120,13 @@
       "title": "畏 Osore",
       "text": "自然の「陰」の側を辿る、実験音楽のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/0401a1",
+      "artwork": {
+        "src": "assets/sound/osore.webp",
+        "alt": "暗い岩場の水面に上がる水しぶきのモノクロ写真",
+        "width": 1200,
+        "height": 1200,
+        "source": "https://i1.sndcdn.com/artworks-JjZP9qywez6HqlXr-CfcWqA-original.jpg"
+      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"
@@ -361,19 +399,8 @@
     "awardUrl": "https://www.ib.k.u-tokyo.ac.jp/campus_life/master_runnersup.html"
   },
   "body": {
-    "title": "柔 SOFTNESS",
-    "text": "14歳から10年以上続けてきた指圧。筋肉や腱の張りを観察し、体ごとに圧を変えながら柔らかさを探る。",
-    "sessions": [
-      [
-        "30分",
-        "¥4,000"
-      ],
-      [
-        "60分",
-        "¥7,000"
-      ]
-    ],
-    "note": "出張可（別途交通費）。医療行為ではありません。強い痛み・炎症・しびれ・けががある方は医療機関にご相談ください。"
+    "title": "身体感覚の研究",
+    "text": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"
   },
   "menthol": {
     "refs": [
@@ -405,13 +432,18 @@
   },
   "photos": {
     "menthol": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/55ae81fd-806f-4e22-9fed-87d988f6dcd4_compressed_Menthol_Crystals.webp",
-      "alt": "メンソールの結晶"
+      "src": "assets/research/menthol.webp",
+      "alt": "メンソールの結晶",
+      "source": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/55ae81fd-806f-4e22-9fed-87d988f6dcd4_compressed_Menthol_Crystals.webp",
+      "width": 1200,
+      "height": 900
     },
     "mentha": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/9251fe96-70c0-402b-a104-1c1fb37615ab_compressed_Menthaarvensis.webp",
-      "alt": "和種ハッカ（Mentha arvensis）"
-    },
-    "_note": "現行サイト（Readdy）の画像を参照中。ドメイン切替前にリポジトリへ保存する。"
+      "src": "assets/research/mentha.webp",
+      "alt": "和種ハッカ（Mentha arvensis）",
+      "source": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/9251fe96-70c0-402b-a104-1c1fb37615ab_compressed_Menthaarvensis.webp",
+      "width": 880,
+      "height": 1200
+    }
   }
 }

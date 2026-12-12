@@ -80,6 +80,14 @@
   "new": "/saw/activities/#stockists"
  },
  {
+  "old": "/yadom/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/brand/",
+  "new": "/saw/about/"
+ },
+ {
   "old": "/yadom/flavor/bergamot-ho-wood-petitgrain/",
   "new": "/saw/products/yadom/17/"
  },
@@ -152,8 +160,16 @@
   "new": "/saw/products/yadom/"
  },
  {
+  "old": "/yadom/oem/",
+  "new": "/saw/business/oem/"
+ },
+ {
   "old": "/yadom/origin/",
   "new": "/saw/activities/#iyokan"
+ },
+ {
+  "old": "/yadom/why-yadom/",
+  "new": "/saw/products/yadom/"
  },
  {
   "old": "/saww/",
