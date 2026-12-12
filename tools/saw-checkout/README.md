@@ -18,9 +18,69 @@ node --test tools/saw-checkout/worker.test.mjs
 
 ## 本番切替
 
-オーナー確認後に Stripe の税区分・商品ラベルと現物を照合する。税込の金額として承認された商品価格、国内送料500円を使用する。別 Worker/D1、専用の本番用制限付きキーと本番署名シークレットを用意し、Webhookの配信を確認する。本番 Worker の URL を `saw/data/site.json` の `sales.checkoutEndpoint` に反映し、`SALES_ENABLED` を有効にしてサイトを再生成する。Worker は税込設定が確認されるまで本番キーを受け付けない。
+### 1. Cloudflare Worker と D1
 
-出荷と返金はStripe Dashboardと既存業務で対応する。D1の状態は注文照会用で、出荷指示には使用しない。
+リポジトリのルートで `python3 tools/build_saw.py` を実行し、税込設定を含む `worker.js` を生成する。以下の Wrangler 操作は `tools/saw-checkout/` で行う。Node.js と npm を使う。
+
+```sh
+cd tools/saw-checkout
+npx wrangler login
+npx wrangler d1 create saw-orders-live
+cp wrangler.example.jsonc wrangler.live.jsonc
+```
+
+`wrangler.live.jsonc` に次の値を設定する。
+
+| 項目 | 設定値 |
+| --- | --- |
+| `name` | `saw-checkout-live` |
+| `vars.SITE_URL` | `https://sawwaudio.github.io/saw/` |
+| `vars.CHECKOUT_MODE` | `live` |
+| `vars.ORDER_MAIL_FROM` | Resendで認証したドメインの送信元。例 `saw <orders@mail.your-domain.example>` |
+| `d1_databases[0].binding` | `ORDERS` |
+| `d1_databases[0].database_name` | `saw-orders-live` |
+| `d1_databases[0].database_id` | D1作成時に出力されたID |
+| `migrations_dir` | `migrations` |
+| `triggers.crons` | `["*/5 * * * *"]` |
+
+```sh
+npx wrangler d1 migrations apply saw-orders-live --remote --config wrangler.live.jsonc
+npx wrangler deploy --config wrangler.live.jsonc
+```
+
+デプロイ時に出るWorkerのHTTPS URLを控える。公開サイトのURLとWorkerのURLは別。公開カートとの接続は手順4で行う。
+
+### 2. Stripe 本番とWebhook
+
+既存のsaw用Stripeアカウントの本番モードで、専用の制限付きAPIキーを作る。Checkout Sessionsの読み書き、Payment Intents・Chargesの読み取りが必要。WorkbenchのWebhook送信先には、WorkerのURLに `/webhook` を付けて指定する。
+
+- `checkout.session.completed`
+- `checkout.session.async_payment_succeeded`
+- `checkout.session.async_payment_failed`
+- `checkout.session.expired`
+
+```sh
+npx wrangler secret put STRIPE_SECRET_KEY --config wrangler.live.jsonc
+npx wrangler secret put STRIPE_WEBHOOK_SECRET --config wrangler.live.jsonc
+```
+
+各コマンドの入力欄に対応するキーを入力する。Webhookの署名シークレットは該当送信先の `whsec_…` を使う。キーの値をGit、設定ファイル、チャットに記載しない。
+
+### 3. Resend 購入確認メール
+
+ResendのDomainsで、自分がDNSを管理できる送信ドメインまたはサブドメインを追加する。Resendが表示するDNSレコードを追加し、Verifiedを確認する。ResendのAPI Keysで送信専用キーを作り、Workerへ登録する。
+
+```sh
+npx wrangler secret put RESEND_API_KEY --config wrangler.live.jsonc
+```
+
+`ORDER_MAIL_FROM` のメールアドレスを認証済みドメインに合わせる。値を変えた場合は再デプロイする。Sandboxで送信する場合だけ `ORDER_MAIL_TEST_TO` をテスト受信箱に設定する。
+
+### 4. 公開カートへ接続
+
+商品マスターのすべての公開SKUについて、税込の価格と照合済みの原料・容量が揃っていることを確認する。Stripeは承認済みの税込価格と国内送料500円を使う。D1とWebhookの接続・メール送信設定を揃えたら、WorkerのHTTPS URLを `saw/data/site.json` の `sales.checkoutEndpoint` に登録し、`tools/build_saw.py` の `SALES_ENABLED` を有効にして再生成する。Workerのキーはサイト側に渡さない。
+
+Sandboxで「支払い済み」「Webhook成功」「確認メールと領収書リンク」を確認してから本番を開く。出荷と返金はStripe Dashboardと既存業務で扱う。D1の状態は注文照会用。
 
 ## 購入確認メールとStripe領収書
 

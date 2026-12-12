@@ -57,6 +57,8 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f"Sitemap: {PUBLIC_URL}sitemap.xml", robots)
         self.assertIn('Sitemap: https://sawwaudio.github.io/sitemap.xml', robots)
         self.assertNotIn('"offers"', product)
+        self.assertIn("（税込）", product)
+        self.assertIn("36ml", product)
         self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
         self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
         self.assertIn('id="senses"', home)
@@ -80,8 +82,9 @@ class SawPreview(unittest.TestCase):
 
     def test_production_gate_runs_before_generation(self):
         with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "SALES_ENABLED", True), patch.object(build_saw, "clean") as clean:
-            with self.assertRaisesRegex(SystemExit, "税区分と送料"):
-                build_saw.main()
+            with patch.dict(build_saw.S["sales"], taxIncluded=None):
+                with self.assertRaisesRegex(SystemExit, "税区分と送料"):
+                    build_saw.main()
             with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True):
                 with self.assertRaisesRegex(SystemExit, "原料・容量"):
                     build_saw.main()
