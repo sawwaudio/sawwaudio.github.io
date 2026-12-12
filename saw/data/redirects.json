@@ -1,0 +1,162 @@
+[
+ {
+  "old": "/about/shinozakisouta/",
+  "new": "/saw/about/#profile"
+ },
+ {
+  "old": "/body-research/",
+  "new": "/saw/research/body/"
+ },
+ {
+  "old": "/cooperation/",
+  "new": "/saw/business/"
+ },
+ {
+  "old": "/cooperation/event/",
+  "new": "/saw/space/popup/"
+ },
+ {
+  "old": "/cooperation/product/",
+  "new": "/saw/business/oem/"
+ },
+ {
+  "old": "/cooperation/space/",
+  "new": "/saw/space/"
+ },
+ {
+  "old": "/cooperation/turning-point/",
+  "new": "/saw/activities/#turning-point"
+ },
+ {
+  "old": "/cooperation/web/",
+  "new": "/saw/business/web/"
+ },
+ {
+  "old": "/cooperation/wholesale/",
+  "new": "/saw/business/wholesale/"
+ },
+ {
+  "old": "/order-status/",
+  "new": "/saw/contact/"
+ },
+ {
+  "old": "/research/menthol/",
+  "new": "/saw/research/#menthol"
+ },
+ {
+  "old": "/shop/",
+  "new": "/saw/products/"
+ },
+ {
+  "old": "/shop/perfume/",
+  "new": "/saw/products/perfume/"
+ },
+ {
+  "old": "/shop/perfume/clean/",
+  "new": "/saw/products/perfume/04/"
+ },
+ {
+  "old": "/shop/perfume/morning/",
+  "new": "/saw/products/perfume/02/"
+ },
+ {
+  "old": "/shop/perfume/night/",
+  "new": "/saw/products/perfume/01/"
+ },
+ {
+  "old": "/shop/perfume/perfume/",
+  "new": "/saw/products/perfume/03/"
+ },
+ {
+  "old": "/shop/yadom/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/sound/",
+  "new": "/saw/space/sound/"
+ },
+ {
+  "old": "/stockists/",
+  "new": "/saw/activities/#stockists"
+ },
+ {
+  "old": "/yadom/flavor/bergamot-ho-wood-petitgrain/",
+  "new": "/saw/products/yadom/17/"
+ },
+ {
+  "old": "/yadom/flavor/cinnamon-clove-pepper/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/eucalyptus-may-chang/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/fig-peony/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/frankincense-patchouli/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/geranium/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/grapefruit-ho-wood/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/grapefruit-osmanthus-patchouli/",
+  "new": "/saw/products/yadom/18/"
+ },
+ {
+  "old": "/yadom/flavor/hakka-basil-sage/",
+  "new": "/saw/products/yadom/14/"
+ },
+ {
+  "old": "/yadom/flavor/hiba-frankincense-carrot-seed/",
+  "new": "/saw/products/yadom/15/"
+ },
+ {
+  "old": "/yadom/flavor/iyokan/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/lavender-ylang-frankincense/",
+  "new": "/saw/products/yadom/13/"
+ },
+ {
+  "old": "/yadom/flavor/lavender-ylang/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/lemon-lemongrass/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/peppermint-rosemary/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/pine-juniper/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/flavor/plumeria-geranium-ylang/",
+  "new": "/saw/products/yadom/16/"
+ },
+ {
+  "old": "/yadom/flavor/plumeria/",
+  "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/yadom/origin/",
+  "new": "/saw/activities/#iyokan"
+ },
+ {
+  "old": "/saww/",
+  "new": "https://sawwaudio.github.io/"
+ }
+]

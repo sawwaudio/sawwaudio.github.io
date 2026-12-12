@@ -1,0 +1,27 @@
+{
+  "_note": "バックアップ専用（公開サイトでは使わない）。2026-12-12 時点の https://saw-saww-official.com/shop/yadom と /shop/perfume/* から取得。CBD 関連商品は現行サイト上で確認されなかった。",
+  "yadom_legacy": [
+    {"no":"01","name":"Peppermint Rosemary","theme":"FOCUS (Morning)","price":800,"slug":"peppermint-rosemary"},
+    {"no":"02","name":"Lavender Ylang Ylang","theme":"SLEEP (Night)","price":800,"slug":"lavender-ylang"},
+    {"no":"03","name":"Lemon Lemongrass","theme":"FOCUS (Morning)","price":800,"slug":"lemon-lemongrass"},
+    {"no":"04","name":"Eucalyptus Lemon May Chang","theme":"FOCUS (Morning)","price":800,"slug":"eucalyptus-may-chang"},
+    {"no":"05","name":"Geranium","theme":"SLEEP (Night)","price":800,"slug":"geranium"},
+    {"no":"06","name":"Plumeria","theme":"CALM (Morning)","price":800,"slug":"plumeria"},
+    {"no":"07","name":"Cinnamon Clove Pepper","theme":"RESET (Night)","price":800,"slug":"cinnamon-clove-pepper"},
+    {"no":"08","name":"Pine Juniper Berry","theme":"RESET (Night)","price":800,"slug":"pine-juniper"},
+    {"no":"09","name":"Fig Peony","theme":"CALM (Morning)","price":800,"slug":"fig-peony"},
+    {"no":"10","name":"Frankincense Patchouli","theme":"SLEEP (Night)","price":800,"slug":"frankincense-patchouli"},
+    {"no":"11","name":"Grapefruit Ho Wood","theme":"RESET (Night)","price":800,"slug":"grapefruit-ho-wood"},
+    {"no":"12","name":"Iyokan","theme":"CALM (Morning)","price":800,"slug":"iyokan"}
+  ],
+  "yadom_13_18_live_listing": {
+    "13":{"live_name":"ラベンダーイランイラン3rdフランキンセンスパチュリキャラウェイ","live_theme":"SLEEP","note":"ラベル画像未掲載"},
+    "14":{"live_theme":"FOCUS"},"15":{"live_theme":"GROUND"},"16":{"live_theme":null},"17":{"live_theme":null},"18":{"live_theme":"APPETITE CONTROL"}
+  },
+  "perfume_live": {
+    "01":{"name":"NIGHT","price":2480,"volume":"36ml","notes":["Lavender","Ylang Ylang","Sage"]},
+    "02":{"name":"MORNING","price":2480,"volume":"36ml","notes":["Eucalyptus Lemon","May Chang","Peppermint"]},
+    "03":{"name":"PERFUME","price":4000,"volume":"10ml","notes":{"top":["Lemongrass","White Thyme"],"heart":["Lavender","Geranium","Rose","Ylang Ylang","Sage"],"base":["Vanilla","Sandalwood","Frankincense"]}},
+    "04":{"name":"CLEAN","label":"除菌用","price":2480,"volume":"36ml","notes":["Tea Tree","Pine","Clove Buds","Limonene"]}
+  }
+}

@@ -1,0 +1,6 @@
+# 独自ドメインへ切り替えたときのための robots.txt（検証中は各ページが noindex）
+User-agent: *
+Allow: /
+Disallow: /cart/
+
+Sitemap: https://saw-saww-official.com/sitemap.xml
