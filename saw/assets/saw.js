@@ -216,6 +216,35 @@ if (navigationMenu) {
     menuSummary.focus();
   });
 }
+
+(() => {
+  const rail = document.querySelector("[data-instagram-rail]");
+  if (!rail) return;
+  const track = rail.querySelector(".instagram-track");
+  const controls = rail.querySelector("[data-rail-buttons]");
+  const previous = rail.querySelector("[data-rail-prev]");
+  const next = rail.querySelector("[data-rail-next]");
+  const [firstCard, secondCard] = track.children;
+  if (!secondCard) return;
+
+  function update() {
+    const max = track.scrollWidth - track.clientWidth;
+    controls.hidden = max < 2;
+    previous.disabled = track.scrollLeft < 2;
+    next.disabled = track.scrollLeft >= max - 2;
+  }
+  function move(direction) {
+    const step = secondCard.offsetLeft - firstCard.offsetLeft;
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    track.scrollBy({left: direction * step, behavior});
+  }
+  previous.addEventListener("click", () => move(-1));
+  next.addEventListener("click", () => move(1));
+  track.addEventListener("scroll", update, {passive: true});
+  window.addEventListener("resize", update, {passive: true});
+  update();
+})();
+
 /* 目次バー：いま見ている場所を光らせ、バー自体も横に追従させる */
 (function(){
   var nav = document.querySelector("[data-toc]");

@@ -479,3 +479,19 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
  .act-grid:not(.text):has(>:only-child){grid-auto-columns:100%}
  .rail-sp>.grid>*,.act-grid:not(.text)>*{scroll-snap-align:start}
 }
+
+.instagram-rail-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.instagram-rail-tools .note{margin:0}
+.instagram-rail-buttons{display:flex;gap:8px}
+.instagram-rail-buttons[hidden]{display:none}
+.instagram-rail-buttons button{width:44px;height:44px;border:1px solid var(--line2);border-radius:50%;background:#fff;color:var(--ink);font:600 19px/1 var(--ui);cursor:pointer}
+.instagram-rail-buttons button:hover:enabled{border-color:var(--g);color:var(--g)}
+.instagram-rail-buttons button:disabled{opacity:.35;cursor:default}
+.act-grid.instagram-track{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:clamp(260px,31%,380px);align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 2px 12px;margin-inline:0;scroll-padding-inline:2px}
+.instagram-track::-webkit-scrollbar{display:block}
+.instagram-track>.act-card{scroll-snap-align:start}
+.instagram-track .ig-open{position:absolute;inset:0}
+.instagram-track .ig-open:focus-visible{outline-offset:-4px}
+@media (max-width:719px){
+ .act-grid.instagram-track{grid-auto-columns:min(86%,360px)}
+}
