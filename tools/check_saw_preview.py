@@ -1,0 +1,69 @@
+"""Run after build_family.py and build_saw.py to check the handoff preview."""
+import json
+import re
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+import build_saw
+
+ROOT = Path(__file__).resolve().parents[1]
+SAW = ROOT / "saw"
+PRICES = {f"yadom-{sku}": 1200 for sku in range(13, 19)} | {
+    "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480,
+}
+REFERRAL = "https://saw-saww-official.com/?utm_source=sae_site&amp;utm_medium=referral&amp;utm_campaign=sensory_network"
+
+
+class SawPreview(unittest.TestCase):
+    def test_public_catalog(self):
+        master = json.loads((SAW / "data/products.json").read_text())
+        catalog = (SAW / "assets/catalog.js").read_text().split("window.SAW_CATALOG=", 1)[1]
+        data = json.loads(catalog.strip().removesuffix(";"))
+        items = {p["id"]: p for p in data["products"]}
+        active = [p for p in master["products"] if p["published"]]
+        self.assertEqual(len(active), len(PRICES))
+        self.assertEqual(len(data["products"]), len(PRICES))
+        self.assertEqual({p["category"] + "-" + p["sku"]: p["price"] for p in active}, PRICES)
+        self.assertEqual({key: p["price"] for key, p in items.items()}, PRICES)
+        sitemap = {item.text for item in ElementTree.parse(SAW / "sitemap.xml").findall(".//{*}loc")}
+        self.assertEqual({url for url in sitemap if re.search(r"/products/[^/]+/\d+/$", url)},
+                         {"https://saw-saww-official.com/" + p["url"].removeprefix("/saw/") for p in items.values()})
+        self.assertIn("https://saw-saww-official.com/food/", sitemap)
+        self.assertNotIn("https://saw-saww-official.com/research/body/", sitemap)
+        self.assertFalse((ROOT / "docs/saw/legacy-products.json").exists())
+        for path in SAW.rglob("*.html"):
+            self.assertNotRegex(path.read_text(), r"(?i)\bCBD\b")
+
+    def test_preview_cart_and_body_page(self):
+        catalog = (SAW / "assets/catalog.js").read_text()
+        cart = (SAW / "cart/index.html").read_text()
+        body = (SAW / "research/body/index.html").read_text()
+        self.assertIn('"preview": true, "checkout": null', catalog)
+        self.assertIn("注文・決済はできません", cart)
+        self.assertNotIn("data-order", cart)
+        self.assertNotIn("予約・相談する", body)
+        self.assertIn('name="robots" content="noindex,nofollow"', body)
+
+    def test_sae_homepage_referrals(self):
+        for path in (ROOT / "index.html", ROOT / "en/index.html"):
+            page = path.read_text()
+            self.assertEqual(page.count(REFERRAL), 1)
+            self.assertIn(REFERRAL, page.split("<footer", 1)[1])
+            self.assertIn('id="appbar"', page)
+            self.assertIn('id="sister"', page)
+            self.assertIn('id="pricing"', page)
+
+    def test_production_gate_runs_before_generation(self):
+        with patch.object(build_saw, "STAGING", False), patch.object(build_saw, "clean") as clean:
+            with self.assertRaisesRegex(SystemExit, "税区分と送料"):
+                build_saw.main()
+            with patch.dict(build_saw.S["sales"], taxIncluded=True, shippingVerified=True):
+                with self.assertRaisesRegex(SystemExit, "原料・容量"):
+                    build_saw.main()
+            clean.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

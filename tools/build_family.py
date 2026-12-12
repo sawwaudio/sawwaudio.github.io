@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
+SAW_REFERRAL = 'https://saw-saww-official.com/?utm_source=sae_site&utm_medium=referral&utm_campaign=sensory_network'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
 CSSV = '4'
 APPS = {
@@ -60,6 +61,23 @@ def family(lang, cur, sid='family'):
 def footcol(lang):
     t = TX[lang]
     return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang]))
+
+
+def saw_referral(page, lang):
+    start = page.index('<footer')
+    end = page.index('</footer>', start)
+    footer = page[start:end]
+    label, contact = {
+        'ja': ('saw｜植物・香り・食', 'お問い合わせ'),
+        'en': ('saw | Plants, fragrance and food', 'Contact'),
+    }[lang]
+    link = f'<a href="{e(SAW_REFERRAL)}">{e(label)}</a>'
+    if link in footer:
+        return page
+    anchor = f'<a href="mailto:info@saw-saww-official.com">{e(contact)}</a>'
+    if footer.count(anchor) != 1 or 'href="https://saw-saww-official.com/' in footer:
+        raise ValueError(f'{lang}: saw referral footer needs review')
+    return page[:start] + footer.replace(anchor, link + anchor, 1) + page[end:]
 
 
 CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
@@ -111,6 +129,7 @@ def run():
             sec = re.sub(r'<a class="fam-card fam-ssa".*?</a>', '', sec, count=1, flags=re.S)
             j = h.index('</section>', h.index('id="sister"')) + len('</section>')
             h = h[:j] + '\n' + sec.rstrip('\n') + h[j:]
+            h = saw_referral(h, lang)
         else:
             j = h.index('</main>')
             h = h[:j] + family(lang, cur) + h[j:]

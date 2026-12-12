@@ -4,6 +4,10 @@
   "tagline": "植物は使える",
   "taglineEn": "Plants are useful.",
   "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
+  "food": {
+    "title": "スパイスカリー",
+    "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
+  },
   "contact": {
     "email": "saw.official.2023@gmail.com",
     "phone": "080-2040-6846",
@@ -13,6 +17,8 @@
   },
   "sales": {
     "shippingFee": 400,
+    "shippingVerified": false,
+    "taxIncluded": null,
     "shippingNote": "複数の商品は、できるだけ同梱して発送します。",
     "transferFee": "銀行振込の振込手数料は購入者負担",
     "payment": [
@@ -50,7 +56,7 @@
   "related": [
     {
       "label": "saww audio ecosystem（公式サイト）",
-      "url": "https://sawwaudio.github.io/"
+      "url": "https://sawwaudio.github.io/?utm_source=saw_site&utm_medium=referral&utm_campaign=sensory_network"
     },
     {
       "label": "SoundCloud",
@@ -357,19 +363,8 @@
     "awardUrl": "https://www.ib.k.u-tokyo.ac.jp/campus_life/master_runnersup.html"
   },
   "body": {
-    "title": "柔 SOFTNESS",
-    "text": "14歳から10年以上続けてきた指圧。筋肉や腱の張りを観察し、体ごとに圧を変えながら柔らかさを探る。",
-    "sessions": [
-      [
-        "30分",
-        "¥4,000"
-      ],
-      [
-        "60分",
-        "¥7,000"
-      ]
-    ],
-    "note": "出張可（別途交通費）。医療行為ではありません。強い痛み・炎症・しびれ・けががある方は医療機関にご相談ください。"
+    "title": "身体感覚の研究",
+    "text": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"
   },
   "menthol": {
     "refs": [
