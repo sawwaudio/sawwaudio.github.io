@@ -10,7 +10,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 """
 import json, html, os, re, shutil
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
@@ -53,41 +53,8 @@ def product_image_url(p, base=BASE):
     return urljoin(base, image["src"]) if image else None
 
 
-def editorial_photo(photo, *, hero=False):
-    src = e(urljoin(BASE, photo["src"]))
-    alt = e(photo["alt"])
-    if hero:
-        return f'<div class="hero-photo"><img src="{src}" alt="{alt}" width="1440" height="810" fetchpriority="high" decoding="async"></div>'
-    return f'<div class="ph"><img src="{src}" alt="{alt}" width="720" height="540" loading="lazy" decoding="async"></div>'
-
-
-# ───────── 植物の幾何学パターン（葉脈・細胞） ─────────
-def vein_svg(cls="pattern", seed=0):
-    import math
-    paths = []
-
-    def branch(x, y, ang, ln, depth):
-        if depth == 0 or ln < 6:
-            return
-        x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
-        paths.append(f"M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}")
-        for k in (1, 2, 3):
-            t = k / 4
-            bx, by = x + (x2 - x) * t, y + (y2 - y) * t
-            for s in (-1, 1):
-                branch(bx, by, ang + s * (0.72 + 0.05 * ((depth + k + seed) % 3)), ln * 0.38, depth - 1)
-
-    branch(-40, 520, -0.42, 760, 3)
-    cells = []
-    r = 26
-    for row in range(9):
-        for col in range(14):
-            cx = 700 + col * r * 1.5
-            cy = row * r * 1.732 + (col % 2) * r * 0.866
-            pts = " ".join(f"{cx + r * math.cos(math.pi / 3 * i):.1f},{cy + r * math.sin(math.pi / 3 * i):.1f}" for i in range(6))
-            cells.append(f'<polygon points="{pts}"/>')
-    return (f'<svg class="{cls}" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">'
-            f'<g fill="none" stroke="currentColor" stroke-width="1.2"><path d="{" ".join(paths)}"/>{"".join(cells)}</g></svg>')
+def wordmark():
+    return f'<a class="logo" href="{BASE}" aria-label="saw ホーム"><img src="{BASE}assets/wordmark.webp" alt="saw" width="448" height="244"></a>'
 
 
 def mol_svg():
@@ -127,7 +94,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta property="og:image" content="{e(og_img)}">
 <meta property="og:image:alt" content="saw | 植物は使える">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{BASE}assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}assets/saw.css">
 {ld}
@@ -143,7 +110,7 @@ def header(active):
     cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"><span>Cart</span><b data-cart-count hidden>0</b></a>'
     staging = ('<div class="staging">検証用プレビューです。現在の公式サイトは <a href="https://saw-saww-official.com/">saw-saww-official.com</a>。</div>' if STAGING else "")
     return f"""{staging}<header class="hd"><div class="wrap">
-<a class="logo" href="{BASE}" aria-label="saw ホーム">saw</a>
+{wordmark()}
 <nav class="nav" aria-label="メイン">{links}</nav>
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
 {cart}
@@ -160,7 +127,7 @@ def footer():
     return f"""</main>
 <footer class="ft"><div class="wrap">
 <div class="cols">
-<div><a class="logo" href="{BASE}">saw</a><p>{e(S["tagline"])}<br><span class="en" style="font-size:14px">{e(S["taglineEn"])}</span></p></div>
+<div>{wordmark()}<p>{e(S["tagline"])}<br><span class="en" style="font-size:14px">{e(S["taglineEn"])}</span></p></div>
 <div><h2>Products</h2><ul>{prods}<li><a href="{BASE}cart/">Cart</a></li></ul></div>
 <div><h2>Space / Research</h2><ul><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
 <div><h2>Business</h2><ul><li><a href="{BASE}business/wholesale/">Wholesale</a></li><li><a href="{BASE}business/oem/">OEM</a></li><li><a href="{BASE}business/collaboration/">Collaboration</a></li><li><a href="{BASE}business/web/">Web / E-Commerce</a></li><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}contact/">Contact</a></li></ul></div>
@@ -241,10 +208,8 @@ def scent_explorer():
 <div class="scent-action"><span class="scent-price">{yen(product["price"])} <small>税込</small></span>
 <a class="btn" href="{purl(product)}" aria-label="{label} の詳細を見る">詳しく見る <span aria-hidden="true">↗</span></a></div>
 </div></article>""")
-        thumbnail = product_image_url(product)
-        image = f'<img src="{e(thumbnail)}" alt="" loading="lazy" width="48" height="48">' if thumbnail else ""
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
-{image}<span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
+<span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
 <div class="sec-hd"><div><h2 class="h2" id="explore-title">香りを選ぶ。</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">すべての商品</a></div>
 <div class="scent-explorer" data-scent-explorer>
@@ -276,6 +241,26 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
                 "terms": "Terms", "tokushoho": "特定商取引法に基づく表記"}
 
 
+def instagram_posts():
+    cards = []
+    activities = {activity["id"]: activity for activity in S["activities"]}
+    for key in S["featuredInstagram"]:
+        activity = activities[key]
+        for link in activity["links"]:
+            url = urlsplit(link["url"])
+            if url.scheme != "https" or url.hostname != "www.instagram.com" or not re.fullmatch(r"/(?:p|reel)/[\w-]+/?", url.path):
+                continue
+            post = f"https://www.instagram.com{url.path.rstrip('/')}/"
+            title = e(activity["title"])
+            cards.append(f"""<article class="instagram-card">
+<h3><a href="{BASE}activities/#{e(activity["id"])}">{title}</a></h3>
+<iframe src="{e(post)}embed/" title="Instagram：{title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<a class="more" href="{e(post)}" rel="noopener">Instagramで開く<span class="vh">（{title}）</span></a>
+</article>""")
+            break
+    return "".join(cards)
+
+
 def build_home():
     acts = [a for a in S["activities"] if a["area"] == "scent"]
     act_list = "".join(f'<li><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p class="note" style="margin:4px 0 0">{e(a["text"])}</p><div class="links"><a href="{BASE}activities/#{e(a["id"])}">活動の詳細を見る <span class="vh">（{e(a["title"])}）</span></a></div></li>' for a in acts[:5])
@@ -284,19 +269,18 @@ def build_home():
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
-    photos = S["photos"]
     c = f"""<section class="hero" aria-labelledby="home-title"><div class="wrap hero-grid">
 <div class="hero-copy">
 <p class="hero-en">{e(S["taglineEn"])}</p>
-<h1 id="home-title"><span class="hero-logo">saw</span><span class="hero-tag">{e(S["tagline"])}</span></h1>
+<h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
 <p class="lead">{e(S["description"])}</p>
 <div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="{BASE}products/">商品一覧</a></div>
 </div>
-{editorial_photo(photos["hero"], hero=True)}
+<div class="brand-stage"><img src="{BASE}assets/logo.webp" alt="saw" width="1000" height="1000" fetchpriority="high" decoding="async"></div>
 </div></section>
 
 <nav class="home-index" aria-label="トップページの目次"><div class="wrap">
-<a href="#explore">Products</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a>
+<a href="#explore">Products</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a><a href="#instagram">Instagram</a>
 </div></nav>
 
 {scent_explorer()}
@@ -312,8 +296,8 @@ def build_home():
 </div></nav>
 
 <section class="sec editorial" id="space"><div class="wrap split">
-{editorial_photo(photos["space"])}
-<div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><a class="more" href="{BASE}space/">Space</a></div>
+<div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2></div>
+<div><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><div class="links"><a href="{BASE}space/">空間演出の事例</a><a href="{BASE}space/popup/">ポップアップ</a></div></div>
 </div></section>
 
 <section class="sec" id="sound"><div class="wrap">
@@ -321,9 +305,9 @@ def build_home():
 <ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
 </div></section>
 
-<section class="sec editorial" id="research"><div class="wrap split rev">
-{editorial_photo(photos["research"])}
-<div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><a class="more" href="{BASE}research/">Research</a></div>
+<section class="sec editorial" id="research"><div class="wrap split">
+<div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2></div>
+<div><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><div class="links"><a href="{BASE}research/#menthol">メンソールの研究</a><a href="{BASE}activities/#iyokan">伊予柑 Yadom</a></div></div>
 </div></section>
 
 <section class="sec" id="activities"><div class="wrap">
@@ -342,6 +326,9 @@ def build_home():
 <section class="sec" id="follow"><div class="wrap split">
 <div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
 <div class="sns">{sns}</div>
+</div><div class="wrap instagram-posts" id="instagram">
+<h3>Instagramの投稿</h3>
+<div class="instagram-grid">{instagram_posts()}</div>
 </div></section>
 """
     page("", "saw | 植物は使える", S["description"], "", c, jsonld=[org, site])
@@ -436,8 +423,7 @@ def build_product(p):
 
 def act_item(a):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a["links"])
-    img = f'<div class="activity-photo">{editorial_photo(a["image"])}</div>' if a.get("image") else ""
-    return f'<li id="{a["id"]}"><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div>{img}<p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</li>'
+    return f'<li id="{a["id"]}"><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div><p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</li>'
 
 
 def build_space():
@@ -467,7 +453,7 @@ def build_space():
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Sound", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SOUND</span><h1 class="h-en">SOUND</h1><p class="lead" style="margin-top:12px">香りと同じ世界を、音で。DJ・電子音楽・フィールドレコーディング。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">{mixes}</ul></div></section>
-<section class="sec editorial"><div class="wrap split">{editorial_photo(S["photos"]["sound"])}
+<section class="sec editorial"><div class="wrap">
 <div><span class="kicker">NATURE AS AN INSTRUMENT</span><h2 class="h2">saww audio ecosystem</h2><p>世界中で録られた生き物と自然環境の実録音を、楽器のように組み合わせて鳴らすアプリ。上のMixはその試作から生まれました。</p>
 <div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a><a href="https://www.instagram.com/saww_audio_ecosystem/" rel="noopener">Instagram @saww_audio_ecosystem</a></div></div></div></section>
 """
@@ -478,8 +464,7 @@ def build_space():
     page("space/sound/", "Sound", "saw の音楽・Sound活動。DJ Mix #0101 From Furniture to Ambient、#0401 畏 Osore、saww audio ecosystem。", "space/", c)
 
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Pop-up", None)])}
-<section class="sec"><div class="wrap split"><div><span class="kicker">SPACE / POP-UP</span><h1 class="h-en">POP-UP</h1><p class="lead" style="margin-top:12px">sawのポップアップは、商品を並べるだけではありません。音と香りで、その場をつくります。</p></div>
-{editorial_photo(S["photos"]["space"])}</div></section>
+<section class="sec"><div class="wrap"><span class="kicker">SPACE / POP-UP</span><h1 class="h-en">POP-UP</h1><p class="lead" style="margin-top:12px">sawのポップアップは、商品を並べるだけではありません。音と香りで、その場をつくります。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">
 <li><div class="item-hd"><h3>01 POP-UP + DJ</h3></div><p style="margin:6px 0 0">商品の販売とDJを組み合わせた出店。</p><div class="links"><a href="{BASE}space/sound/">Mixを聴く</a></div></li>
 <li><div class="item-hd"><h3>02 POP-UP + SCENT</h3></div><p style="margin:6px 0 0">会場に合わせた香りの演出を組み合わせた出店。</p><div class="links"><a href="{BASE}space/">空間の香りを見る</a></div></li>
@@ -490,16 +475,15 @@ def build_space():
 
 def build_research():
     refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
-    citrus = next(activity["image"] for activity in S["activities"] if activity["id"] == "iyokan")
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">RESEARCH</span><h1 class="h-en">RESEARCH</h1><p class="lead" style="margin-top:12px">植物の研究を、商品の設計へ。論文を読み、試作し、確かめながらつくります。</p></div></section>
-<section class="sec editorial" id="menthol"><div class="wrap split">{editorial_photo(S["photos"]["research"])}
+<section class="sec editorial" id="menthol"><div class="wrap">
 <div class="prose"><span class="kicker">01 — MENTHOL</span><h2 class="h2">植物から、分子へ。</h2>
 <p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
 <p>メンソールは冷感受容体TRPM8に作用し、実際に体温を下げるのではなく「冷たい」という感覚をつくります。鼻の通りを楽に感じさせるという報告もありますが、sawは鼻づまりの治療をうたいません。運動時の冷感や主観的なきつさについての研究もありますが、回復やパフォーマンスの向上はうたいません。</p>
 <p>SONIC BOOM（ダンスフロア）と NON PLEX（トレーニング用のYadom）は、この知見をもとにした実験的な取り組みです。</p></div></div>
 <div class="wrap" style="margin-top:28px"><h3 class="h2" style="font-size:18px">参考文献</h3><ul class="note">{refs}</ul></div></section>
-<section class="sec" id="origin"><div class="wrap split rev">{editorial_photo(citrus)}
+<section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">02 — PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>愛媛の伊予柑農家が農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにしました。</p><a class="more" href="{BASE}activities/#iyokan">Story</a></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">03 — BODY RESEARCH</span><h2 class="h2">{e(S["body"]["title"])}</h2><p>{e(S["body"]["text"])}</p><a class="more" href="{BASE}research/body/">Body Research</a></div>
 <div><span class="kicker">04 — ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">Profile</a></div></div></section>
@@ -740,12 +724,8 @@ def checkout_worker():
     (ROOT / "tools/saw-checkout/worker.js").write_text("// 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。\n" + out, encoding="utf-8")
 
 
-def favicon():
-    (OUT / "assets/favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#138218"/><text x="32" y="44" font-family="Impact,Anton,sans-serif" font-size="30" fill="#fff" text-anchor="middle">saw</text></svg>', encoding="utf-8")
-
-
 def og_source():
-    (OUT / "assets/og-source.html").write_text(f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="stylesheet" href="saw.css"><style>body{{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#fff}}.pattern{{position:absolute;inset:0;width:100%;height:100%;color:#138218;opacity:.16}}.t{{position:absolute;left:72px;bottom:64px}}.t b{{font-family:var(--en);font-weight:400;color:#138218;font-size:250px;line-height:.8;display:block}}.t span{{font-size:52px;font-weight:700;letter-spacing:.1em}}</style></head><body>{vein_svg()}<div class="t"><b>saw</b><span>植物は使える</span></div></body></html>""", encoding="utf-8")
+    (OUT / "assets/og-source.html").write_text("""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>saw</title><style>body{margin:0;width:1200px;height:630px;overflow:hidden;display:grid;place-content:center;background:#148218}img{display:block}</style></head><body><img src="logo.webp" alt="saw" width="1000" height="1000"></body></html>""", encoding="utf-8")
 
 
 def sitemap():
@@ -768,7 +748,7 @@ def clean():
 
 def main():
     clean()
-    favicon(); og_source(); catalog_js(); checkout_worker()
+    og_source(); catalog_js(); checkout_worker()
     build_home(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal()
     rows = redirects()
     sitemap()

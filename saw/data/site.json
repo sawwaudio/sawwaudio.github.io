@@ -61,6 +61,7 @@
       "url": "https://www.instagram.com/oh_yadom/"
     }
   ],
+  "featuredInstagram": ["bakuka", "sonic-boom", "iyokan"],
   "mixes": [
     {
       "id": "furniture-to-ambient-0101",
@@ -209,11 +210,7 @@
           "label": "Instagram",
           "url": "https://www.instagram.com/p/DFMG1TaTMp4/"
         }
-      ],
-      "image": {
-        "src": "assets/editorial/citrus.webp",
-        "alt": "柑橘の果実と果皮のイメージ"
-      }
+      ]
     },
     {
       "id": "ohyadom",
@@ -401,23 +398,5 @@
         "https://pubmed.ncbi.nlm.nih.gov/30554924/"
       ]
     ]
-  },
-  "photos": {
-    "hero": {
-      "src": "assets/editorial/leaf.webp",
-      "alt": "光が透けるハッカの葉脈のイメージ"
-    },
-    "sound": {
-      "src": "assets/editorial/sound.webp",
-      "alt": "レコードの溝を写した音のイメージ"
-    },
-    "space": {
-      "src": "assets/editorial/space.webp",
-      "alt": "木の台に置かれた琥珀色のボトルと葉影のイメージ"
-    },
-    "research": {
-      "src": "assets/editorial/research.webp",
-      "alt": "ハッカの葉とガラス皿を並べた研究のイメージ"
-    }
   }
 }
