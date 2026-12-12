@@ -27,6 +27,7 @@
       "images": [
         {
           "src": "assets/products/yadom-13.webp",
+          "variants": {"624": "assets/products/yadom-13-624.webp", "1248": "assets/products/yadom-13-1248.webp"},
           "alt": "saw ヤードム 13 のボトルと植物画（イメージ）"
         }
       ],
@@ -67,6 +68,7 @@
       "images": [
         {
           "src": "assets/products/yadom-14.webp",
+          "variants": {"624": "assets/products/yadom-14-624.webp", "1248": "assets/products/yadom-14-1248.webp"},
           "alt": "saw ヤードム 14 のボトルと植物画（イメージ）"
         }
       ],
@@ -106,6 +108,7 @@
       "images": [
         {
           "src": "assets/products/yadom-15.webp",
+          "variants": {"624": "assets/products/yadom-15-624.webp", "1248": "assets/products/yadom-15-1248.webp"},
           "alt": "saw ヤードム 15 のボトルと植物画（イメージ）"
         }
       ],
@@ -146,6 +149,7 @@
       "images": [
         {
           "src": "assets/products/yadom-16.webp",
+          "variants": {"624": "assets/products/yadom-16-624.webp", "1248": "assets/products/yadom-16-1248.webp"},
           "alt": "saw ヤードム 16 のボトルと植物画（イメージ）"
         }
       ],
@@ -185,6 +189,7 @@
       "images": [
         {
           "src": "assets/products/yadom-17.webp",
+          "variants": {"624": "assets/products/yadom-17-624.webp", "1248": "assets/products/yadom-17-1248.webp"},
           "alt": "saw ヤードム 17 のボトルと植物画（イメージ）"
         }
       ],
@@ -223,6 +228,7 @@
       "images": [
         {
           "src": "assets/products/yadom-18.webp",
+          "variants": {"624": "assets/products/yadom-18-624.webp", "1248": "assets/products/yadom-18-1248.webp"},
           "alt": "saw ヤードム 18 のボトルと植物画（イメージ）"
         }
       ],
@@ -260,6 +266,7 @@
       "images": [
         {
           "src": "assets/products/perfume-01.webp",
+          "variants": {"624": "assets/products/perfume-01-624.webp", "1248": "assets/products/perfume-01-1248.webp"},
           "alt": "saw 香水 01 のボトルと植物画（イメージ）"
         }
       ],
@@ -297,6 +304,7 @@
       "images": [
         {
           "src": "assets/products/perfume-02.webp",
+          "variants": {"624": "assets/products/perfume-02-624.webp", "1248": "assets/products/perfume-02-1248.webp"},
           "alt": "saw 香水 02 のボトルと植物画（イメージ）"
         }
       ],
@@ -357,6 +365,7 @@
       "images": [
         {
           "src": "assets/products/perfume-03.webp",
+          "variants": {"624": "assets/products/perfume-03-624.webp", "1248": "assets/products/perfume-03-1248.webp"},
           "alt": "saw 香水 03 のボトルと植物画（イメージ）"
         }
       ],
@@ -394,6 +403,7 @@
       "images": [
         {
           "src": "assets/products/perfume-04.webp",
+          "variants": {"624": "assets/products/perfume-04-624.webp", "1248": "assets/products/perfume-04-1248.webp"},
           "alt": "saw 香水 04 のボトルと植物画（イメージ）"
         }
       ],
