@@ -779,24 +779,24 @@ def validate_checkout_endpoint(value):
 
 
 def build_cart():
-    if not checkout_endpoint():
-        c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
-<section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
-<p class="lead">商品と送料の試算用です。このカートでは注文・決済はできません。</p>
-<p><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで商品を見る</a></p>
-<div data-cart style="margin-top:20px"><noscript>カートの表示にはJavaScriptが必要です。</noscript></div>
-</div></section>"""
-        page("cart/", "Cart", "saw の試算用カート。", "", c, noindex=True)
-        return
-    checkout_label = "Stripeテスト決済へ" if STAGING else "Stripeで支払う"
+    purchasing = bool(checkout_endpoint())
+    label = "Stripeテスト決済へ" if STAGING else "まとめて支払う"
+    notice = ("ヤードムと香水をまとめて1回で支払えます。お届け先とお支払い情報はStripeの決済ページで入力してください。"
+              if purchasing else "商品と送料の試算用です。複数の商品を入れても、送料は1回分です。このカートでは注文・決済はできません。")
+    status = '<p class="note" data-checkout-status role="status"></p>' if purchasing else ''
+    payment = (f'<button class="btn" type="button" data-checkout hidden>{label}</button>' if purchasing
+               else f'<a class="btn ghost" href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで商品を見る</a>')
     c = f"""{crumbs([("Home", BASE), ("Cart", None)])}
 <section class="sec"><div class="wrap"><h1 class="h-en">CART</h1>
-<p class="lead">お届け先とお支払い情報はStripeの決済ページで入力してください。</p>
-<p class="note" data-checkout-status role="status"></p>
+<p class="lead">{notice}</p>
+{status}
 <div data-cart><noscript>カートの表示にはJavaScriptが必要です。</noscript></div>
-<button class="btn" type="button" data-checkout hidden>{checkout_label}</button>
+<div class="cart-actions">
+<a class="btn ghost" href="{BASE}products/">商品一覧へ</a>
+{payment}
+</div>
 </div></section>"""
-    page("cart/", "Cart", "saw のカート。", "", c, noindex=True)
+    page("cart/", "Cart", "saw のカート。" if purchasing else "saw の試算用カート。", "", c, noindex=True)
 
 
 def build_legal():

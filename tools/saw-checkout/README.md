@@ -8,7 +8,7 @@ GitHub Pages は商品カートを表示し、Cloudflare Worker が Checkout Ses
 2. `wrangler.example.jsonc` を作業用に複製し、D1の ID と検証サイトの URL を指定する。URL は HTTPS の `/saw/` まで含める。
 3. `npx wrangler d1 migrations apply saw-orders-sandbox --remote --config <設定ファイル>` で初期化する。テスト用制限付きキー（Checkout Sessions の書き込み権限）を `wrangler secret put STRIPE_SECRET_KEY`、Stripe Workbench のイベント送信先の署名シークレットを `wrangler secret put STRIPE_WEBHOOK_SECRET` で登録する。いずれも同じ設定ファイルに対して実行する。
 4. Workerをデプロイする。Stripe Workbenchで Worker の `/webhook` に `checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.async_payment_failed`、`checkout.session.expired` を配信する。
-5. 検証用チェックアウトで `SAW_SANDBOX_CHECKOUT_URL=https://<sandbox-worker> python3 tools/build_saw.py` を実行してから、手順2のHTTPS検証サイトへ配置する。通常のビルドは試算カートを生成する。検証サイトで注文を作成し、Stripeのテストカードで完了・取消を試す。Workbenchの成功配信と D1 の `paid` を照合する。同じWebhookを再送しても状態が戻らないことを確認する。支払い確認前に出荷しない。
+5. ヤードムと香水を同じカートに入れ、送料が注文につき1回分であることを確認する。検証用チェックアウトで `SAW_SANDBOX_CHECKOUT_URL=https://<sandbox-worker> python3 tools/build_saw.py` を実行してから、手順2のHTTPS検証サイトへ配置する。通常のビルドは試算カートを生成する。検証サイトで注文を作成し、Stripeのテストカードで完了・取消を試す。Workbenchの成功配信と D1 の `paid` を照合する。同じWebhookを再送しても状態が戻らないことを確認する。支払い確認前に出荷しない。
 
 ```sh
 python3 tools/build_saw.py
