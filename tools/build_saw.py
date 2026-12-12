@@ -4,7 +4,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 
 - 商品・価格：saw/data/products.json（商品マスター）だけが出典。published=false は出力しない。
 - 問い合わせ・SNS・販売条件・活動実績：saw/data/site.json。
-- BASE：公開パス。sawwaudio.github.io 上の検証用は "/saw/"。独自ドメインへ切り替えるときは "/" にして、CANONICAL と STAGING を見直す。
+- BASE：GitHub Pages 上の公開パス "/saw/"。正規URLは検証時も公開時も https://sawwaudio.github.io/saw/。
 - STAGING=True のあいだは全ページ noindex（現行サイトと重複させないため）。
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
@@ -15,9 +15,8 @@ from urllib.parse import urljoin, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "saw"
 BASE = "/saw/"
-CANONICAL = "https://saw-saww-official.com/"
+CANONICAL = f"https://sawwaudio.github.io{BASE}"
 STAGING = True
-SITE_URL = f"https://sawwaudio.github.io{BASE}" if STAGING else CANONICAL
 YEAR = 2026
 
 P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))
@@ -85,7 +84,7 @@ NAV = [("products/", "Products", "商品"), ("food/", "Food", "食"), ("space/",
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False):
     canon = CANONICAL + path
     full = title if title.startswith("saw") else f"{title} | saw"
-    og_img = og_image or urljoin(SITE_URL, "assets/og.png")
+    og_img = og_image or urljoin(CANONICAL, "assets/og.png")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
     return f"""<!doctype html>
@@ -163,7 +162,8 @@ def crumbs(items):
 
 def crumbs_ld(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": t, "item": CANONICAL + (u or "").replace(BASE, "", 1)} for i, (t, u) in enumerate(items) if u is not None or i == len(items) - 1]}
+        {"@type": "ListItem", "position": i + 1, "name": t, **({"item": urljoin(CANONICAL, u)} if u else {})}
+        for i, (t, u) in enumerate(items) if u is not None or i == len(items) - 1]}
 
 
 PAGES = []  # (path, include_in_sitemap)
@@ -211,6 +211,8 @@ def scent_explorer():
         key = pid(product)
         name = product["theme"] if product["category"] == "yadom" else product["name"]
         label = e(plabel(product))
+        mixes = [mix for mix in S["mixes"] if key in mix["pairs"]]
+        mix_links = "".join(f'<a href="{BASE}space/sound/#{e(mix["id"])}">この香りに合わせたMix · {e(mix["title"])}</a>' for mix in mixes)
         panels.append(f"""<article class="scent-panel" id="scent-{key}">
 <div class="scent-image vis">{visual(product)}</div>
 <div class="scent-copy">
@@ -221,6 +223,7 @@ def scent_explorer():
 <p class="scent-scene">{e(product["scene"])}</p>
 <div class="scent-action"><span class="scent-price">{yen(product["price"])}</span>
 <a class="btn" href="{purl(product)}" aria-label="{label} の詳細を見る">詳しく見る <span aria-hidden="true">↗</span></a></div>
+{f'<div class="scent-mixes">{mix_links}</div>' if mix_links else ""}
 </div></article>""")
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
@@ -241,11 +244,11 @@ def next_pages(links):
 def product_ld(p):
     d = {"@context": "https://schema.org", "@type": "Product", "name": f"saw {plabel(p)}", "sku": f"saw-{pid(p)}",
          "brand": {"@type": "Brand", "name": "saw"}, "description": product_description(p), "category": p["series"],
-         "url": CANONICAL + purl(p).replace(BASE, "", 1)}
+         "url": urljoin(CANONICAL, purl(p))}
     if not STAGING and S["sales"]["taxIncluded"] is not None:
         d["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": d["url"],
                        "seller": {"@type": "Organization", "name": "saw"}}
-    image_url = product_image_url(p, SITE_URL)
+    image_url = product_image_url(p, CANONICAL)
     if image_url:
         d["image"] = [image_url]
     return d
@@ -254,6 +257,29 @@ def product_ld(p):
 # ───────── ページ ─────────
 LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "returns": "Returns", "privacy": "Privacy",
                 "terms": "Terms", "tokushoho": "特定商取引法に基づく表記"}
+
+
+def senses_section():
+    data = S["senses"]
+    film = data["film"]
+    entries = []
+    for entry in data["entries"]:
+        href = entry["url"] if "url" in entry else BASE + entry["path"]
+        entries.append(f"""<li><a href="{e(href)}">
+<span class="sense-name">{e(entry["sense"])}</span>
+<span class="sense-link"><strong>{e(entry["title"])}</strong><small>{e(entry["brand"])}</small></span>
+<span aria-hidden="true">↗</span></a></li>""")
+    return f"""<section class="sec senses-section" id="senses" aria-labelledby="senses-title">
+<div class="wrap">
+<div class="sec-hd"><div><h2 class="h2" id="senses-title">五感をつなぐ。</h2><p class="lead">{e(data["intro"])}</p></div></div>
+<div class="senses-grid">
+<ol class="sense-list">{"".join(entries)}</ol>
+<figure class="sense-film">
+<video controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
+<div class="links"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
+</figure>
+</div></div></section>"""
 
 
 def instagram_posts():
@@ -289,13 +315,13 @@ def build_home():
 <p class="hero-en">{e(S["taglineEn"])}</p>
 <h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
 <p class="lead">{e(S["description"])}</p>
-<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="{BASE}products/">商品一覧</a></div>
+<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="#senses">五感をつなぐ</a></div>
 </div>
 <div class="brand-stage"><img src="{BASE}assets/logo.webp" alt="saw" width="1000" height="1000" fetchpriority="high" decoding="async"></div>
 </div></section>
 
 <nav class="home-index" aria-label="トップページの目次"><div class="wrap">
-<a href="#explore">Products</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a><a href="#instagram">Instagram</a>
+<a href="#explore">Products</a><a href="#senses">五感</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a><a href="#instagram">Instagram</a>
 </div></nav>
 
 {scent_explorer()}
@@ -304,6 +330,8 @@ def build_home():
 <div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
 <div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
+
+{senses_section()}
 
 <nav class="home-categories" aria-label="商品の種類"><div class="wrap next-grid">
 <a class="next-card" id="yadom" href="{BASE}products/yadom/"><span><strong>YADOM</strong><small>香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</small></span><span aria-hidden="true">↗</span></a>
@@ -372,7 +400,7 @@ def build_products():
         return f'<div class="tbl-scroll"><table class="compare"><caption class="vh">{cat} の比較</caption><thead><tr><th scope="col">No.</th><th scope="col">用途</th><th scope="col">原料</th><th scope="col">容量</th><th scope="col">価格</th></tr></thead><tbody>{rows}</tbody></table></div>'
 
     il = {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "url": CANONICAL + purl(p).replace(BASE, "", 1), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
+        {"@type": "ListItem", "position": i + 1, "url": urljoin(CANONICAL, purl(p)), "name": f"saw {plabel(p)}"} for i, p in enumerate(PRODUCTS)]}
     c = f"""{crumbs([("Home", BASE), ("Products", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">Yadom Premium と Perfume のラインアップ。原料と容量は、製品ラベルとの照合が済んだ項目を掲載します。</p>
 <nav class="hero-cta" aria-label="商品一覧の目次"><a class="btn ghost small" href="#yadom">ヤードム</a><a class="btn ghost small" href="#perfume">香水</a><a class="btn ghost small" href="#compare">原料・価格を比較</a></nav></div></section>
@@ -450,7 +478,7 @@ def build_product(p):
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
 """
     desc = f"saw {label}（{p['themeJa']}）{yen(p['price'])}。{product_description(p)}"
-    og = product_image_url(p, SITE_URL)
+    og = product_image_url(p, CANONICAL)
     page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], og_image=og)
 
 
@@ -745,7 +773,7 @@ def redirects():
 
 def redirect_html(to):
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>移動しました | saw</title>
-<link rel="canonical" href="{e(to if to.startswith("http") else CANONICAL + to.replace(BASE, "", 1))}"><meta http-equiv="refresh" content="0; url={e(to)}">
+<link rel="canonical" href="{e(urljoin(CANONICAL, to))}"><meta http-equiv="refresh" content="0; url={e(to)}">
 <script>location.replace({json.dumps(to)}+location.search)</script></head><body><p><a href="{e(to)}">新しいページへ移動しました</a></p></body></html>
 """
 
@@ -775,7 +803,6 @@ def sitemap():
     urls = [p for p, sm in PAGES if sm and not p.startswith("cart")]
     body = "".join(f"<url><loc>{CANONICAL}{u}</loc></url>\n" for u in urls)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"# 独自ドメインへ切り替えたときのための robots.txt（検証中は各ページが noindex）\nUser-agent: *\nAllow: /\nDisallow: /cart/\n\nSitemap: {CANONICAL}sitemap.xml\n", encoding="utf-8")
 
 
 def clean():

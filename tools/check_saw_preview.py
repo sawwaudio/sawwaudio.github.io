@@ -14,6 +14,7 @@ PRICES = {f"yadom-{sku}": 1200 for sku in range(13, 19)} | {
     "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480,
 }
 REFERRAL = "https://saw-saww-official.com/?utm_source=sae_site&amp;utm_medium=referral&amp;utm_campaign=sensory_network"
+PUBLIC_URL = "https://sawwaudio.github.io/saw/"
 
 
 class SawPreview(unittest.TestCase):
@@ -28,10 +29,11 @@ class SawPreview(unittest.TestCase):
         self.assertEqual({p["category"] + "-" + p["sku"]: p["price"] for p in active}, PRICES)
         self.assertEqual({key: p["price"] for key, p in items.items()}, PRICES)
         sitemap = {item.text for item in ElementTree.parse(SAW / "sitemap.xml").findall(".//{*}loc")}
+        self.assertTrue(all(url.startswith(PUBLIC_URL) for url in sitemap))
         self.assertEqual({url for url in sitemap if re.search(r"/products/[^/]+/\d+/$", url)},
-                         {"https://saw-saww-official.com/" + p["url"].removeprefix("/saw/") for p in items.values()})
-        self.assertIn("https://saw-saww-official.com/food/", sitemap)
-        self.assertNotIn("https://saw-saww-official.com/research/body/", sitemap)
+                         {PUBLIC_URL + p["url"].removeprefix("/saw/") for p in items.values()})
+        self.assertIn(PUBLIC_URL + "food/", sitemap)
+        self.assertNotIn(PUBLIC_URL + "research/body/", sitemap)
         self.assertFalse((ROOT / "docs/saw/legacy-products.json").exists())
         for path in SAW.rglob("*.html"):
             self.assertNotRegex(path.read_text(), r"(?i)\bCBD\b")
@@ -45,6 +47,20 @@ class SawPreview(unittest.TestCase):
         self.assertNotIn("data-order", cart)
         self.assertNotIn("予約・相談する", body)
         self.assertIn('name="robots" content="noindex,nofollow"', body)
+
+    def test_github_pages_metadata_and_senses(self):
+        home = (SAW / "index.html").read_text()
+        product = (SAW / "products/perfume/01/index.html").read_text()
+        redirect = (SAW / "shop/perfume/night/index.html").read_text()
+        self.assertIn(f'rel="canonical" href="{PUBLIC_URL}"', home)
+        self.assertIn('name="robots" content="noindex,nofollow"', home)
+        self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
+        self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
+        self.assertIn('id="senses"', home)
+        for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
+            self.assertIn(f'class="sense-name">{label}</span>', home)
+        self.assertIn('src="/assets/v/humpback.mp4"', home)
+        self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
 
     def test_sae_homepage_referrals(self):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):

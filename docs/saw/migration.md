@@ -1,7 +1,9 @@
 # saw 公式サイト 新旧対応表（2026-12-12）
 
 旧：https://saw-saww-official.com （Readdy 製。2026-12-12 に全ページを取得して確認）
-新：このリポジトリの `saw/`（`tools/build_saw.py` で生成。検証用は https://sawwaudio.github.io/saw/ ）
+新：このリポジトリの `saw/`（`tools/build_saw.py` で生成。公開予定URLは https://sawwaudio.github.io/saw/ ）
+
+GitHub Pages は `main` のルートを配信する。承認後に公開用ビルドを取り込み、ルートの `robots.txt` に saw のサイトマップを追加し、SAEの日英フッターのsawリンクを公開URLへ差し替える。プレビュー中は現行公式サイトへのリンクとnoindexを維持する。
 
 ## ページ対応
 

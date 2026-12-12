@@ -1,13 +1,13 @@
 # saw 公式サイト — エージェント向けガイド（Codex / Claude 共通）
 
-ブランド「saw」（植物は使える）の公式サイト。静的HTMLで、GitHub Pages（このリポジトリ sawwaudio/sawwaudio.github.io）の `/saw/` で配信する。将来は独自ドメイン https://saw-saww-official.com に切り替える予定（未実施。DNS変更はオーナーの最終確認が必要）。
+ブランド「saw」（植物は使える）の公式サイト。静的HTMLを、このリポジトリの GitHub Pages から https://sawwaudio.github.io/saw/ で配信する。公開はオーナー承認後に行う。
 
 ## 作り方
 - 生成：`python3 tools/build_saw.py`（リポジトリのルートで）。`saw/` 以下の HTML・`saw/assets/catalog.js`・`saw/sitemap.xml`・旧URLのリダイレクト・`tools/saw-checkout/worker.js` を書き出す。
 - **生成物（`saw/**/index.html`、`catalog.js`、`sitemap.xml`、`redirects.json`、`worker.js`）を直接編集しない。** データかビルダーを直して、再生成してコミットする。
 - 手で書くファイル：`saw/data/products.json`（商品マスター）、`saw/data/site.json`（問い合わせ・SNS・販売条件・活動実績・取扱店・写真）、`saw/assets/saw.css`、`saw/assets/saw.js`、`tools/build_saw.py`、`tools/saw-checkout/worker.template.js`。
 - 確認：`python3 -m http.server` をリポジトリのルートで動かし、`http://localhost:8000/saw/` を開く。
-- 公開パス・正規URL・検証モードは `tools/build_saw.py` 冒頭の `BASE` / `CANONICAL` / `STAGING`。`STAGING=True` のあいだは全ページ noindex。
+- 公開パス・正規URL・検証モードは `tools/build_saw.py` 冒頭の `BASE` / `CANONICAL` / `STAGING`。`STAGING=True` のあいだは全ページ noindex。公開時にルートの `robots.txt` に `https://sawwaudio.github.io/saw/sitemap.xml` を追加し、既存 SAE のサイトマップは維持する。
 
 ## 商品のルール（オーナー指示 2026-12-12）
 - 公開は10SKUのみ：Yadom Premium 13〜18（各¥1,200）、Perfume 01・02・04（各¥2,480）、Perfume 03（¥3,980）。
