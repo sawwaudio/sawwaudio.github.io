@@ -8,10 +8,43 @@ const TAX_INCLUDED = /*TAX_INCLUDED*/;
 const API_VERSION = "2026-11-18.endive";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TERMINAL = new Set(["paid", "failed", "expired"]);
+const CART_BODY_MAX = 16 * 1024;
+const WEBHOOK_BODY_MAX = 256 * 1024;
 
 const json = (body, status = 200, headers = {}) => Response.json(body, {
   status, headers: {"cache-control": "no-store", ...headers},
 });
+
+async function readBoundedBody(req, maxBytes) {
+  if (Number(req.headers.get("content-length")) > maxBytes) return null;
+  if (!req.body) return new Uint8Array(0);
+
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
 
 async function readOrder(db, id) {
   return db.prepare("SELECT id, cart, status, stripe_session, checkout_url, expires_at, created_at FROM orders WHERE id = ?")
@@ -20,11 +53,18 @@ async function readOrder(db, id) {
 
 async function createCheckout(req, env, site, cors) {
   let body;
-  try { body = await req.json(); } catch { return json({error: "invalid_request"}, 400, cors); }
+  try {
+    const bytes = await readBoundedBody(req, CART_BODY_MAX);
+    if (bytes === null) return json({error: "payload_too_large"}, 413, cors);
+    body = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes));
+  } catch {
+    return json({error: "invalid_request"}, 400, cors);
+  }
   const id = body?.id;
   const items = body?.items;
-  if (!UUID.test(id) || !Array.isArray(items) || !items.length || items.length > Object.keys(PRICES).length ||
-      items.some(item => !item || !Object.hasOwn(PRICES, item.id) || !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 20) ||
+  if (typeof id !== "string" || !UUID.test(id) || !Array.isArray(items) || !items.length || items.length > Object.keys(PRICES).length ||
+      items.some(item => !item || typeof item.id !== "string" || !Object.hasOwn(PRICES, item.id) ||
+        !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 20) ||
       new Set(items.map(item => item.id)).size !== items.length) {
     return json({error: "invalid_cart"}, 400, cors);
   }
@@ -85,27 +125,39 @@ async function createCheckout(req, env, site, cors) {
   return json({url: stored.checkout_url}, 200, cors);
 }
 
-async function validStripeSignature(raw, header, secret) {
-  const fields = (header || "").split(",").map(field => field.trim().split("="));
+async function validStripeSignature(body, header, secret) {
+  const fields = header.split(",").map(field => field.trim().split("="));
   const time = fields.find(([name]) => name === "t")?.[1];
   if (!/^\d+$/.test(time) || Math.abs(Date.now() / 1000 - Number(time)) > 300) return false;
   const encoder = new TextEncoder();
+  const prefix = encoder.encode(time + ".");
+  const signed = new Uint8Array(prefix.length + body.byteLength);
+  signed.set(prefix);
+  signed.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), {name: "HMAC", hash: "SHA-256"}, false, ["verify"]);
   for (const [version, value] of fields) {
     if (version !== "v1" || !/^[0-9a-f]{64}$/.test(value)) continue;
     const bytes = Uint8Array.from(value.match(/../g), byte => parseInt(byte, 16));
-    if (await crypto.subtle.verify("HMAC", key, bytes, encoder.encode(`${time}.${raw}`))) return true;
+    if (await crypto.subtle.verify("HMAC", key, bytes, signed)) return true;
   }
   return false;
 }
 
 async function stripeWebhook(req, env, live) {
-  const bytes = await req.arrayBuffer();
-  const raw = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
-  if (!await validStripeSignature(raw, req.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET)) {
+  const signature = req.headers.get("stripe-signature");
+  if (!signature || signature.length > 4096) return json({error: "invalid_signature"}, 400);
+  const bytes = await readBoundedBody(req, WEBHOOK_BODY_MAX);
+  if (bytes === null) return json({error: "payload_too_large"}, 413);
+  if (!await validStripeSignature(bytes, signature, env.STRIPE_WEBHOOK_SECRET)) {
     return json({error: "invalid_signature"}, 400);
   }
-  const event = JSON.parse(raw);
+  let event;
+  try {
+    event = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes));
+  } catch {
+    return json({error: "invalid_request"}, 400);
+  }
+  if (!event || typeof event !== "object" || Array.isArray(event)) return json({error: "invalid_request"}, 400);
   const session = event.data?.object;
   if (event.livemode !== live || session?.metadata?.shop !== "saw") return json({received: true});
   const id = session.metadata.order_id;

@@ -1,0 +1,40 @@
+name: saw checkout checks
+
+on:
+  pull_request:
+    paths:
+      - 'saw/**'
+      - 'tools/build_saw.py'
+      - 'tools/check_saw_preview.py'
+      - 'tools/saw-checkout/**'
+      - '.github/workflows/saw-checkout.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'saw/**'
+      - 'tools/build_saw.py'
+      - 'tools/check_saw_preview.py'
+      - 'tools/saw-checkout/**'
+      - '.github/workflows/saw-checkout.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Verify generated storefront
+        run: |
+          python3 tools/build_saw.py
+          git diff --exit-code -- saw tools/saw-checkout/worker.js
+          python3 tools/check_saw_preview.py
+      - name: Verify checkout and signed webhook
+        run: node --test tools/saw-checkout/worker.test.mjs
