@@ -37,10 +37,10 @@ T = {
    flow_h='SAE・SSA と DAWW', flow_p='SAE と SSA が素材を作る楽器、DAWW がそれを曲にする場所です。サンプラーのパッドとクリップは行き来でき、DAWW で切った区間をサンプラーに戻すこともできます。',
   ),
   axv=dict(
-   title='AXIOM VISION — 音に反応する映像｜saww audio ecosystem',
-   desc='AXIOM VISION は、SAE と SSA で鳴らしている音に反応して動く映像アプリ。音の形を操作しながら、リール動画を作れます。',
-   eyebrow='AXIOM VISION', h1='音に反応する映像。',
-   lead='AXIOM VISION は映像のアプリです。SAE と SSA で鳴らしている音の情報を受け取って、映像がその音に合わせて動きます。音の形を操作しながら、リール動画を作れます。',
+   title='AXIOM VISION — 音を形にする｜saww audio ecosystem',
+   desc='AXIOM VISION のコンセプトは「音を形にする」。SAE と SSA で鳴らしている音を受け取り、目に見える形にする映像アプリです。形を操作しながら、リール動画を作れます。',
+   eyebrow='AXIOM VISION', h1='音を形にする。',
+   lead='AXIOM VISION のコンセプトは「音を形にする」。SAE と SSA で鳴らしている音の情報を受け取って、その音を目に見える形にします。形を操作しながら、リール動画を作れます。',
    ctas=[('AXIOM VISION を開く', AXV, 'primary'), ('SAE を開く', SAE, 'ghost'), ('SSA を開く', SSA, 'ghost')],
    note='AXIOM VISION は SAE・SSA とは別のサイトで動きます。つないでも、SAE と SSA で鳴っている音そのものは変わりません。',
    k='つなぎ方', h='音を鳴らして、映像とつなぐ。',
@@ -49,10 +49,10 @@ T = {
     ('SSA から', '「書き出す」の「◎ AXIOM VISION で映像を作る」を押すと、名曲の演奏に合わせて映像が動きます。AXIOM VISION の窓で形を選んで「録画」を押すと、音つきの動画になります。'),
     ('AXIOM VISION から', 'AXIOM VISION から SAE や SSA を開くと、上に案内が出ます。押すと音が鳴り、映像がその音に反応します。'),
    ],
-   flow_h='SAE・SSA と AXIOM VISION', flow_p='SAE と SSA が音を鳴らし、AXIOM VISION がその音を見える形にします。接続の仕組み（AXIOM LINK）は、鳴っている音を映像の窓へ分けて送るだけで、再生の音には手を加えません。',
+   flow_h='SAE・SSA と AXIOM VISION', flow_p='SAE と SSA が音を鳴らし、AXIOM VISION がその音を形にします。接続の仕組み（AXIOM LINK）は、鳴っている音を映像の窓へ分けて送るだけで、再生の音には手を加えません。',
   ),
-  sec_k='SAE と SSA をつなぐ', sec_h='音を仕上げる DAWW、音を見せる AXIOM VISION。',
-  sec_cards=[('DAWW', '素材をトラックに並べて、エフェクト・オートメーション・ワープで曲に仕上げる。', '/daww/'), ('AXIOM VISION', '鳴らしている音に反応する映像。音の形を操作しながらリールを作る。', '/axiom-vision/')],
+  sec_k='SAE と SSA をつなぐ', sec_h='音を仕上げる DAWW、音を形にする AXIOM VISION。',
+  sec_cards=[('DAWW', '素材をトラックに並べて、エフェクト・オートメーション・ワープで曲に仕上げる。', '/daww/'), ('AXIOM VISION', '音を形にする。鳴らしている音を目に見える形にして、操作しながらリールを作る。', '/axiom-vision/')],
   more='くわしく見る', foot_h='姉妹アプリ',
  ),
  'en': dict(
@@ -75,10 +75,10 @@ T = {
    flow_h='SAE, SSA and DAWW', flow_p='SAE and SSA are the instruments that make the material; DAWW is where it becomes a track. Sampler pads and clips go both ways: a section cut in DAWW can go back to a sampler pad.',
   ),
   axv=dict(
-   title='AXIOM VISION — visuals that react to sound | saww audio ecosystem',
-   desc='AXIOM VISION is a visual app that moves with the sound playing in SAE and SSA. Shape the visuals while you make a reel.',
-   eyebrow='AXIOM VISION', h1='Visuals that react to sound.',
-   lead='AXIOM VISION is a visual app. It receives information about the sound playing in SAE and SSA, and the visuals move with it. Shape the sound’s form while you make a reel.',
+   title='AXIOM VISION — giving sound a form | saww audio ecosystem',
+   desc='AXIOM VISION gives sound a form. It takes the sound playing in SAE and SSA and turns it into shapes you can see. Shape them while you make a reel.',
+   eyebrow='AXIOM VISION', h1='Giving sound a form.',
+   lead='The idea behind AXIOM VISION is to give sound a form. It receives information about the sound playing in SAE and SSA and turns it into shapes you can see. Shape them while you make a reel.',
    ctas=[('Open AXIOM VISION', AXV, 'primary'), ('Open SAE', SAE + '?lang=en', 'ghost'), ('Open SSA', SSA + '?lang=en', 'ghost')],
    note='AXIOM VISION runs on its own site. Connecting it does not change the sound playing in SAE or SSA.',
    k='How to connect', h='Play the sound, connect the visuals.',
@@ -87,10 +87,10 @@ T = {
     ('From SSA', 'In Export, press “◎ Make visuals in AXIOM VISION”. The visuals follow the performance; pick a shape and press Record in the AXIOM VISION window to get a video with sound.'),
     ('From AXIOM VISION', 'When AXIOM VISION opens SAE or SSA, a bar appears at the top. Press it to play; the visuals react to the sound.'),
    ],
-   flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION makes it visible. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window; playback itself is untouched.',
+   flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION gives it a form. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window; playback itself is untouched.',
   ),
-  sec_k='Connecting SAE and SSA', sec_h='DAWW finishes the sound. AXIOM VISION shows it.',
-  sec_cards=[('DAWW', 'Arrange material on tracks and finish it with effects, automation and warp.', '/en/daww/'), ('AXIOM VISION', 'Visuals that react to the sound you play. Shape them while you make a reel.', '/en/axiom-vision/')],
+  sec_k='Connecting SAE and SSA', sec_h='DAWW finishes the sound. AXIOM VISION gives it form.',
+  sec_cards=[('DAWW', 'Arrange material on tracks and finish it with effects, automation and warp.', '/en/daww/'), ('AXIOM VISION', 'Gives sound a form: the sound you play becomes shapes you can see and shape while you make a reel.', '/en/axiom-vision/')],
   more='Learn more', foot_h='Sister app',
  ),
 }
@@ -136,12 +136,14 @@ def ensure_home(lang):
     p = os.path.join(ROOT, 'index.html' if lang == 'ja' else 'en/index.html')
     h = open(p, encoding='utf-8').read()
     L = T[lang]
+    h = re.sub(r'<section id="connect".*?</section>\n', '', h, count=1, flags=re.S)  # 作り直す（文言の変更を反映）
     if 'id="connect"' not in h:
         cards = ''.join('<article class="role"><h3>%s</h3><p>%s</p><p style="margin-top:14px"><a class="btn ghost small" href="%s">%s</a></p></article>' % (e(n), e(d), u, e(L['more'])) for n, d, u in L['sec_cards'])
         sec = f'''<section id="connect" class="tight" aria-labelledby="cnh"><div class="wrap"><p class="kicker">{e(L['sec_k'])}</p><h2 id="cnh">{e(L['sec_h'])}</h2>
 <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:28px">{cards}</div></div></section>
 '''
-        i = h.index('id="sister"'); i = h.index('</section>', i) + len('</section>\n')
+        i = h.index('id="sister"'); i = h.index('</section>', i) + len('</section>')
+        sec = '\n' + sec.rstrip('\n')
         h = h[:i] + sec + h[i:]
     if '/daww/">DAWW</a>' not in h:
         col = '<div><h4>%s</h4><nav>' % L['foot_h']
