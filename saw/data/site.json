@@ -69,10 +69,6 @@
       "title": "From Furniture to Ambient",
       "text": "サティからイーノへ、アンビエントの系譜をたどるMix。Perfume 01 NIGHT の空気に合わせてつくった最初のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/from-furniture-to-ambient-01-1",
-      "image": {
-        "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/874d52e4ac8e931fd9e35cd074f40fd6.jpeg",
-        "alt": "From Furniture to Ambient #0101 — Photography by 8"
-      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"
@@ -88,10 +84,6 @@
       "title": "畏 Osore",
       "text": "自然の「陰」の側を辿る、実験音楽のMix。",
       "soundcloud": "https://soundcloud.com/i-saw-248436271/0401a1",
-      "image": {
-        "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/6cbac8a6-1e9d-41ad-be85-31be0942d5b1_compressed_IMG_9505.webp",
-        "alt": "畏 Osore #0401 — Photography by 8"
-      },
       "credit": {
         "label": "Photo by 8",
         "url": "https://www.instagram.com/8_local_freak/"
@@ -219,8 +211,8 @@
         }
       ],
       "image": {
-        "src": "https://storage.readdy-site.link/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/e895127a-8847-4e42-9777-ee8a94eee932_IMG_0520.jpg?v=61a7c1875fb9b9afecb5857fad2da594",
-        "alt": "伊予柑 Yadom"
+        "src": "assets/editorial/citrus.webp",
+        "alt": "柑橘の果実と果皮のイメージ"
       }
     },
     {
@@ -412,24 +404,20 @@
   },
   "photos": {
     "hero": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/6391cefd-8d18-48f2-9aa8-694f4a96974a_compressed_A19BE184-BF1C-4049-A39E-98483EFDB96D.webp",
-      "alt": "saw 植物と香りのエディトリアル"
+      "src": "assets/editorial/leaf.webp",
+      "alt": "光が透けるハッカの葉脈のイメージ"
     },
     "sound": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/5fb4e156-485b-42a8-b190-1046438fd2ec_compressed_732C88F8-31CB-46EE-978D-77FE0C7DD6C0.webp",
-      "alt": "saw Sound"
+      "src": "assets/editorial/sound.webp",
+      "alt": "レコードの溝を写した音のイメージ"
     },
-    "event": {
-      "src": "https://static.readdy.ai/image/1b4490a83637eadec34e62e323546dd1/3bd31f23fe2dea70825f35e7e9a4c59c.jpeg",
-      "alt": "saw のポップアップ出店"
+    "space": {
+      "src": "assets/editorial/space.webp",
+      "alt": "木の台に置かれた琥珀色のボトルと葉影のイメージ"
     },
-    "menthol": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/55ae81fd-806f-4e22-9fed-87d988f6dcd4_compressed_Menthol_Crystals.webp",
-      "alt": "メンソール結晶"
-    },
-    "mentha": {
-      "src": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/9251fe96-70c0-402b-a104-1c1fb37615ab_compressed_Menthaarvensis.webp",
-      "alt": "Mentha arvensis（ハッカ）"
+    "research": {
+      "src": "assets/editorial/research.webp",
+      "alt": "ハッカの葉とガラス皿を並べた研究のイメージ"
     }
   }
 }

@@ -53,6 +53,14 @@ def product_image_url(p, base=BASE):
     return urljoin(base, image["src"]) if image else None
 
 
+def editorial_photo(photo, *, hero=False):
+    src = e(urljoin(BASE, photo["src"]))
+    alt = e(photo["alt"])
+    if hero:
+        return f'<div class="hero-photo"><img src="{src}" alt="{alt}" width="1440" height="810" fetchpriority="high" decoding="async"></div>'
+    return f'<div class="ph"><img src="{src}" alt="{alt}" width="720" height="540" loading="lazy" decoding="async"></div>'
+
+
 # ───────── 植物の幾何学パターン（葉脈・細胞） ─────────
 def vein_svg(cls="pattern", seed=0):
     import math
@@ -240,51 +248,58 @@ def build_home():
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
-    hero = S["photos"]["hero"]
-    c = f"""<section class="hero">{vein_svg()}<div class="wrap">
-<h1><span class="hero-logo" style="display:block">saw</span><span class="hero-tag" style="display:block">{e(S["tagline"])}</span></h1>
-<p class="hero-en">PLANTS ARE USEFUL.</p>
-<div class="hero-cta"><a class="btn" href="{BASE}products/">Products</a><a class="btn ghost" href="{e(S["social"][0]["url"])}" rel="noopener">Instagram</a></div>
-<div class="hero-photo"><img src="{e(hero["src"])}" alt="{e(hero["alt"])}" width="1600" height="900" fetchpriority="high"></div>
+    photos = S["photos"]
+    c = f"""<section class="hero" aria-labelledby="home-title"><div class="wrap hero-grid">
+<div class="hero-copy">
+<p class="hero-en">{e(S["taglineEn"])}</p>
+<h1 id="home-title"><span class="hero-logo">saw</span><span class="hero-tag">{e(S["tagline"])}</span></h1>
+<p class="lead">{e(S["description"])}</p>
+<div class="hero-cta"><a class="btn" href="{BASE}products/">商品を見る</a><a class="btn ghost" href="{e(S["social"][0]["url"])}" rel="noopener">Instagram</a></div>
+</div>
+{editorial_photo(photos["hero"], hero=True)}
 </div></section>
 
-<section class="sec"><div class="wrap split">
+<nav class="home-index wrap" aria-label="トップページの目次">
+<a href="#yadom">Yadom</a><a href="#perfume">Perfume</a><a href="#space">Space</a><a href="#sound">Sound</a><a href="#research">Research</a><a href="#activities">Activities</a>
+</nav>
+
+<section class="sec intro"><div class="wrap split">
 <div><span class="kicker">PHILOSOPHY</span><h2 class="h2">植物の背景ごと、使える形にする。</h2></div>
 <div class="prose"><p>植物を起点に香りをつくり、商品・音・空間・共同制作へ広げる。育った土地や育てた人まで含めて、プロダクトとして届けます。</p><p>科学と芸術とビジネスのあいだで、植物の研究を商品設計へ、香りを音楽へ、生産者との関係を新しい仕事へつなげていきます。</p><a class="more" href="{BASE}about/">About</a></div>
 </div></section>
 
 <section class="sec" id="yadom"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">01 — YADOM PREMIUM</span><h2 class="h-en">YADOM</h2><p class="lead">香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</p></div><a class="more" href="{BASE}products/yadom/">All Yadom</a></div>
+<div class="sec-hd"><div><h2 class="h-en">YADOM</h2><p class="lead">香りを鼻へまっすぐ届ける、手のひらの道具。3秒で切り替える。</p></div><a class="more" href="{BASE}products/yadom/">All Yadom</a></div>
 {grid("yadom")}
 </div></section>
 
 <section class="sec" id="perfume"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">02 — PERFUME</span><h2 class="h-en">PERFUME</h2><p class="lead">植物由来の原料だけでつくる、空間と雰囲気を変える香り。</p></div><a class="more" href="{BASE}products/perfume/">All Perfume</a></div>
+<div class="sec-hd"><div><h2 class="h-en">PERFUME</h2><p class="lead">植物由来の原料だけでつくる、空間と雰囲気を変える香り。</p></div><a class="more" href="{BASE}products/perfume/">All Perfume</a></div>
 {grid("perfume")}
 </div></section>
 
-<section class="sec"><div class="wrap split">
-<div class="ph"><img src="{e(S["photos"]["event"]["src"])}" alt="{e(S["photos"]["event"]["alt"])}" loading="lazy" width="1200" height="900"></div>
-<div><span class="kicker">03 — SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><a class="more" href="{BASE}space/">Space</a></div>
+<section class="sec editorial" id="space"><div class="wrap split">
+{editorial_photo(photos["space"])}
+<div><span class="kicker">SCENT FOR SPACE</span><h2 class="h2">香りで、場をつくる。</h2><p class="lead">店舗・サロン・イベント・展示のために、その場所に合わせた香りを設計します。</p><a class="more" href="{BASE}space/">Space</a></div>
 </div></section>
 
-<section class="sec"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">04 — SOUND</span><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
+<section class="sec" id="sound"><div class="wrap">
+<div class="sec-hd"><div><h2 class="h-en">SOUND</h2><p class="lead">香りと同じ世界を、音で。DJ Mixと、自然の音を楽器にする saww audio ecosystem。</p></div><a class="more" href="{BASE}space/sound/">Sound</a></div>
 <ul class="list">{mixes}<li><div class="item-hd"><h3>saww audio ecosystem</h3><span class="tag">App</span></div><p class="note" style="margin:4px 0 0">世界中の自然の実録音を、楽器のように鳴らすアプリ。</p><div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a></div></li></ul>
 </div></section>
 
-<section class="sec"><div class="wrap split rev">
-<div class="ph"><img src="{e(S["photos"]["menthol"]["src"])}" alt="{e(S["photos"]["menthol"]["alt"])}" loading="lazy" width="1200" height="900"></div>
-<div><span class="kicker">05 — RESEARCH</span><h2 class="h2">植物から、分子まで。</h2><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><a class="more" href="{BASE}research/">Research</a></div>
+<section class="sec editorial" id="research"><div class="wrap split rev">
+{editorial_photo(photos["research"])}
+<div><span class="kicker">RESEARCH</span><h2 class="h2">植物から、分子まで。</h2><p class="lead">メンソールの研究、伊予柑の原料づくり、からだの観察。論文を読み、試作して、商品にします。</p><a class="more" href="{BASE}research/">Research</a></div>
 </div></section>
 
-<section class="sec"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">06 — ACTIVITIES</span><h2 class="h-en">ACTIVITIES</h2></div><a class="more" href="{BASE}activities/">All Activities</a></div>
+<section class="sec" id="activities"><div class="wrap">
+<div class="sec-hd"><h2 class="h-en">ACTIVITIES</h2><a class="more" href="{BASE}activities/">All Activities</a></div>
 <ul class="list">{act_list}</ul>
 </div></section>
 
 <section class="sec"><div class="wrap">
-<span class="kicker">07 — BUSINESS</span><h2 class="h2">卸売・OEM・共同制作</h2>
+<span class="kicker">BUSINESS</span><h2 class="h2">卸売・OEM・共同制作</h2>
 <div class="grid g3" style="margin-top:20px">
 <a class="card" href="{BASE}business/wholesale/"><div class="body"><span class="nm">WHOLESALE</span><span class="th">店舗・サロンでsawを取り扱う</span></div></a>
 <a class="card" href="{BASE}business/oem/"><div class="body"><span class="nm">OEM</span><span class="th">オリジナルの香りの商品をつくる（30個から）</span></div></a>
@@ -292,7 +307,7 @@ def build_home():
 </div></div></section>
 
 <section class="sec" id="follow"><div class="wrap split">
-<div><span class="kicker">08 — FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
+<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">ご相談・ご注文はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
 <div class="sns">{sns}</div>
 </div></section>
 """
@@ -386,7 +401,7 @@ def build_product(p):
 
 def act_item(a):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a["links"])
-    img = f'<div class="ph" style="margin:10px 0;max-width:420px"><img src="{e(a["image"]["src"])}" alt="{e(a["image"]["alt"])}" loading="lazy" width="800" height="600"></div>' if a.get("image") else ""
+    img = f'<div class="activity-photo">{editorial_photo(a["image"])}</div>' if a.get("image") else ""
     return f'<li id="{a["id"]}"><div class="item-hd"><h3>{e(a["title"])}</h3><span class="tag">{e(a["kind"])}</span></div>{img}<p style="margin:6px 0 0">{e(a["text"])}</p>{f"<div class=links>{links}</div>" if links else ""}</li>'
 
 
@@ -406,13 +421,13 @@ def build_space():
     for m in S["mixes"]:
         pairs = [p for p in PRODUCTS if pid(p) in m["pairs"]]
         pl = "".join(f'<a href="{purl(p)}">Pairs with: {e(plabel(p))}</a>' for p in pairs)
-        mixes += f"""<li id="{m["id"]}"><div class="split"><div class="ph"><img src="{e(m["image"]["src"])}" alt="{e(m["image"]["alt"])}" loading="lazy" width="1200" height="900"></div>
-<div><span class="kicker">{e(m["type"])} {e(m["no"])}</span><h3 class="h2">{e(m["title"])}</h3><p>{e(m["text"])}</p>
-<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}<a href="{e(m["credit"]["url"])}" rel="noopener">{e(m["credit"]["label"])}</a></div></div></div></li>"""
+        mixes += f"""<li id="{m["id"]}">
+<span class="kicker">{e(m["type"])} {e(m["no"])}</span><h2 class="h2">{e(m["title"])}</h2><p>{e(m["text"])}</p>
+<div class="links"><a href="{e(m["soundcloud"])}" rel="noopener">SoundCloudで聴く</a>{pl}<a href="{e(m["credit"]["url"])}" rel="noopener">元の写真クレジット · {e(m["credit"]["label"])}</a></div></li>"""
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Sound", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">SPACE / SOUND</span><h1 class="h-en">SOUND</h1><p class="lead" style="margin-top:12px">香りと同じ世界を、音で。DJ・電子音楽・フィールドレコーディング。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="list">{mixes}</ul></div></section>
-<section class="sec"><div class="wrap split"><div class="ph"><img src="{e(S["photos"]["sound"]["src"])}" alt="{e(S["photos"]["sound"]["alt"])}" loading="lazy" width="1200" height="900"></div>
+<section class="sec editorial"><div class="wrap split">{editorial_photo(S["photos"]["sound"])}
 <div><span class="kicker">NATURE AS AN INSTRUMENT</span><h2 class="h2">saww audio ecosystem</h2><p>世界中で録られた生き物と自然環境の実録音を、楽器のように組み合わせて鳴らすアプリ。上のMixはその試作から生まれました。</p>
 <div class="links"><a href="https://sawwaudio.github.io/" rel="noopener">公式サイト</a><a href="https://www.instagram.com/saww_audio_ecosystem/" rel="noopener">Instagram @saww_audio_ecosystem</a></div></div></div></section>
 """
@@ -420,7 +435,7 @@ def build_space():
 
     c = f"""{crumbs([("Home", BASE), ("Space", BASE + "space/"), ("Pop-up", None)])}
 <section class="sec"><div class="wrap split"><div><span class="kicker">SPACE / POP-UP</span><h1 class="h-en">POP-UP</h1><p class="lead" style="margin-top:12px">sawのポップアップは、商品を並べるだけではありません。音と香りで、その場をつくります。</p></div>
-<div class="ph"><img src="{e(S["photos"]["event"]["src"])}" alt="{e(S["photos"]["event"]["alt"])}" loading="lazy" width="1200" height="900"></div></div></section>
+{editorial_photo(S["photos"]["space"])}</div></section>
 <section class="sec"><div class="wrap"><ul class="list">
 <li><div class="item-hd"><h3>01 POP-UP + DJ</h3></div><p style="margin:6px 0 0">商品の販売とDJを組み合わせた出店。</p><div class="links"><a href="{BASE}space/sound/">Mixを聴く</a></div></li>
 <li><div class="item-hd"><h3>02 POP-UP + SCENT</h3></div><p style="margin:6px 0 0">会場に合わせた香りの演出を組み合わせた出店。</p><div class="links"><a href="{BASE}space/">空間の香りを見る</a></div></li>
@@ -431,15 +446,16 @@ def build_space():
 
 def build_research():
     refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
+    citrus = next(activity["image"] for activity in S["activities"] if activity["id"] == "iyokan")
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">RESEARCH</span><h1 class="h-en">RESEARCH</h1><p class="lead" style="margin-top:12px">植物の研究を、商品の設計へ。論文を読み、試作し、確かめながらつくります。</p></div></section>
-<section class="sec" id="menthol"><div class="wrap split"><div class="ph"><img src="{e(S["photos"]["mentha"]["src"])}" alt="{e(S["photos"]["mentha"]["alt"])}" loading="lazy" width="1200" height="900"></div>
+<section class="sec editorial" id="menthol"><div class="wrap split">{editorial_photo(S["photos"]["research"])}
 <div class="prose"><span class="kicker">01 — MENTHOL</span><h2 class="h2">植物から、分子へ。</h2>
 <p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
 <p>メンソールは冷感受容体TRPM8に作用し、実際に体温を下げるのではなく「冷たい」という感覚をつくります。鼻の通りを楽に感じさせるという報告もありますが、sawは鼻づまりの治療をうたいません。運動時の冷感や主観的なきつさについての研究もありますが、回復やパフォーマンスの向上はうたいません。</p>
 <p>SONIC BOOM（ダンスフロア）と NON PLEX（トレーニング用のYadom）は、この知見をもとにした実験的な取り組みです。</p></div></div>
 <div class="wrap" style="margin-top:28px"><h3 class="h2" style="font-size:18px">参考文献</h3><ul class="note">{refs}</ul></div></section>
-<section class="sec" id="origin"><div class="wrap split rev"><div class="ph"><img src="{e(S["activities"][7]["image"]["src"])}" alt="伊予柑 Yadom" loading="lazy" width="1200" height="900"></div>
+<section class="sec" id="origin"><div class="wrap split rev">{editorial_photo(citrus)}
 <div><span class="kicker">02 — PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>愛媛の伊予柑農家が農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにしました。</p><a class="more" href="{BASE}activities/#iyokan">Story</a></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">03 — BODY RESEARCH</span><h2 class="h2">{e(S["body"]["title"])}</h2><p>{e(S["body"]["text"])}</p><a class="more" href="{BASE}research/body/">Body Research</a></div>
 <div><span class="kicker">04 — ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">Profile</a></div></div></section>
