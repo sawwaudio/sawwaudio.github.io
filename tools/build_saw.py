@@ -78,7 +78,7 @@ def mol_svg():
 
 
 # ───────── 共通の枠 ─────────
-NAV = [("products/", "Products", "商品"), ("food/", "Food", "食"), ("space/", "Space", "空間・音"), ("research/", "Research", "研究"),
+NAV = [("products/", "Products", "商品"), ("space/", "Space", "空間・音"), ("research/", "Research", "研究"),
        ("activities/", "Activities", "活動実績"), ("about/", "About", "sawについて"), ("business/", "Business", "卸・OEM・協業"),
        ("contact/", "Contact", "問い合わせ")]
 
@@ -158,7 +158,7 @@ def footer():
 <div class="cols">
 <div>{wordmark()}<p>{e(S["tagline"])}<br><span class="en" style="font-size:14px">{e(S["taglineEn"])}</span></p></div>
 <div><h2>Products</h2><ul>{prods}<li><a href="{BASE}cart/">Cart</a></li></ul></div>
-<div><h2>Space / Research</h2><ul><li><a href="{BASE}food/">Food</a></li><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
+<div><h2>Space / Research</h2><ul><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
 <div><h2>Business</h2><ul><li><a href="{BASE}business/wholesale/">Wholesale</a></li><li><a href="{BASE}business/oem/">OEM</a></li><li><a href="{BASE}business/collaboration/">Collaboration</a></li><li><a href="{BASE}business/web/">Web / E-Commerce</a></li><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}contact/">Contact</a></li></ul></div>
 <div><h2>Follow</h2><ul>{sns}{rel}</ul></div>
 </div>
