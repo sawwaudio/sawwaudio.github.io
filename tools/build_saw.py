@@ -148,6 +148,11 @@ def appbar():
     return f'<nav class="appbar" aria-label="関連サイト"><div class="wrap"><span class="appbar-k">関連サイト</span>{items}</div></nav>'
 
 
+def line_link(label, css=None):
+    style = f' class="{css}"' if css else ""
+    return f'<a{style} href="{e(S["contact"]["lineUrl"])}" rel="noopener">{e(label)}</a>'
+
+
 def footer():
     sns = "".join(f'<li><a href="{e(s["url"])}" rel="noopener">Instagram {e(s["handle"])}</a></li>' for s in S["social"])
     rel = "".join(f'<li><a href="{e(r["url"])}" rel="noopener">{e(r["label"])}</a></li>' for r in S["related"])
@@ -160,7 +165,7 @@ def footer():
 <div><h2>Products</h2><ul>{prods}<li><a href="{BASE}cart/">Cart</a></li></ul></div>
 <div><h2>Space / Research</h2><ul><li><a href="{BASE}food/">Food</a></li><li><a href="{BASE}space/">Scent</a></li><li><a href="{BASE}space/sound/">Sound</a></li><li><a href="{BASE}space/popup/">Pop-up</a></li><li><a href="{BASE}research/">Research</a></li><li><a href="{BASE}research/body/">Body Research</a></li><li><a href="{BASE}activities/">Activities</a></li><li><a href="{BASE}activities/#stockists">Stockists</a></li></ul></div>
 <div><h2>Business</h2><ul><li><a href="{BASE}business/wholesale/">Wholesale</a></li><li><a href="{BASE}business/oem/">OEM</a></li><li><a href="{BASE}business/collaboration/">Collaboration</a></li><li><a href="{BASE}business/web/">Web / E-Commerce</a></li><li><a href="{BASE}about/">About</a></li><li><a href="{BASE}contact/">Contact</a></li></ul></div>
-<div><h2>Follow</h2><ul>{sns}{rel}</ul></div>
+<div><h2>Follow</h2><ul><li>{line_link("LINEで問い合わせる")}</li>{sns}{rel}</ul></div>
 </div>
 <nav class="legal" aria-label="規約・表記">{legal}</nav>
 <p class="copy">&copy; saw {YEAR}</p>
@@ -441,7 +446,7 @@ def build_home():
 </div></div></section>
 
 <section class="sec paper" id="follow"><div class="wrap split">
-<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">商品や活動についてのご相談はメールまたはフォームから。</p><div class="hero-cta"><a class="btn" href="{BASE}contact/">Contact</a></div></div>
+<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">商品や活動についてのご相談は公式LINEまたはメールから。</p><div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="btn ghost" href="{BASE}contact/">メールで問い合わせる</a></div></div>
 <div class="sns">{sns}</div>
 </div></section>
 """
@@ -766,7 +771,9 @@ def build_contact():
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
-<div><span class="kicker">CONTACT</span><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
+<div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
+<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}</div>
+<p class="note">公式アカウントを友だち追加して、メッセージを送ってください。</p>
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
 <div class="sns" style="margin-top:20px">{sns}</div></div>
 <form class="form" data-contact>
