@@ -85,6 +85,27 @@ class SawPreview(unittest.TestCase):
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 
+    def test_site_navigation_and_plant_collaboration(self):
+        home = (SAW / "index.html").read_text()
+        drawer = home.split('class="drawer"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(re.findall(r'href="/saw/([^"]+)"', drawer),
+                         ["products/", "activities/", "business/", "food/", "contact/"])
+        self.assertLess(home.index('id="explore"'), home.index('id="senses"'))
+        about = (SAW / "about/index.html").read_text()
+        for brand in ("saw", "saww", "sawww", "sou"):
+            self.assertIn(f'id="brand-{brand}"', about)
+        self.assertIn("現在は原料がなく、製造は終了", about)
+        collab = (SAW / "business/collaboration/index.html").read_text()
+        self.assertIn('id="plant-partners"', collab)
+        self.assertIn('href="/saw/contact/?type=plant+%2F+local"', collab)
+        self.assertIn('https://www.instagram.com/p/DSWfdEjDz5f/embed/', collab)
+        space = (SAW / "space/index.html").read_text()
+        self.assertIn("店舗・サロン（sawの香り）</th><td>¥50,000〜／年", space)
+        self.assertIn("店舗・サロン（オリジナルの香り）</th><td>¥80,000〜／年", space)
+        for page in (home, (SAW / "space/sound/index.html").read_text()):
+            self.assertIn('src="/assets/icon-site.svg"', page)
+            self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', page)
+
     def test_home_instagram_rail_contains_all_confirmed_posts(self):
         home = (SAW / "index.html").read_text()
         section = home.split('<section class="sec" id="activities">', 1)[1].split("</section>", 1)[0]

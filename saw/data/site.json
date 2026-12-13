@@ -6,6 +6,20 @@
   "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
   "homeIntro": "植物から香りをつくる。自然のかたちを手がかりに、音や食、身体の感覚へつなげていく。",
   "featuredProducts": ["yadom-14", "perfume-03"],
+  "brandSites": [
+    {"id": "saw", "name": "saw", "focus": "植物・香り・食", "path": ""},
+    {"id": "saww", "name": "saww", "focus": "音・音楽制作", "url": "https://sawwaudio.github.io/",
+     "work": {"title": "DAWW", "url": "https://sawwaudio.github.io/daww/"}},
+    {"id": "sawww", "name": "sawww", "focus": "美術・映像",
+     "work": {"title": "AXIOM VISION", "url": "https://sawwaudio.github.io/axiom-vision/"}},
+    {"id": "sou", "name": "颯", "focus": "身体感覚",
+     "work": {"title": "身体感覚の研究", "path": "research/body/"}}
+  ],
+  "plantCollaboration": {
+    "title": "植物の原料・精油づくりの協業募集",
+    "text": "植物の香りを活かした商品を一緒につくる農家さん、植物原料を扱う方、精油をつくる方を募集しています。栽培している植物や、抽出に使える素材について、まずはお話を聞かせてください。",
+    "contactType": "plant / local"
+  },
   "food": {
     "title": "スパイスカリー",
     "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
@@ -97,6 +111,7 @@
     "summary": "クラシックの名曲を、実際に録音された楽器の音で鳴らし、編曲できるブラウザーアプリ。",
     "description": "著作権の切れたクラシックの楽譜を開き、弦楽器やピアノなどの実録音で演奏できます。音や編成を変えたり、エフェクトを重ねたりして、自分の解釈で曲をつくれます。",
     "url": "https://sawwaudio.github.io/sound-archeology/home.html",
+    "logo": "/saw/assets/sound/ssa-logo.svg",
     "instagram": {
       "handle": "@saww_sound_archeology",
       "url": "https://www.instagram.com/saww_sound_archeology/"
@@ -259,7 +274,7 @@
       "title": "伊予柑 Yadom",
       "kind": "Plant / Local",
       "area": "product",
-      "text": "愛媛の伊予柑農家トモミさんが農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにした1年限りのプロジェクト。",
+      "text": "愛媛の伊予柑農家トモミさんが農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにした1年限りのプロジェクト。現在は原料がなく、製造は終了しています。",
       "links": [
         {
           "label": "Instagram",
@@ -274,6 +289,10 @@
       "area": "product",
       "text": "sawとともに生まれたヤードムのブランド。",
       "links": [
+        {
+          "label": "Oh!yadomの制作事例を見る",
+          "url": "https://www.instagram.com/p/DSWfdEjDz5f/"
+        },
         {
           "label": "Instagram",
           "url": "https://www.instagram.com/oh_yadom/"
@@ -365,11 +384,11 @@
     },
     {
       "label": "店舗・サロン（sawの香り）",
-      "price": "¥30,000〜／年"
+      "price": "¥50,000〜／年"
     },
     {
       "label": "店舗・サロン（オリジナルの香り）",
-      "price": "¥50,000〜／年"
+      "price": "¥80,000〜／年"
     }
   ],
   "profile": {
