@@ -1,0 +1,16 @@
+{
+  "name": "saw-social-image-inbox",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": {"crons": ["*/30 * * * *"]},
+  "d1_databases": [
+    {
+      "binding": "MEDIA",
+      "database_name": "saw-social-images",
+      "database_id": "SET_D1_DATABASE_ID",
+      "migrations_dir": "./migrations"
+    }
+  ]
+}
