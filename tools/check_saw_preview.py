@@ -61,6 +61,28 @@ class SawPreview(unittest.TestCase):
         self.assertNotIn("予約・相談する", body)
         self.assertIn('name="robots" content="noindex,nofollow"', body)
 
+    def test_search_discovery(self):
+        urls = {item.text for path in (ROOT / "sitemap.xml", SAW / "sitemap.xml")
+                for item in ElementTree.parse(path).findall(".//{*}loc")}
+        for brand in build_saw.S["brandSites"]:
+            self.assertIn("https://sawwaudio.github.io" + brand["path"], urls)
+
+        def metadata(path):
+            html = (SAW / "research" / path / "index.html").read_text()
+            return json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])
+
+        articles = metadata("")["hasPart"]
+        self.assertCountEqual([a["url"] for a in articles],
+                              [PUBLIC_URL + "research/" + n["id"] + "/" for n in build_saw.S["plantNotes"]])
+        for note in build_saw.S["plantNotes"]:
+            article = metadata(note["id"])
+            self.assertEqual(article["@type"], "Article")
+            self.assertEqual(article["headline"], note["title"])
+            self.assertEqual(article["citation"][0]["url"], note["url"])
+            self.assertIn(article["mainEntityOfPage"], urls)
+            self.assertEqual(article["publisher"]["url"], PUBLIC_URL)
+            self.assertTrue((SAW / article["image"].removeprefix(PUBLIC_URL)).is_file())
+
     def test_github_pages_metadata(self):
         home = (SAW / "index.html").read_text()
         product = (SAW / "products/perfume/01/index.html").read_text()

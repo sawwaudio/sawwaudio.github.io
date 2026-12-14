@@ -86,11 +86,21 @@ NAV = [("products/", "Products", "香りを選ぶ"),
        ("contact/", "Contact", "お問い合わせ")]
 
 
-def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False):
+def structured_data(items):
+    return "".join('<script type="application/ld+json">' +
+                   json.dumps(item, ensure_ascii=False).replace("<", r"\u003c") + "</script>"
+                   for item in items)
+
+
+def publisher():
+    return {"@type": "Organization", "@id": CANONICAL + "#organization", "name": "saw", "url": CANONICAL}
+
+
+def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
     canon = CANONICAL + path
     full = title if title.startswith(("saw", "伊寿")) else f"{title} | saw"
     og_img = og_image or urljoin(CANONICAL, "assets/og.png")
-    ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
+    ld = structured_data(jsonld or [])
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
     return f"""<!doctype html>
 <html lang="ja">
@@ -109,7 +119,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}">
 <meta property="og:image" content="{e(og_img)}">
-<meta property="og:image:alt" content="saw | 植物は使える">
+<meta property="og:image:alt" content="{e(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -411,9 +421,10 @@ def build_home():
 <div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
 </a>""")
     official = next(social for social in S["social"] if social["id"] == "saw")
-    org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
-           "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
-    site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
+    org = {"@context": "https://schema.org", **publisher(), "description": brand["intro"],
+           "logo": CANONICAL + "assets/wordmark.webp", "slogan": S["tagline"],
+           "email": S["contact"]["email"], "sameAs": [official["url"]]}
+    site = {"@context": "https://schema.org", "@type": "WebSite", "publisher": publisher(), "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
     c = f"""<section class="hero brand-intro" aria-labelledby="home-title"><div class="wrap hero-grid">
 <div>
 {brand_intro(brand)}
@@ -449,7 +460,7 @@ def build_home():
 <div class="sns"><a href="{e(official["url"])}" rel="noopener"><span><b>Instagram</b><br>{e(official["handle"])}</span><span aria-hidden="true">↗</span></a></div>
 </div></section>
 """
-    page("", "saw | 嗅覚", brand["intro"], "", c, jsonld=[org, site])
+    page("", "saw | 嗅覚・ヤードム、香水、空間の香り演出", brand["intro"], "", c, jsonld=[org, site])
 
 
 def build_food():
@@ -535,7 +546,7 @@ def build_products():
 <section class="sec"><div class="wrap"><span class="kicker">PRODUCTS / {title}</span><h1 class="h-en">{title}</h1><p class="lead" style="margin-top:12px">{e(lead)}</p></div></section>
 <section class="sec"><div class="wrap">{grid(cat)}</div></section>
 {extra}"""
-        page(f"products/{cat}/", title.title(), desc, "products/", c)
+        page(f"products/{cat}/", ("ヤードム" if cat == "yadom" else "香水") + "一覧・" + title.title(), desc, "products/", c)
 
     for p in PRODUCTS:
         build_product(p)
@@ -644,7 +655,7 @@ def build_space():
         (f"{BASE}space/sound/", "音と香り", "香りと組み合わせて聴く DJ Mix。"),
         (f"{BASE}activities/", "活動実績", "出店や共同制作をたどる。"),
     ])
-    page("space/", "Scent for Space", "saw の香りによる空間演出。縛華外伝、MAVERICK、SONIC BOOM、WATERMELON などの実績と料金の目安。", "space/", c)
+    page("space/", "香りの空間演出・事例と料金", "saw の香りによる空間演出。縛華外伝、MAVERICK、SONIC BOOM、WATERMELON などの実績と料金の目安。", "space/", c)
 
     mixes = ""
     for m in S["mixes"]:
@@ -746,7 +757,19 @@ def plant_readings(notes):
 {neighbor(following, "next", "次の記事 →")}
 {neighbor(previous, "prev", "← 前の記事")}
 </nav></article>"""
-        page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
+        path = f"research/{key}/"
+        image = urljoin(CANONICAL, photo["src"])
+        article = {
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": note["title"], "description": note["paragraphs"][0],
+            "mainEntityOfPage": CANONICAL + path, "inLanguage": "ja",
+            "articleSection": categories[plant], "about": {"@type": "Thing", "name": note["name"]},
+            "publisher": publisher(), "image": image,
+            "citation": [{"@type": "ScholarlyArticle", "name": title, "url": url} for title, url in sources],
+        }
+        trail = crumbs_ld([("saw", BASE), ("研究", BASE + "research/"), (note["title"], None)])
+        page(path, f'{note["name"]}の研究｜{note["title"]}', note["paragraphs"][0], "research/", c,
+             og_type="article", og_image=image, og_alt=photo["alt"], jsonld=[article, trail])
     buttons, cards = [], []
     assigned = [key for group in S["plantGroups"] for key in group["plants"]]
     if sorted(assigned) != sorted(groups):
@@ -790,7 +813,12 @@ def build_research():
         (f"{BASE}activities/#iyokan", "伊予柑 Yadom", "伊予柑の果皮を活用した共同制作を読む。"),
         (f"{BASE}space/", "空間の香り", "香りを使った空間演出の事例へ。"),
     ])
-    page("research/", "Research", "saw の植物研究と商品開発。メンソール（TRPM8）、伊予柑 Yadomの制作と植物原料の協業。", "research/", c)
+    collection = {"@context": "https://schema.org", "@type": "CollectionPage",
+                  "name": "植物別の研究コラム", "url": CANONICAL + "research/", "inLanguage": "ja",
+                  "publisher": publisher(), "hasPart": [
+                      {"@type": "Article", "headline": n["title"], "url": urljoin(CANONICAL, reading_url(n))}
+                      for n in notes]}
+    page("research/", "植物と香りの研究コラム", f"メンソールの冷感からスパイスの調理まで、花・葉・根・実・スパイス・成分の研究を写真と参考文献付きで紹介。全{len(notes)}本。", "research/", c, jsonld=[collection])
 
     b = S["body"]
     c = f"""{crumbs([("Home", BASE), ("Research", BASE + "research/"), ("Body Research", None)])}
@@ -820,7 +848,7 @@ def build_about():
     pr = S["profile"]
     hist = "".join(f"<dt>{e(y)}</dt><dd>{e(t)}</dd>" for y, t in pr["history"])
     person = {"@context": "https://schema.org", "@type": "Person", "name": pr["name"], "alternateName": pr["nameEn"], "jobTitle": pr["role"],
-              "worksFor": {"@type": "Organization", "name": "saw"}, "sameAs": ["https://www.instagram.com/souta_shinozaki/"]}
+              "worksFor": publisher(), "sameAs": ["https://www.instagram.com/souta_shinozaki/"]}
     c = f"""{crumbs([("Home", BASE), ("About", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">saw — Brand Introduction</span><h1 class="h-ja">{e(S["tagline"])}</h1>
 <div class="intro-text" data-nosnippet>{prose(S["brandIntroduction"])}<a href="/yu/#policy">対面・卸売での取り扱いについて →</a></div></div></section>
@@ -1053,13 +1081,19 @@ def build_brand_roots():
 {media[key] if key in media else sense_plate(key)}
 </div></section>"""
         sections += saww_sections() if key == "saww" else {"sawww": visual, "sou": body, "yu": play}[key]
+        topics = {"saww": "DJ・即興演奏・音響生成と出演予定", "sawww": "映像・絵・ウェブとロゴのデザイン",
+                  "sou": "伊豆の国市のマッサージとヨガ", "yu": "Serenaとプライベートツアー"}
+        title = f'{brand["name"]} | {brand["focus"]}・{topics[key]}'
+        metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
+                    "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
         script = {"saww": "saww.js?v=36", "sawww": "portfolio.js"}.get(key, "plate.js")
         scripts = f'<script src="{BASE}assets/{script}" defer></script>'
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(brand["name"])} | {e(brand["focus"])}</title>
+<title>{e(title)}</title>
+{structured_data([metadata])}
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
