@@ -4,6 +4,7 @@
    sawは白・緑・紙色（商品画の地色）。音の章ではsawwの配色とつなぐ。 */
 @font-face{font-family:"Anton";src:url(anton-latin.woff2) format("woff2");font-display:swap;font-weight:400}
 :root{
+ --intro-start:clamp(72px,7vw,108px);--home-toolbar:56px;
  --g:#138218;--g2:#0d5f11;--g3:#0a4a0d;--g-soft:#eef6ee;--g-line:rgba(19,130,24,.3);
  --ink:#0f1410;--sub:#4b544d;--dim:#7d867f;--line:#e5e8e2;--line2:#cfd5cc;--bg:#fff;--bg2:#f5f7f2;--paper:#f7f3ea;--paper2:#efe9db;
  --night:#07090a;--night-panel:#111816;--cream:#f4efe3;--cream-sub:rgba(244,239,227,.7);--cream-dim:rgba(244,239,227,.46);--cream-line:rgba(244,239,227,.13);--gold:#e8c37a;
@@ -613,7 +614,15 @@ html:has(.taste){scroll-padding-top:0}
 /* Sense editions */
 .brand-language{position:relative;z-index:12}
 .brand-language .language-picker{position:absolute;right:var(--pad);top:12px}
-.brand-root .brand-intro{padding-top:clamp(72px,7vw,108px)}
+.brand-root .brand-intro{padding-top:var(--intro-start)}
+/* Measure all three wordmarks from the category bar, including the shop toolbar and its border. */
+.hd[data-home] .wrap{min-height:var(--home-toolbar)}
+.hero.brand-intro{padding-top:calc(var(--intro-start) - var(--home-toolbar) - 1px)}
+.hero.brand-intro .hero-grid,:is(.brand-root-saww,.brand-root-sawww) .brand-intro .split{align-items:start}
+.hero-motto{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:22px 0 0;color:var(--g);line-height:1.4}
+.hero-motto span{font:750 11px/1.5 var(--ui);letter-spacing:.16em}
+.hero-motto strong{border-left:1px solid var(--g-line);padding-left:14px;font-size:14px;letter-spacing:.06em}
+.hero-motto+.hero-cta{margin-top:24px}
 .brand-root-yu .brand-language{--ink:#fff4e8;--bg:#302032;--bg2:#553b50;--line2:#846c80;--sub:#ebdae6}
 .brand-root-sou .brand-intro h1,.brand-root-yu .foot-name{font:500 clamp(78px,10vw,134px)/1.1 "Yu Mincho",serif}
 .brand-root-yu .foot-name{font-size:42px}

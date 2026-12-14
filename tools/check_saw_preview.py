@@ -99,7 +99,8 @@ class SawPreview(unittest.TestCase):
         for key, sense in (("saw", "嗅覚"), ("saww", "聴覚"), ("sawww", "視覚")):
             self.assertRegex(pages[key], rf'<h1[^>]*class="h-en">{key}</h1>\s*<h2>{sense}</h2>\s*<p class="lead">')
         intro = pages["saw"].split('id="home-title"', 1)[1].split("</p>", 1)[0]
-        for word in ("6年", "神経科学", "精油"):
+        self.assertIn('<p class="hero-motto"><span lang="en">PLANTS ARE USEFUL.</span><strong>植物は使える</strong>', pages["saw"])
+        for word in ("香りと脳", "神経科学", "植物の精油を調合して、"):
             self.assertIn(word, intro)
         taste = pages["saw/food"]
         for member in build_saw.S["food"]["members"]:
