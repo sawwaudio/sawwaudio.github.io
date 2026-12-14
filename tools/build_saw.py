@@ -113,7 +113,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=36">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=40">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -140,7 +140,7 @@ def header(active, path):
     cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"{cart_current}><span>Cart</span><b data-cart-count hidden>0</b></a>'
     staging = ('<div class="staging">検証用プレビューです。現在の公式サイトは <a href="https://saw-saww-official.com/">saw-saww-official.com</a>。</div>' if STAGING else "")
     return f"""{staging}{strip_nav("saw")}{categories("saw", BASE + path)}
-<header class="hd"><div class="wrap">
+<header class="hd"{" data-home" if not path else ""}><div class="wrap">
 {wordmark()}
 <nav class="nav" aria-label="サイト内メニュー">{nav_links()}</nav>
 <details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="サイト内メニュー">{nav_links(show_description=True)}</nav></details>
@@ -417,6 +417,7 @@ def build_home():
     c = f"""<section class="hero brand-intro" aria-labelledby="home-title"><div class="wrap hero-grid">
 <div>
 {brand_intro(brand)}
+<p class="hero-motto"><span lang="en">{e(S["taglineEn"])}</span><strong>{e(S["tagline"])}</strong></p>
 <div class="hero-cta"><a class="btn" href="#explore">香りを選ぶ</a><a class="hero-secondary" href="{BASE}space/">空間の香り <span aria-hidden="true">↗</span></a></div>
 </div>
 <nav class="specimen" aria-label="香りのシリーズ">{"".join(featured)}</nav>
@@ -1042,7 +1043,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=37">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=40">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
