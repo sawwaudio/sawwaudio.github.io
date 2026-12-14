@@ -170,6 +170,19 @@ class SawPreview(unittest.TestCase):
                 self.assertIn(f'https://www.instagram.com/p/{post}/embed/', card)
                 self.assertIn(f'<h3>{title}</h3>', card)
 
+    def test_scent_guide_and_contact_routes(self):
+        home = (SAW / "index.html").read_text()
+        for key in PRICES:
+            panel = home.split(f'id="scent-{key}"', 1)[1].split("</article>", 1)[0]
+            self.assertIn('<div class="scent-art"><img ', panel)
+            self.assertIn(f'href="/saw/products/{key.replace("-", "/")}/"', panel)
+        self.assertIn('href="/saw/contact/#inquiry"', home)
+        contact = (SAW / "contact/index.html").read_text()
+        self.assertIn('id="inquiry"', contact)
+        email = build_saw.S["contact"]["email"]
+        self.assertIn(f'href="mailto:{email}"', contact)
+        self.assertIn(email, (SAW / "assets/catalog.js").read_text())
+
     def test_official_line_contact(self):
         line_url = build_saw.S["contact"]["lineUrl"]
         button = f'<a class="btn" href="{line_url}" rel="noopener">LINEで問い合わせる</a>'

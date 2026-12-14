@@ -285,7 +285,7 @@ def scent_explorer():
         mixes = [mix for mix in S["mixes"] if key in mix["pairs"]]
         mix_links = "".join(f'<a href="{BASE}space/sound/#{e(mix["id"])}">この香りに合わせたMix · {e(mix["title"])}</a>' for mix in mixes)
         panels.append(f"""<article class="scent-panel" id="scent-{key}">
-<div class="scent-number" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true">{e(product["sku"])}</div>
+<div class="scent-art">{visual(product)}</div>
 <div class="scent-copy">
 <p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
 <h3>{e(name)}</h3>
@@ -296,6 +296,8 @@ def scent_explorer():
 <a class="btn" href="{purl(product)}" aria-label="{label} の詳細を見る">詳しく見る <span aria-hidden="true">↗</span></a></div>
 {f'<div class="scent-mixes">{mix_links}</div>' if mix_links else ""}
 </div></article>""")
+        if index == 0 or product["category"] != PRODUCTS[index - 1]["category"]:
+            tabs.append(f'<span class="scent-group" aria-hidden="true">{e(product["category"])}</span>')
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
@@ -452,7 +454,7 @@ def build_home():
 
 <section class="sec paper" id="follow"><div class="wrap split">
 <div><h2 class="h2">お問い合わせ</h2>
-<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="{BASE}contact/">メールで問い合わせる <span aria-hidden="true">↗</span></a></div></div>
+<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="{BASE}contact/#inquiry">メールで問い合わせる <span aria-hidden="true">↗</span></a></div></div>
 <div class="sns"><a href="{e(official["url"])}" rel="noopener"><span><b>Instagram</b><br>{e(official["handle"])}</span><span aria-hidden="true">↗</span></a></div>
 </div></section>
 """
@@ -692,7 +694,7 @@ def build_activities():
     nav = toc([(f"g-{k}", n) for k, _, n in groups] + [("dj", "DJ・音楽"), ("stockists", "取扱店")])
     c = f"""{crumbs([("Home", BASE), ("Activities", None)])}
 <section class="page-hd"><div class="wrap"><h1 class="h-en">ACTIVITIES</h1><p class="lead" style="margin-top:12px">出店、空間の香り、音楽、植物研究。sawの活動をテーマからたどれます。</p>
-<nav class="links" aria-label="活動をテーマから見る"><a href="{BASE}space/popup/">出店</a><a href="{BASE}space/">空間演出</a><a href="{BASE}space/sound/">音と香り</a><a href="{BASE}research/">植物研究</a><a href="{BASE}about/">sawについて</a></nav></div></section>
+<nav class="links" aria-label="活動をテーマから見る"><a href="/saww/#schedule">出店・DJ予定</a><a href="{BASE}space/popup/">出店</a><a href="{BASE}space/">空間演出</a><a href="{BASE}space/sound/">音と香り</a><a href="{BASE}research/">植物研究</a><a href="{BASE}about/">sawについて</a></nav></div></section>
 {nav}
 {secs}
 <section class="sec" id="dj"><div class="wrap"><h2 class="h2">DJ・音楽</h2><div class="mini-grid">{mixes}</div></div></section>
@@ -792,7 +794,7 @@ def saww_sections(brand):
     return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
 <div><h1 class="h-en">saww</h1><h2>自然の音を録り、曲にする。</h2>
 <p class="lead">{e(brand["intro"])}</p>
-<div class="hero-cta"><a class="btn" href="#schedule">出店・DJ予定</a><a class="btn ghost" href="#apps">音をつくるアプリ</a></div></div>
+<div class="hero-cta"><a class="btn" href="#schedule">出店・DJ予定</a><a class="hero-secondary" href="#apps">制作アプリ ↓</a><a class="hero-secondary" href="#mixes">DJ Mix ↓</a></div></div>
 <figure><img src="/assets/daw-wide.webp" alt="saww audio ecosystemのトラック編集画面" width="1440" height="900" decoding="async"><figcaption>saww audio ecosystem</figcaption></figure>
 </div></section>
 {saww_schedule()}
@@ -807,10 +809,11 @@ def saww_sections(brand):
 
 def build_brand_roots():
     visual = f"""<section class="sec soft"><div class="wrap split top">
+{featured_film()}
 <div><h2 class="h2">絵とドローイング</h2><p class="lead">形や色の変化を、絵画やドローイングで扱う。</p>
 <h2 class="h2 brand-work-title">AXIOM VISION</h2><p>鳴らしている音に反応して、動く形をつくる映像アプリ。</p>
 <div class="links"><a href="/axiom-vision/">AXIOM VISION公式サイト</a></div></div>
-{featured_film()}</div></section>"""
+</div></section>"""
     for brand in S["brandSites"]:
         key = brand["id"]
         if key == "saw":
@@ -890,7 +893,7 @@ def build_business():
     iyokan_link = (f'<div class="links"><a href="{e(iyokan_post)}">生産者のInstagram投稿</a></div>'
                    if iyokan_post else "")
     c = f"""{crumbs([("Home", BASE), ("Business", BASE + "business/"), ("Collaboration", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">BUSINESS / COLLABORATION</span><h1 class="h-en">COLLABORATION</h1><p class="lead" style="margin-top:12px">アーティストやブランドの世界観から香りと商品をつくる。地域で育った植物から商品をつくる。</p></div></section>
+<section class="sec"><div class="wrap"><span class="kicker">BUSINESS / COLLABORATION</span><h1 class="h-ja">共同制作</h1><p class="lead" style="margin-top:12px">アーティストやブランドの世界観から香りと商品をつくる。地域で育った植物から商品をつくる。</p></div></section>
 <section class="sec"><div class="wrap"><h2 class="h2">これまでの共同制作</h2>{act_cards(collab)}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=artist%20%2F%20brand">共同制作を相談する</a></div></div></section>
 <section class="sec soft" id="plant-partners"><div class="wrap">
 <h2 class="h2">{e(partners["title"])}</h2>
@@ -931,11 +934,12 @@ def build_contact():
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
 <div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
-<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}</div>
-<p class="note">公式アカウントを友だち追加して、メッセージを送ってください。</p>
+<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="#inquiry">メールで相談する ↓</a></div>
+
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
 <div class="sns" style="margin-top:20px">{sns}</div><div class="links">{related}</div></div>
-<form class="form" data-contact>
+<form class="form" id="inquiry" data-contact>
+<h2 class="h2">メールで相談する</h2>
 <label>お名前<input name="name" autocomplete="name" required></label>
 <label>メールアドレス<input name="email" type="email" autocomplete="email" required></label>
 <label>ご依頼種別<select name="type">{opts}</select></label>
