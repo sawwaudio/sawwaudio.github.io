@@ -71,13 +71,14 @@ class SawPreview(unittest.TestCase):
 
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
-        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww")}
+        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "sou")}
         for brand, html in pages.items():
             self.assertIn(f'rel="canonical" href="{site}/{brand}/"', html)
             bar = html.split('class="appbar brand-switcher"', 1)[1].split("</nav>", 1)[0]
-            self.assertEqual(re.findall(r'href="([^"]+)"', bar), ["/saw/", "/saww/", "/sawww/"])
+            self.assertEqual(re.findall(r'href="([^"]+)"', bar), ["/saw/", "/saww/", "/sawww/", "/sou/"])
             self.assertIn(f'href="/{brand}/" aria-current=true', bar)
-            self.assertNotIn("颯", bar)
+            for label in ("嗅覚", "聴覚", "視覚", "触覚"):
+                self.assertIn(f"<span>{label}</span>", bar)
         ssa = build_saw.S["soundArcheology"]
         self.assertNotIn('class="sound-apps', pages["saw"])
         self.assertNotIn('aria-label="トップページの目次"', pages["saw"])
@@ -88,8 +89,17 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'href="{ssa["instagram"]["url"]}">Instagram', music)
         self.assertIn('src="/assets/icon-site.svg"', music)
         self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', music)
+        apps = music.split('class="appbar saww-appbar"', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(re.findall(r"<b>([^<]+)</b>", apps), ["saw", "SAE", "SSA", "DAWW", "AXIOM VISION"])
+        self.assertIn('href="https://www.instagram.com/saw___official/"', music)
+        for entry in build_saw.S["sawwSchedule"]:
+            self.assertIn(f'data-event-end="{entry["endsAt"]}"', music)
+            self.assertIn(f'src="{entry["post"]}embed/"', music)
+        for post in build_saw.S["sawwInstagram"]:
+            self.assertIn(f'src="{post["url"]}embed/"', music)
         self.assertIn('href="/axiom-vision/">AXIOM VISION公式サイト', pages["sawww"])
         self.assertIn('src="/assets/v/humpback.mp4"', pages["sawww"])
+        self.assertIn('<h1 class="h-ja">颯</h1>', pages["sou"])
         archive = (SAW / "space/sound/index.html").read_text()
         self.assertIn('id="sound-archeology" href="/saww/#sound-archeology"', archive)
 
@@ -114,6 +124,10 @@ class SawPreview(unittest.TestCase):
         self.assertIn('id="plant-partners"', collab)
         self.assertIn('href="/saw/contact/?type=plant+%2F+local"', collab)
         self.assertIn('https://www.instagram.com/p/DSWfdEjDz5f/embed/', collab)
+        partners = collab.split('id="plant-partners"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('伊予柑 Yadom', partners)
+        self.assertIn('製造は終了しています', partners)
+        self.assertIn('https://www.instagram.com/p/DFMG1TaTMp4/embed/', partners)
         space = (SAW / "space/index.html").read_text()
         self.assertIn("店舗・サロン（sawの香り）</th><td>¥50,000〜／年", space)
         self.assertIn("店舗・サロン（オリジナルの香り）</th><td>¥80,000〜／年", space)
