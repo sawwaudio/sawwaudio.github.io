@@ -96,6 +96,11 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="/{brand}/" aria-current="true"', bars[0])
             for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚", "第六感"):
                 self.assertIn(f"<span>{label}</span>", bars[0])
+        for key, sense in (("saw", "嗅覚"), ("saww", "聴覚"), ("sawww", "視覚")):
+            self.assertRegex(pages[key], rf'<h1[^>]*class="h-en">{key}</h1>\s*<h2>{sense}</h2>\s*<p class="lead">')
+        intro = pages["saw"].split('id="home-title"', 1)[1].split("</p>", 1)[0]
+        for word in ("6年", "神経科学", "精油"):
+            self.assertIn(word, intro)
         taste = pages["saw/food"]
         for member in build_saw.S["food"]["members"]:
             self.assertIn(member["url"], taste)
