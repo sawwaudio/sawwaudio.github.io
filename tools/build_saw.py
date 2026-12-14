@@ -461,9 +461,10 @@ def build_food():
 <section class="taste-field" id="farm">
 <div class="taste-language"><span data-saw-language hidden></span></div>
 <img src="{BASE}assets/izu-field.webp" alt="" width="1792" height="1088" fetchpriority="high">
-<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1></div>
+<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
+<div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
-<section class="wrap taste-intro"><h2>伊豆で、自然農にふれる。</h2>
+<section class="wrap taste-intro"><div><span class="kicker">Izu / Farm</span><h2>伊豆で、自然農にふれる。</h2></div>
 <p class="lead">{e(food["description"])}</p></section>
 <section id="box" class="taste-box"><div class="wrap split">
 <img src="{BASE}assets/izu-box.webp" alt="季節の野菜を詰め合わせたイメージ" width="992" height="1248" loading="lazy">
@@ -471,8 +472,13 @@ def build_food():
 <p class="lead">{e(food["box"])}</p>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=food#inquiry">野菜BOXについて聞く</a></div>
 </div></div></section>
-<section class="wrap taste-intro" id="curry"><h2>伊豆野菜のカレー研究</h2>
-<p class="lead">{e(food["curry"])}</p></section>
+<section id="curry"><div class="wrap taste-intro"><div><span class="kicker">Izu / Kitchen</span><h2>伊豆野菜のカレー研究</h2>
+<p class="lead">{e(food["curry"])}</p></div><div class="tasting">
+<h3>ひと皿を味わう、三つの問い</h3>
+<details open><summary>01　香り</summary><p>ひと口目の前に、立ちのぼる湯気を感じてみる。先に届くのは野菜の青い香り？　それともスパイス？</p></details>
+<details><summary>02　甘み</summary><p>野菜だけをひと口。次はカレーと一緒に。甘みがいちばんはっきりするのは、どの瞬間だろう。</p></details>
+<details><summary>03　余韻</summary><p>スプーンを置いて、鼻からゆっくり息を吐く。最後に残る香りは、最初と同じだろうか。</p></details>
+<a class="hero-secondary" href="{BASE}research/clove/">スパイスを読む　クローブ →</a></div></div></section>
 </main>
 {brand_footer("taste", members)}
 {strip_nav("taste", bottom=True)}
@@ -865,19 +871,43 @@ def saww_sections(brand):
 {saww_schedule()}"""
 
 
+def sense_plate(key):
+    """Two etched line studies. Static first frame also works without JS."""
+    if key == "sou":
+        curves = "".join(
+            f'<ellipse rx="{34+i*5}" ry="{45+i*6}" transform="rotate({i*1.6:g})"/>'
+            for i in range(28)
+        )
+        drawing = f'<g transform="rotate(20)">{curves}</g><g class="moving">{curves}</g>'
+        label = "線の重なりを変える"
+    elif key == "yu":
+        curves = "".join(
+            f'<ellipse rx="173" ry="64" transform="rotate({i*5})"/>' for i in range(36)
+        )
+        drawing = f'{curves}<g class="moving" transform="rotate(2) scale(.82)">{curves}</g>'
+        label = "花の形を変える"
+    else:
+        return ""
+    return f'''<div class="plate" data-plate="{key}">
+<svg aria-hidden="true" viewBox="-215 -215 430 430" fill="none" stroke="currentColor" stroke-width=".95">{drawing}</svg>
+<label hidden>{label}<input type="range" min="0" max="100" value="50"></label></div>'''
+
+
 def build_brand_roots():
+    art = S["visual"]
     press = S["press"]
     touch = S["touch"]
     axiom = S["axiom"]
     yu = S["yu"]
     play = f"""<section id="serena" class="sec feature"><div class="wrap split top">
-<div><span class="kicker">Femcare Project</span><h2>{e(yu["project"])}</h2></div>
+<div><span class="kicker">Femcare Project　/　構想中</span><h2>{e(yu["project"])}</h2></div>
 <div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
-<section class="sec feature" id="policy"><div class="wrap split top"><h2>取り扱い方針</h2>
+<section class="sec feature" id="policy"><div class="wrap split top"><h2 data-nosnippet>CBD</h2>
 <p class="lead" data-nosnippet>{e(yu["policy"])}</p></div></section>"""
+    visual_demo = f'''<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>'''
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
-<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>
-<div><h2 class="h2">AXIOM VISION</h2><p class="lead">ヒグラシの声が、どんな線や色になるか。デモを再生して、音に合わせて形が変わる様子を見てください。</p>
+<h2 class="h2">AXIOM VISION</h2>
+<div><p class="lead">ヒグラシの声が、どんな線や色になるか。音に合わせて形が変わる様子を、ページ冒頭の映像で体験できます。</p>
 <div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
 </div></section>
 <section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
@@ -885,9 +915,15 @@ def build_brand_roots():
 {ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">創刊の投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
-<section class="sec feature"><div class="wrap split top">
-<div id="art"><h2 class="h2">Drawing</h2><p class="lead">絵画とドローイング。自然の中で見つけた形や色の変化を、線と面で描きます。</p></div>
-<div id="tour"><h2 class="h2">Tour</h2><p class="lead">準備中</p></div></div></section>"""
+<section class="sec feature" id="art"><div class="wrap split">
+{ig_tile(art["art"], "sawwwの絵")}
+<div><h2 class="h2">絵</h2><p class="lead">自然の中で見つけた形や色の変化を、線と面で描きます。</p>
+<div class="links"><a href="{e(art["art"])}">投稿を開く ↗</a><a href="{e(art["highlight"])}">絵のハイライトを見る ↗</a></div></div></div></section>
+<section class="sec feature soft" id="tour"><div class="wrap split rev">
+{ig_tile(art["fuji"], art["fujiTitle"])}
+<div><h2 class="h2">観光</h2>
+<a class="region" href="{e(art["fuji"])}"><strong>{e(art["fujiTitle"])}</strong><span>@fujiprivatetour ↗</span></a>
+<div class="region"><strong>{e(art["izuTitle"])}</strong><span>{e(art["izuStatus"])}</span></div></div></div></section>"""
     body = f"""<section class="sec feature" id="massage"><div class="wrap split">
 {ig_tile(touch["post"], "柔 — JU / SOFTNESS")}
 <div><span class="kicker">マッサージ / JU</span><h2 class="h2">硬さを知り、<wbr>柔らかさを探る。</h2>
@@ -908,14 +944,16 @@ def build_brand_roots():
             extra_nav = categories(key)
             scripts = f'<script src="{BASE}assets/saww.js" defer></script>'
         else:
-            sections = f"""<section class="sec brand-intro"><div class="wrap">
+            sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 <h1 class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
 <h2>{e(brand["focus"])}</h2>
 <p class="lead">{e(brand["intro"])}</p>
+</div>
+{sense_plate(key) if key != "sawww" else visual_demo}
 </div></section>"""
             sections += {"sawww": visual, "sou": body, "yu": play}[key]
             extra_nav = categories(key)
-            scripts = ""
+            scripts = f'<script src="{BASE}assets/plate.js" defer></script>' if key in ("sou", "yu") else ""
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -929,6 +967,8 @@ def build_brand_roots():
 </head><body class="brand-root brand-root-{e(key)}">
 <a class="skip" href="#main">本文へ移動</a>
 <header>{strip_nav(key)}{extra_nav}</header>
+<div class="wrap brand-language"><span data-saw-language hidden></span></div>
+<script src="/assets/language-menu.js" defer></script>
 <main id="main">{sections}</main>
 {brand_footer(key)}
 {strip_nav(key, bottom=True)}

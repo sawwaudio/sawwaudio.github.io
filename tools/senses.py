@@ -9,8 +9,8 @@ CATEGORIES = {
             ("/saw/space/", "空間演出"), ("/saw/research/", "研究")],
     "saww": [("#saww-audio-ecosystem", "SAE"), ("#sound-archeology", "SSA"), ("#daww", "DAWW"), ("#mixes", "DJ")],
     "taste": [("#farm", "伊豆の畑"), ("#curry", "カレー")],
-    "sawww": [("#axiom", "AXIOM VISION"), ("#press", "異常記録舎"), ("#art", "Drawing"), ("#tour", "Tour")],
-    "yu": [("#serena", "Serena"), ("#policy", "取り扱い方針")],
+    "sawww": [("#axiom", "AXIOM VISION"), ("#press", "異常記録舎"), ("#art", "絵"), ("#tour", "観光")],
+    "yu": [("#serena", "Serena"), ("#policy", "CBD")],
     "sou": [("#massage", "マッサージ"), ("#yoga", "Yoga")],
 }
 

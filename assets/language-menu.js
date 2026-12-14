@@ -11,7 +11,7 @@
   ];
   const canonical = document.querySelector('link[rel="canonical"]');
   const path = canonical ? new URL(canonical.href).pathname : location.pathname;
-  const isSaw = path.startsWith("/saw/");
+  const isSaw = slot.hasAttribute("data-saw-language");
   const translated = location.hostname === "sawwaudio-github-io.translate.goog";
   const source = isSaw ? "ja" : document.documentElement.lang.split("-")[0];
   const nativeLinks = [...slot.querySelectorAll("a[data-lsw]")];

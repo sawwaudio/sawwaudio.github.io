@@ -43,7 +43,7 @@ PAGES = [('index.html', 'ja', 'sae'), ('en/index.html', 'en', 'sae'), ('daww/ind
 def appbar(lang, cur):
     t = TX[lang]
     if cur == "axv":
-        labels = ("AXIOM VISION", "異常記録舎" if lang == "ja" else "The Anomaly Press", "Drawing", "Tour")
+        labels = ("AXIOM VISION", "異常記録舎" if lang == "ja" else "The Anomaly Press", "絵" if lang == "ja" else "Art", "観光" if lang == "ja" else "Sightseeing")
         targets = ("#axiom", "#press", "#art", "#tour")
         entries = [("axv" if i == 0 else target, label, "", "/sawww/" + target)
                    for i, (target, label) in enumerate(zip(targets, labels))]
