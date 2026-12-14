@@ -3,6 +3,17 @@
 > A free instrument app that lets you play real nature field recordings — birds, insects, frogs, whales, rain — like instruments, layered with real recorded instruments. Made in Japan by saw, an independent maker. Runs in the browser and as an app on Mac, Windows, iPhone and Android.
 > 本物の自然の録音（鳥・虫・カエル・クジラ・雨）を楽器のように鳴らし、実際に録音された楽器と重ねて曲にする、無料から使えるアプリ。日本の個人制作（屋号 saw）。
 
+## saw の公式ページ / Six senses
+
+- [saw・嗅覚](https://sawwaudio.github.io/saw/) — 植物の精油を使った[ヤードム](https://sawwaudio.github.io/saw/products/yadom/)と[香水](https://sawwaudio.github.io/saw/products/perfume/)、[空間の香り演出](https://sawwaudio.github.io/saw/space/)。
+- [植物別の研究コラム](https://sawwaudio.github.io/saw/research/) — 花・葉・根・実・スパイス・成分の研究を写真と参考文献付きで紹介。例として[メンソールと鼻の通り](https://sawwaudio.github.io/saw/research/menthol/)。各論文の結果は製品の効能を示すものではありません。
+- [saww・聴覚](https://sawwaudio.github.io/saww/) — DJ、即興演奏、音響生成、出演・出店予定。
+- [sawww・視覚](https://sawwaudio.github.io/sawww/) — AXIOM VISION、異常記録舎、絵、ウェブサイト・ロゴのデザイン。
+- [伊寿・味覚](https://sawwaudio.github.io/saw/food/) — 伊豆の畑とスパイスカレー。
+- [颯・触覚](https://sawwaudio.github.io/sou/) — 伊豆の国市でのマッサージ、訪問、ヨガ。
+- [遊・第六感](https://sawwaudio.github.io/yu/) — Serena、富士山周辺と伊豆の観光案内。
+- [sawの紹介と代表プロフィール](https://sawwaudio.github.io/saw/about/) · [お問い合わせ](https://sawwaudio.github.io/saw/contact/)
+
 ## Key facts
 - 165 real field recordings; 50 kinds of real recorded instruments (275 samples); 100 effect pedals; 6-channel looper.
 - No synthesized animal calls. Every recording is credited with who recorded it, where, and its license (CC0, public domain or CC BY; a few CC BY-SA recordings are used only inside the app, never in videos or live streams).

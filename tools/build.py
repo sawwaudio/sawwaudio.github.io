@@ -272,6 +272,8 @@ for ja,en in (('','en/'),('download/','en/download/')):
     for u in (ja,en):
         sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{FACTS["updated"]}</lastmod><xhtml:link rel="alternate" hreflang="ja" href="{SITE}{ja}"/><xhtml:link rel="alternate" hreflang="en" href="{SITE}{en}"/></url>')
 for u in ('audio-ecosystem/','audio-ecosystem/app.html','audio-ecosystem/credits.html','audio-ecosystem/privacy.html'):sm.append(f'<url><loc>{SITE}{u}</loc><lastmod>{FACTS["updated"]}</lastmod></url>')
+for path in ('saww/', 'sawww/', 'sou/', 'yu/'):
+    sm.append(f'<url><loc>{SITE}{path}</loc></url>')
 sm.append('</urlset>')
 open(os.path.join(ROOT,'sitemap.xml'),'w').write('\n'.join(sm)+'\n')
 print('built',list(out))
