@@ -12,11 +12,11 @@
      "intro": "選曲・即興演奏・音響生成。自然の音やリズム、音の質感と構造を手がかりに制作する。"},
     {"id": "sawww", "name": "sawww", "focus": "視覚", "path": "/sawww/",
      "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"},
-    {"id": "taste", "name": "saw", "focus": "味覚", "path": "/saw/food/"},
+    {"id": "taste", "name": "伊寿", "focus": "味覚", "path": "/saw/food/"},
     {"id": "sou", "name": "颯", "focus": "触覚", "path": "/sou/",
      "intro": "手のひらを重ねたときの温度。息を吐いたときの肩の位置。触れることと、動くことから、身体の小さな変化を探ります。"},
     {"id": "yu", "name": "遊", "focus": "第六感", "path": "/yu/",
-     "intro": "五感に「遊び」を加えると、第六感が目を覚ます。"}
+     "intro": "五感に遊びを加えると、第六感が目を覚ます。"}
   ],
   "yu": {
     "project": "Serena",
@@ -75,6 +75,13 @@
     "approach": "「柔」は、そうした日々の観察から生まれたテーマです。いま、どこに硬さを感じるか。身体を動かしたとき、その感覚はどう変わるか。手で触れながら、一つずつ確かめています。",
     "yoga": "ヨガのレッスンを担当するのはヒロさんです。受講を希望する方は、希望の曜日や時間帯、ヨガの経験を添えてご相談ください。日程や料金は個別にご案内します。"
   },
+  "plantGroups": [
+    {"name":"花", "plants":["lavender","rose","ylang"]},
+    {"name":"ハーブ・葉", "plants":["rosemary","lemongrass","tea-tree"]},
+    {"name":"柑橘", "plants":["bergamot","grapefruit"]},
+    {"name":"スパイス", "plants":["clove"]},
+    {"name":"香りの成分", "plants":["menthol"]}
+  ],
   "plantNotes": [
     {
       "id": "menthol",
@@ -276,7 +283,7 @@
   },
   "contact": {
     "email": "info@saw-saww-official.com",
-    "lineUrl": "https://lin.ee/pExTIH79",
+    "lineUrl": "https://lin.ee/Qe5cvtY",
     "phone": "080-2040-6846",
     "seller": "saw",
     "manager": "篠崎颯太",
@@ -398,19 +405,6 @@
   ],
   "activities": [
     {
-      "id": "day-trip",
-      "title": "Day Trip",
-      "kind": "Scent / Event",
-      "area": "scent",
-      "text": "中目黒のsolfaで開催されたDay Tripでの香り演出。爽やかな香りから始まり、時間に合わせて香りを変えていく「Scent Journey」。",
-      "links": [
-        {
-          "label": "Instagram",
-          "url": "https://www.instagram.com/p/DegB_AoTS3C/"
-        }
-      ]
-    },
-    {
       "id": "bakuka",
       "title": "縛華外伝",
       "kind": "Installation",
@@ -486,6 +480,19 @@
         {
           "label": "天岩戸の香りの投稿",
           "url": "https://www.instagram.com/p/DelxpWDRSV_/"
+        }
+      ]
+    },
+    {
+      "id": "day-trip",
+      "title": "Day Trip",
+      "kind": "Scent / Event",
+      "area": "scent",
+      "text": "中目黒のsolfaで開催されたDay Tripでの香り演出。爽やかな香りから始まり、時間に合わせて香りを変えていく「Scent Journey」。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DegB_AoTS3C/"
         }
       ]
     },
@@ -712,7 +719,7 @@
         "東京理科大学 応用生物科学科 卒業"
       ],
       [
-        "2021",
+        "2022",
         "東京大学大学院 新領域創成科学研究科 修士論文特別奨励賞"
       ],
       [

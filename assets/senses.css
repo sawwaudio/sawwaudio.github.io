@@ -19,3 +19,6 @@ nav.sense-categories a{flex:auto;padding:0 5px}
  nav.senses span{font-size:clamp(9px,2.7vw,11px)}
  html:not(:lang(ja)) nav.senses span{white-space:normal;text-align:center;overflow-wrap:anywhere}
 }
+@media(max-width:760px){
+ nav.sense-categories:has(a[href="#mixes"]) a{flex:1 1 0}
+}
