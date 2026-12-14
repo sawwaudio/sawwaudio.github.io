@@ -79,6 +79,10 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="/{brand}/" aria-current=true', bar)
             for label in ("嗅覚", "聴覚", "視覚", "触覚"):
                 self.assertIn(f"<span>{label}</span>", bar)
+            footer = html.split('aria-label="ほかのブランド"', 1)[1].split("</nav>", 1)[0]
+            self.assertEqual(re.findall(r'href="([^"]+)"', footer), [
+                f"/{other}/" for other in pages if other != brand
+            ])
         ssa = build_saw.S["soundArcheology"]
         self.assertNotIn('class="sound-apps', pages["saw"])
         self.assertNotIn('aria-label="トップページの目次"', pages["saw"])
@@ -116,7 +120,17 @@ class SawPreview(unittest.TestCase):
         drawer = home.split('class="drawer"', 1)[1].split("</nav>", 1)[0]
         self.assertEqual(re.findall(r'href="/saw/([^"]+)"', drawer),
                          ["products/", "activities/", "business/", "food/", "contact/"])
-        self.assertLess(home.index('id="explore"'), home.index('id="activities"'))
+        self.assertLess(home.index('id="explore"'), home.index('id="business"'))
+        self.assertLess(home.index('id="business"'), home.index('id="activities"'))
+        self.assertIn('href="/saww/#schedule">出店・DJ予定', home)
+        for path, section in (
+            ("products/yadom/13", "products"),
+            ("business/collaboration", "business"),
+            ("space/sound", "activities"),
+        ):
+            page = (SAW / path / "index.html").read_text()
+            self.assertIn(f'href="/saw/{section}/" data-current-section', page)
+
         about = (SAW / "about/index.html").read_text()
         self.assertIn('id="brands"', about)
         self.assertIn("現在は原料がなく、製造は終了", about)

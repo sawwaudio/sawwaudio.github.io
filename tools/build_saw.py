@@ -121,16 +121,28 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 """
 
 
-def header(active):
-    links = "".join(f'<a href="{BASE}{u}"{" aria-current=page" if active == u else ""}>{en}</a>' for u, en, _ in NAV)
-    drawer = "".join(f'<a href="{BASE}{u}"{" aria-current=page" if active == u else ""}>{en}<small>{ja}</small></a>' for u, en, ja in NAV)
-    cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"><span>Cart</span><b data-cart-count hidden>0</b></a>'
+def header(active, path):
+    if active == "space/":
+        active = "business/" if path == "space/" else "activities/"
+    elif active in ("research/", "about/"):
+        active = "activities/"
+
+    def nav_links(show_description=False):
+        items = []
+        for url, english, japanese in NAV:
+            current = ' aria-current="page"' if path == url else ' data-current-section' if active == url else ""
+            description = f"<small>{e(japanese)}</small>" if show_description else ""
+            items.append(f'<a href="{BASE}{url}"{current}><span>{e(english)}</span>{description}</a>')
+        return "".join(items)
+
+    cart_current = ' aria-current="page"' if path == "cart/" else ""
+    cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"{cart_current}><span>Cart</span><b data-cart-count hidden>0</b></a>'
     staging = ('<div class="staging">検証用プレビューです。現在の公式サイトは <a href="https://saw-saww-official.com/">saw-saww-official.com</a>。</div>' if STAGING else "")
     return f"""{staging}{appbar()}
 <header class="hd"><div class="wrap">
 {wordmark()}
-<nav class="nav" aria-label="メイン">{links}</nav>
-<details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="メニュー">{drawer}</nav></details>
+<nav class="nav" aria-label="サイト内メニュー">{nav_links()}</nav>
+<details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="サイト内メニュー">{nav_links(show_description=True)}</nav></details>
 {cart}
 <span data-saw-language hidden></span>
 </div></header>
@@ -151,6 +163,13 @@ def brand_overview():
     return f'<section class="sec soft" id="brands"><div class="wrap"><h2 class="h2">ブランド</h2><div class="next-grid">{cards}</div></div></section>'
 
 
+def brand_footer_links(active):
+    return '<nav class="brand-footer-links" aria-label="ほかのブランド">' + "".join(
+        f'<a href="{e(b["path"])}"><b>{e(b["name"])}</b> <span>{e(b["focus"])}</span></a>'
+        for b in S["brandSites"] if b["id"] != active
+    ) + "</nav>"
+
+
 def line_link(label, css=None):
     style = f' class="{css}"' if css else ""
     return f'<a{style} href="{e(S["contact"]["lineUrl"])}" rel="noopener">{e(label)}</a>'
@@ -166,19 +185,18 @@ def sound_app_mark(src, ssa=False):
 
 
 def footer():
-    sns = "".join(f'<li><a href="{e(s["url"])}" rel="noopener">Instagram {e(s["handle"])}</a></li>' for s in S["social"])
-    rel = "".join(f'<li><a href="{e(r["url"])}" rel="noopener">{e(r["label"])}</a></li>' for r in S["related"])
+    official = next(s for s in S["social"] if s["id"] == "saw")
     prods = "".join(f'<li><a href="{BASE}products/{c}/">{n}</a></li>' for c, n in (("yadom", "Yadom Premium"), ("perfume", "Perfume")))
     legal = "".join(f'<a href="{BASE}legal/{k}/">{v}</a>' for k, v in LEGAL_TITLES.items())
     return f"""</main>
 <footer class="ft"><div class="wrap">
 <div class="cols">
-<div>{wordmark()}<p>{e(S["tagline"])}<br><span class="en" style="font-size:14px">{e(S["taglineEn"])}</span></p></div>
-<div><h2>Products</h2><ul>{prods}<li><a href="{BASE}cart/">Cart</a></li></ul></div>
-<div><h2>Activities</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}space/sound/">音と香り</a></li><li><a href="{BASE}research/">植物研究</a></li><li><a href="{BASE}about/">sawについて</a></li></ul></div>
-<div><h2>Work with saw</h2><ul><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}food/">Food</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li></ul></div>
-<div><h2>Follow</h2><ul><li>{line_link("LINEで問い合わせる")}</li>{sns}{rel}</ul></div>
+<div>{wordmark()}<p>{e(S["tagline"])}</p></div>
+<div><h2>香りを選ぶ</h2><ul>{prods}<li><a href="{BASE}cart/">カート</a></li></ul></div>
+<div><h2>sawを知る</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}research/">植物研究</a></li><li><a href="{BASE}about/">sawについて</a></li><li><a href="{BASE}food/">Food</a></li></ul></div>
+<div><h2>相談する</h2><ul><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li><li>{line_link("LINEで問い合わせる")}</li><li><a href="{e(official["url"])}" rel="noopener">Instagram</a></li></ul></div>
 </div>
+{brand_footer_links("saw")}
 <nav class="legal" aria-label="規約・表記">{legal}</nav>
 <p class="copy">&copy; saw {YEAR}</p>
 </div></footer>
@@ -212,7 +230,7 @@ def write(path, body, sitemap=True):
 
 
 def page(path, title, desc, active, content, **kw):
-    write(path, head(title, desc, path, **kw) + header(active) + content + footer(), sitemap=not kw.get("noindex"))
+    write(path, head(title, desc, path, **kw) + header(active, path) + content + footer(), sitemap=not kw.get("noindex"))
 
 
 # ───────── 商品カード ─────────
@@ -398,7 +416,7 @@ def build_home():
 {product_image_markup(image, "(min-width: 1200px) 295px, (min-width: 980px) 26vw, 46vw", decorative=True, eager=True)}
 <div><strong lang="en">{english}</strong><span>{japanese}一覧 <span aria-hidden="true">↗</span></span></div>
 </a>""")
-    sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
+    official = next(social for social in S["social"] if social["id"] == "saw")
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
@@ -407,17 +425,12 @@ def build_home():
 <p class="hero-en">{e(S["taglineEn"])}</p>
 <h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
 <p class="lead">{e(S["homeIntro"])}</p>
-<div class="hero-cta"><a class="btn" href="#explore">香りを探す</a><a class="btn ghost" href="{BASE}space/">空間の香り</a></div>
+<div class="hero-cta"><a class="btn" href="#explore">香りを選ぶ</a><a class="hero-secondary" href="{BASE}space/">空間の香り <span aria-hidden="true">↗</span></a></div>
 </div>
 <nav class="specimen" aria-label="香りのシリーズ">{"".join(featured)}</nav>
 </div></section>
 
 {scent_explorer()}
-
-<section class="sec" id="activities"><div class="wrap">
-<div class="sec-hd"><h2 class="h-en">ACTIVITIES</h2><a class="more" href="{BASE}activities/">活動実績一覧</a></div>
-{home_instagram_rail()}
-</div></section>
 
 <section class="sec" id="business"><div class="wrap">
 <h2 class="h2">香りの仕事を相談する</h2>
@@ -429,9 +442,18 @@ def build_home():
 <div class="links"><a id="philosophy" href="{BASE}about/">sawについて</a><a id="research" href="{BASE}research/">植物研究</a><a id="sound" href="{BASE}space/sound/">香りと音の制作事例</a></div>
 </div></section>
 
+<section class="sec" id="activities"><div class="wrap">
+<div class="sec-hd home-activities-heading">
+<h2 class="h2">出店・活動実績</h2>
+<div class="links"><a href="/saww/#schedule">出店・DJ予定</a><a href="{BASE}activities/">活動実績一覧</a></div>
+</div>
+{home_instagram_rail()}
+</div></section>
+
 <section class="sec paper" id="follow"><div class="wrap split">
-<div><span class="kicker">FOLLOW / CONTACT</span><h2 class="h2">新作・出店情報はInstagramで。</h2><p class="lead">商品や活動についてのご相談は公式LINEまたはメールから。</p><div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="btn ghost" href="{BASE}contact/">メールで問い合わせる</a></div></div>
-<div class="sns">{sns}</div>
+<div><h2 class="h2">お問い合わせ</h2>
+<div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="{BASE}contact/">メールで問い合わせる <span aria-hidden="true">↗</span></a></div></div>
+<div class="sns"><a href="{e(official["url"])}" rel="noopener"><span><b>Instagram</b><br>{e(official["handle"])}</span><span aria-hidden="true">↗</span></a></div>
 </div></section>
 """
     page("", "saw | 植物は使える", S["description"], "", c, jsonld=[org, site])
@@ -821,7 +843,7 @@ def build_brand_roots():
 <a class="skip" href="#main">本文へ移動</a>
 <header>{appbar(key)}{extra_nav}</header>
 <main id="main">{sections}</main>
-<footer class="brand-foot"><div class="wrap"><a href="{e(brand["path"])}">{e(brand["name"])}</a><a href="#main">ページの先頭へ ↑</a></div></footer>
+<footer class="brand-foot"><div class="wrap">{brand_footer_links(key)}<a class="back-to-top" href="#main">先頭へ ↑</a></div></footer>
 {scripts}
 </body></html>
 """, encoding="utf-8")
@@ -905,13 +927,14 @@ CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "WEB", "E-COMME
 def build_contact():
     opts = "".join(f"<option>{e(t)}</option>" for t in CONTACT_TYPES)
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
+    related = "".join(f'<a href="{e(link["url"])}" rel="noopener">{e(link["label"])} ↗</a>' for link in S["related"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
 <div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
 <div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}</div>
 <p class="note">公式アカウントを友だち追加して、メッセージを送ってください。</p>
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
-<div class="sns" style="margin-top:20px">{sns}</div></div>
+<div class="sns" style="margin-top:20px">{sns}</div><div class="links">{related}</div></div>
 <form class="form" data-contact>
 <label>お名前<input name="name" autocomplete="name" required></label>
 <label>メールアドレス<input name="email" type="email" autocomplete="email" required></label>

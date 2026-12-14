@@ -197,6 +197,11 @@ if (navigationMenu) {
     navigationMenu.open = false;
     menuSummary.focus();
   });
+  document.addEventListener("click", event => {
+    if (navigationMenu.open && !navigationMenu.contains(event.target)) {
+      navigationMenu.open = false;
+    }
+  });
 }
 
 (() => {
