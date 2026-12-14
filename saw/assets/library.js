@@ -6,7 +6,7 @@
   const more = root.querySelector('.more-stories');
   const normalize = s => s.normalize('NFKC').toLowerCase().trim()
     .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
-  const index = cards.map(c => normalize(c.dataset.group + c.textContent + c.pathname));
+  const index = cards.map(c => normalize(c.dataset.group + (c.dataset.tags || '') + c.textContent + c.pathname));
   let active = tabs[0].dataset.group, limit = 3;
   root.querySelector('.plant-tabs').hidden = search.parentElement.hidden = false;
 
@@ -39,7 +39,7 @@
   search.addEventListener('input', () => { limit = 3; render(); });
   more.addEventListener('click', () => {
     const hidden = new Set(cards.filter(c => c.hidden));
-    limit = cards.length;
+    limit += 3;
     render();
     cards.find(c => hidden.has(c) && !c.hidden)?.focus();
   });
@@ -47,10 +47,11 @@
     const card = document.getElementById(location.hash.slice(1))?.closest('.reading');
     if (card) {
       reset(card.dataset.group);
-      if (cards.filter(c => c.dataset.group === active).indexOf(card) >= limit) limit = cards.length;
+      const offset = cards.filter(c => c.dataset.group === active).indexOf(card);
+      limit = Math.ceil((offset + 1) / 3) * 3;
     }
     render();
-    if (card) root.scrollIntoView({block:'start',behavior:'instant'});
+    if (card) (limit > 3 ? card : root).scrollIntoView({block:'start',behavior:'instant'});
   }
   window.addEventListener('hashchange', openHash);
   openHash();

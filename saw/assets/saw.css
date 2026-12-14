@@ -687,8 +687,9 @@ a.region:hover strong{text-decoration:underline}
 .design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
 .design-examples a span::after{content:"↗";color:var(--gold)}
 .design-examples a:is(:hover,:focus-visible) span{color:var(--gold)}
-.library,#plants,.reading{scroll-margin-top:10px}
-.plant-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.library,#plants,.reading{scroll-margin-top:80px}
+.column-story .act-grid{margin-top:18px}
+.plant-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:18px}
 .plant-tabs button{flex:1 0 auto;min-height:44px;border-radius:24px;border:1px solid var(--line2);background:transparent;color:inherit;cursor:pointer;font:700 clamp(12px,3vw,15px) var(--jp);padding:6px 10px}
 .plant-tabs button[aria-pressed=true]{background:var(--g);color:white;border-color:var(--g)}
 .readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -709,7 +710,7 @@ a.region:hover strong{text-decoration:underline}
  .reading img{aspect-ratio:1}
  .reading strong{font-size:16px}
  .reading small{font-size:12px}
- .plant-tabs{gap:4px}
+ .plant-tabs{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
  .plant-tabs button{padding:5px 4px;font-size:clamp(11px,3vw,14px)}
 }
 .saww-event-date{overflow-wrap:anywhere}

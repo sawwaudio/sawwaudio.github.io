@@ -119,16 +119,18 @@ class SawPreview(unittest.TestCase):
         self.assertIn('src="/saw/assets/sound/ssa-icon.svg"', music)
         visual = pages["sawww"]
         self.assertLess(visual.index('id="art"'), visual.index('id="design"'))
-        self.assertLess(visual.index('id="design"'), visual.index('id="tour"'))
+        self.assertNotIn('id="tour"', visual)
+        self.assertLess(pages["yu"].index('id="policy"'), pages["yu"].index('id="tour"'))
+        self.assertIn('/yu/#tour', pages['sou'])
         self.assertIn('href="/saw/contact/?type=design#inquiry"', visual)
         self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
             "saww": ["SAE", "SSA", "DAWW", "DJ"],
-            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "デザイン", "観光"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "デザイン"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
-            "yu": ["Serena", "CBD"],
+            "yu": ["Serena", "CBD", "観光"],
         }.items():
             html = pages[path]
             nav = html.split('class="sense-categories"', 1)[1].split("</nav>", 1)[0]
@@ -140,10 +142,10 @@ class SawPreview(unittest.TestCase):
             self.assertIn("data-saw-language", html)
             self.assertIn("/assets/language-menu.js", html)
         visual = build_saw.S["visual"]
-        for key in ("art", "fuji"):
-            self.assertIn(f'src="{visual[key]}embed/"', pages["sawww"])
+        for key, site in (("art", "sawww"), ("fuji", "yu")):
+            self.assertIn(f'src="{visual[key]}embed/"', pages[site])
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
-        self.assertIn(visual["izuStatus"], pages["sawww"])
+        self.assertIn(visual["izuStatus"], pages["yu"])
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
@@ -175,7 +177,7 @@ class SawPreview(unittest.TestCase):
         touch = (ROOT / "sou/index.html").read_text()
         play = (ROOT / "yu/index.html").read_text()
         self.assertIn("Dgt9v6HDM1_/embed/", visual)
-        self.assertLess(visual.index("富士山ツアー公式サイト"), visual.index("伊豆周辺のプライベートツアー"))
+        self.assertLess(play.index("富士山ツアー公式サイト"), play.index("伊豆周辺のプライベートツアー"))
         self.assertIn("伊豆の国市", touch)
         self.assertIn("交通費", touch)
         self.assertIn('href="https://lin.ee/Qe5cvtY" rel="noopener">LINEで日程', touch)
@@ -209,14 +211,21 @@ class SawPreview(unittest.TestCase):
                 self.assertEqual(page.count(text), 1)
 
     def test_reading_navigation(self):
-        notes = build_saw.S["plantNotes"]
+        notes = list(build_saw.S["plantNotes"])
         index = (SAW / "research/index.html").read_text()
         self.assertEqual(index.count('aria-pressed="false"'), len(build_saw.S["plantGroups"]))
         self.assertEqual(index.count('class="reading"'), len(notes))
-        self.assertGreaterEqual(len(notes), 10)
+        self.assertGreaterEqual(len(notes), 50)
+        self.assertEqual([g["name"] for g in build_saw.S["plantGroups"]], ["花","葉","根","実","スパイス","成分"])
+        menthol = (SAW / "research/menthol/index.html").read_text()
+        for post in ("DZ7QoYxhHvn", "DTHtCxXkQIp"):
+            self.assertIn(post + "/embed/", menthol)
+        self.assertNotIn(">Sound</a>", (SAW / "space/index.html").read_text().split('id="cases"')[0])
         self.assertEqual(len({n["id"] for n in notes}), len(notes))
-        notes = [n for group in build_saw.S["plantGroups"] for plant in group["plants"]
-                 for n in notes if n.get("plant", n["id"]) == plant]
+        order = re.findall(r'class="reading"[^>]*href="/saw/research/([^/]+)/"', index)
+        self.assertCountEqual(order, [n["id"] for n in notes])
+        self.assertEqual(order[:3], ["lavender", "rose", "ylang"])
+        notes.sort(key=lambda n: order.index(n["id"]))
         for i, note in enumerate(notes):
             html = (SAW / "research" / note["id"] / "index.html").read_text()
             self.assertIn(build_saw.reading_url(note), index)
