@@ -6,10 +6,11 @@ from pathlib import Path
 SITE = json.loads((Path(__file__).resolve().parents[1] / "saw/data/site.json").read_text())
 CATEGORIES = {
     "saw": [("/saw/products/yadom/", "ヤードム"), ("/saw/products/perfume/", "香水"),
-            ("/saw/space/", "空間演出"), ("/saw/research/", "植物研究")],
-    "taste": [("#farm", "伊豆の畑"), ("#box", "野菜BOX"), ("#curry", "カレー"), ("#team", "研究メンバー")],
-    "sawww": [("#art", "絵画・ドローイング"), ("#saw-film", "映像"), ("/axiom-vision/", "AXIOM VISION")],
-    "sou": [("#main", "颯について"), ("/saw/research/body/", "身体感覚の研究")],
+            ("/saw/space/", "空間演出"), ("/saw/research/", "研究")],
+    "saww": [("#saww-audio-ecosystem", "SAE"), ("#sound-archeology", "SSA"), ("#daww", "DAWW"), ("#mixes", "DJ")],
+    "taste": [("#farm", "伊豆の畑"), ("#curry", "カレー")],
+    "sawww": [("#axiom", "AXIOM VISION"), ("#press", "異常記録舎"), ("#art", "Drawing"), ("#tour", "Tour")],
+    "sou": [("#massage", "マッサージ"), ("#yoga", "Yoga")],
 }
 
 
