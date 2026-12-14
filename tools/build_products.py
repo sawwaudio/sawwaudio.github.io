@@ -145,6 +145,12 @@ def page(lang, key, slug):
     # 言語の切り替えは、このページの対訳へ
     head = head.replace('data-lsw href="/" hreflang="ja"', 'data-lsw href="%s" hreflang="ja"' % ja_p).replace('data-lsw href="/en/" hreflang="en"', 'data-lsw href="%s" hreflang="en"' % en_p)
     foot = tpl[tpl.index('</main>') + len('</main>'):]
+    if key == "axv":
+        motto = "音を形にする" if lang == "ja" else "Give sound a form"
+        foot = re.sub(r'<a class="brand".*?</a><p style="margin:14px 0 4px">.*?</p>',
+                      f'<a class="brand" href="{home}"><img src="/assets/axiom-mark.svg" alt="" width="38" height="38">AXIOM VISION</a><p style="margin:14px 0 4px">{motto}</p>',
+                      foot, count=1)
+        foot = re.sub(r'<h4>(?:アプリ|App)</h4><nav>', f'<h4>AXIOM VISION</h4><nav><a href="{AXV}">{e(t["ctas"][0][0])}</a></nav><h4>SAE</h4><nav>', foot, count=1)
     ctas = ''.join('<a class="btn %s" href="%s"%s>%s</a>' % (c, e(u), ' rel="noopener"' if u.startswith('http') else '', e(l)) for l, u, c in t['ctas'])
     cards = ''.join('<article class="role"><h3>%s</h3><p>%s</p></article>' % (e(a), e(b)) for a, b in t['cards'])
     mv = t['media']

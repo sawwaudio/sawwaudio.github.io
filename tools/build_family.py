@@ -15,7 +15,7 @@ e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
-CSSV = '7'
+CSSV = '8'
 APPS = {
  'ja': [
   ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
@@ -99,9 +99,11 @@ CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 @media (min-width:1061px){footer .wrap{grid-template-columns:1.2fr repeat(4,minmax(0,1fr))}}
 .gallery .g-phone{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center}.gallery .g-phone img{border-right:1px solid var(--line)}
 @media(max-width:700px){
- #appbar .wrap{justify-content:space-between;gap:0;padding:0 8px}
- #appbar a{padding:0 5px;border:none;border-radius:0}
- #appbar a b{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}
+ #appbar .wrap{width:100%;gap:0;padding:0 5px}
+ #appbar a{flex:1 0 auto;align-items:center;min-height:46px;padding:0 2px;border:none;border-radius:0}
+ #appbar a[aria-current]{background:none;box-shadow:inset 0 -2px var(--gold)}
+ #appbar:has(a[href*="/saww/#mixes"]) a{flex:1 1 0}
+ #appbar a b{font-size:clamp(11px,3.2vw,13px);letter-spacing:0}
  #appbar a span{display:none}
 }
 '''

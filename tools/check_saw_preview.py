@@ -150,7 +150,7 @@ class SawPreview(unittest.TestCase):
         self.assertLess(visual.index("富士山ツアー公式サイト"), visual.index("伊豆周辺のプライベートツアー"))
         self.assertIn("伊豆の国市", touch)
         self.assertIn("交通費", touch)
-        self.assertIn('href="https://lin.ee/pExTIH79" rel="noopener">LINEで日程', touch)
+        self.assertIn('href="https://lin.ee/Qe5cvtY" rel="noopener">LINEで日程', touch)
         self.assertIn("発送をご希望", play)
         self.assertNotIn("data-add", play)
         for path in ("index.html", "activities/index.html", "business/collaboration/index.html"):
@@ -213,7 +213,7 @@ class SawPreview(unittest.TestCase):
         home = (SAW / "index.html").read_text()
         drawer = home.split('class="drawer"', 1)[1].split("</nav>", 1)[0]
         self.assertEqual(re.findall(r'href="/saw/([^"]+)"', drawer),
-                         ["products/", "activities/", "business/", "food/", "contact/"])
+                         ["products/", "activities/", "business/", "contact/"])
         self.assertLess(home.index('id="explore"'), home.index('id="business"'))
         self.assertLess(home.index('id="business"'), home.index('id="activities"'))
         self.assertIn('href="/saww/#schedule">出店・DJ予定', home)
@@ -247,6 +247,8 @@ class SawPreview(unittest.TestCase):
         embeds = re.findall(r'<iframe src="(https://www\.instagram\.com/[^"]+/)embed/"', section)
         self.assertEqual(len(embeds), len(expected))
         self.assertEqual(set(embeds), expected)
+        yaska = embeds.index("https://www.instagram.com/p/DelxpWDRSV_/")
+        self.assertEqual(embeds[yaska+1], "https://www.instagram.com/p/DegB_AoTS3C/")
         self.assertTrue(embeds[-1].endswith("/DFMG1TaTMp4/"))
         self.assertNotIn("ほかの活動", section)
         for url in expected:

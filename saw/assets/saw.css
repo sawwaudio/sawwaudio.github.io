@@ -689,3 +689,21 @@ a.region:hover strong{text-decoration:underline}
  .plate svg{max-height:285px}
  .brand-root .brand-intro .split{gap:22px}
 }
+
+/* 伊寿 and the plant library */
+.taste-mark,.taste + .brand-foot .foot-name{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;letter-spacing:.06em;border:0}
+.library{margin-top:24px;border-bottom:1px solid var(--line)}
+.library-search:not([hidden]){display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.library-search input{font:inherit;font-size:16px;border:1px solid var(--line2);border-radius:12px;padding:11px 15px;color:var(--ink);background:var(--bg);min-width:0;width:min(100%,440px)}
+.library-search span{flex:none;font-size:13px;color:var(--sub)}
+.library-group{border-top:1px solid var(--line)}
+.library-group summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:17px 0;list-style:none}
+.library-group summary::-webkit-details-marker{display:none}
+.library-group summary span:first-child{font-size:19px;font-weight:700}
+.library-group summary small{font:600 13px var(--jp);margin-left:12px;color:var(--g)}
+.library-group summary span+span{grid-column:1;color:var(--sub);font-size:14px}
+.library-group summary:after{grid-area:1/2/3/3;content:"＋";color:var(--g);font-size:22px}
+.library-group[open] summary:after{content:"−"}
+.library-group .study-grid{margin:0 0 20px}
+.library [hidden]{display:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

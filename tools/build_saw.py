@@ -83,13 +83,12 @@ def mol_svg():
 NAV = [("products/", "Products", "香りを選ぶ"),
        ("activities/", "Activities", "活動・音・研究"),
        ("business/", "Business", "空間演出・卸売・共同制作"),
-       ("food/", "Food", "食"),
        ("contact/", "Contact", "お問い合わせ")]
 
 
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False):
     canon = CANONICAL + path
-    full = title if title.startswith("saw") else f"{title} | saw"
+    full = title if title.startswith(("saw", "伊寿")) else f"{title} | saw"
     og_img = og_image or urljoin(CANONICAL, "assets/og.png")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
@@ -181,7 +180,7 @@ def footer():
 <div class="cols">
 <div>{wordmark()}<p>{e(S["tagline"])}</p></div>
 <div><h2>香りを選ぶ</h2><ul>{prods}<li><a href="{BASE}cart/">カート</a></li></ul></div>
-<div><h2>sawを知る</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}research/">研究</a></li><li><a href="{BASE}about/">sawについて</a></li><li><a href="{BASE}food/">Food</a></li></ul></div>
+<div><h2>sawを知る</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}research/">研究</a></li><li><a href="{BASE}about/">sawについて</a></li></ul></div>
 <div><h2>相談する</h2><ul><li><a href="{BASE}space/">空間演出</a></li><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li><li>{line_link("LINEで問い合わせる")}</li><li><a href="{e(official["url"])}" rel="noopener">Instagram</a></li></ul></div>
 </div>
 <nav class="legal" aria-label="規約・表記">{legal}</nav>
@@ -458,14 +457,15 @@ def build_food():
         f'<a href="{e(member["url"])}">{e(member["handle"])} <span aria-hidden="true">↗</span></a>'
         for member in food["members"]
     )
-    intro = head("saw | 味覚・伊豆の畑", food["description"], "food/", og_image=urljoin(CANONICAL, "assets/izu-field.webp"))
+    name = e(next(b["name"] for b in S["brandSites"] if b["id"] == "taste"))
+    intro = head(f"{name} | 味覚・伊豆の畑", food["description"], "food/", og_image=urljoin(CANONICAL, "assets/izu-field.webp"))
     write("food/", intro + f"""
 <header>{strip_nav("taste")}{categories("taste")}</header>
 <main id="main" class="taste">
 <section class="taste-field" id="farm">
 <div class="taste-language"><span data-saw-language hidden></span></div>
 <img src="{BASE}assets/izu-field.webp" alt="" width="1792" height="1088" fetchpriority="high">
-<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
+<div class="wrap"><p class="taste-mark">{name}</p><h1>{e(food["title"])}</h1>
 <div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
 <section class="wrap taste-intro"><div><span class="kicker">Izu / Farm</span><h2>伊豆で、自然農にふれる。</h2></div>
@@ -720,17 +720,31 @@ def plant_readings(notes):
 <a rel="next" href="{reading_url(following)}">{e(following["category"] if following["name"] == note["name"] else following["name"])} →</a>
 </nav></article>"""
         page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
-    cards = []
-    for plant, entries in sorted(groups.items(), key=lambda pair: pair[1][0]["name"]):
+    cards = {}
+    for plant, entries in groups.items():
         name = e(entries[0]["name"])
         stories = "".join(
             f'<a href="{reading_url(entry)}"><span>{e(entry["category"])} · 約1分</span>'
             f'<strong>{e(entry["title"])} →</strong></a>' for entry in entries)
         anchor = "" if plant == "menthol" else f' id="{e(plant)}"'
-        cards.append(f'<section class="study-card" id="plant-{e(plant)}">'
+        cards[plant] = (f'<section class="study-card" id="plant-{e(plant)}">'
                      f'<div>{research_photo(plant)}</div>'
                      f'<div><h3{anchor}>{name}</h3>{stories}</div></section>')
-    return '<div class="study-grid">' + "".join(cards) + '</div>'
+    sections = []
+    assigned = [key for group in S["plantGroups"] for key in group["plants"]]
+    if sorted(assigned) != sorted(cards):
+        raise ValueError("Each plant must appear in exactly one plantGroup")
+    for group in S["plantGroups"]:
+        keys = group["plants"]
+        names = "、".join(e(groups[key][0]["name"]) for key in keys)
+        count = sum(len(groups[key]) for key in keys)
+        sections.append(f'<details class="library-group"><summary><span>{e(group["name"])}'
+                        f'<small>{count}本</small></span><span>{names}</span></summary>'
+                        f'<div class="study-grid">{"".join(cards[key] for key in keys)}</div></details>')
+    return (f'<div class="library"><div class="library-search" hidden>'
+            '<input type="search" aria-label="植物名や研究テーマで検索" placeholder="植物名・研究テーマで検索">'
+            '<span role="status"></span></div>' + "".join(sections) +
+            f'</div><script src="{BASE}assets/library.js" defer></script>')
 
 
 def build_research():
