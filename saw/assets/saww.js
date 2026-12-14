@@ -1,24 +1,21 @@
 (() => {
-  const schedule = document.querySelector("[data-saww-schedule]");
-  if (!schedule) return;
-  const upcoming = schedule.querySelector("[data-saww-upcoming]");
-  const archive = schedule.querySelector("[data-saww-archive]");
-  const past = schedule.querySelector("[data-saww-past]");
-  const empty = schedule.querySelector("[data-saww-empty]");
-  const events = [...upcoming.children];
-
+  const upcoming = document.querySelector("[data-saww-upcoming]");
+  const empty = document.querySelector("[data-saww-empty]");
+  let timer;
   function update() {
+    clearTimeout(timer);
     const now = Date.now();
-    for (const event of events) {
-      if (Date.parse(event.dataset.eventEnd) <= now && event.parentElement !== past) {
-        past.prepend(event);
-      }
+    let delay = Infinity;
+    for (const event of [...upcoming.children]) {
+      const remaining = Date.parse(event.dataset.eventEnd) - now;
+      if (remaining <= 0) event.remove();
+      else delay = Math.min(delay, remaining);
     }
-    archive.hidden = past.childElementCount === 0;
     empty.hidden = upcoming.childElementCount > 0;
     upcoming.hidden = !empty.hidden;
+    if (Number.isFinite(delay)) timer = setTimeout(update, Math.min(delay, 86400000));
   }
   update();
   window.addEventListener("pageshow", update);
-  setInterval(update, 60_000);
+  document.addEventListener("visibilitychange", update);
 })();

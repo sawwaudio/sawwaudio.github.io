@@ -434,24 +434,7 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .study-photo{margin:0}
 .study-photo img{width:100%;height:auto;border-radius:14px}
 .study-photo figcaption{font-size:12px;margin-top:10px;line-height:1.8;color:var(--sub);overflow-wrap:anywhere}
-.study-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 28px;margin-top:32px}
-.study-card{min-width:0;scroll-margin-top:32px}
-.study-card img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
-.study-card h3{font-size:22px;margin-top:16px}
-.study-card div a{display:grid;gap:5px;padding:14px 0;color:inherit;text-decoration:none}
-.study-card div a+a{border-top:1px solid var(--line)}
-.study-card span{color:var(--g);font-weight:650;font-size:13px}
-.study-card strong{font-weight:600;font-size:16px;line-height:1.55}
-.study-card div a:hover strong{text-decoration:underline;text-underline-offset:4px}
-.study-card:target h3{color:var(--g)}
 .column-story p.study-scope{color:var(--sub);font-size:14px;line-height:1.8}
-@media(max-width:850px){
- .study-grid{grid-template-columns:1fr;gap:10px}
- .study-card{display:grid;grid-template-columns:30% 1fr;gap:16px;padding-top:20px;border-top:1px solid var(--line)}
- .study-card img{aspect-ratio:1}
- .study-card h3{margin:0;font-size:19px}
- .study-card div a{padding:10px 0}
-}
 .kamon{margin-bottom:20px}
 .story-fold{border-block:1px solid var(--line);margin-bottom:32px}
 .story-fold summary{list-style:none;cursor:pointer;min-height:64px;display:flex;align-items:center;gap:14px;font-weight:700}
@@ -598,9 +581,7 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
 .saww-event-meta{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:12px;color:var(--g2);font-weight:700}
 .brand-root-saww .ig{overflow:hidden;border-radius:var(--r-s)}
 .saww-event-info .dl{margin-block:18px}
-.saww-archive{margin-top:16px;border-top:1px solid var(--line)}
-.saww-archive summary{min-height:44px;padding:10px 0;cursor:pointer}
-.saww-events[hidden],.saww-archive[hidden]{display:none}
+.saww-events[hidden]{display:none}
 .saww-mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;list-style:none}
 .saww-mix{padding:clamp(14px,2.4vw,22px);border:1px solid var(--line);border-radius:var(--r)}
 .saww-mix img{aspect-ratio:16/10;object-fit:cover}
@@ -636,9 +617,6 @@ html:has(.taste){scroll-padding-top:0}
 .column-story>p{font-size:clamp(16px,1.7vw,19px);line-height:2.15;margin:1.4em 0}
 .column-story h2{margin-top:40px;font-size:18px}
 .column-story ul{padding-left:1.3em;overflow-wrap:anywhere}
-.column-turn{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;border-block:1px solid var(--line);margin-top:44px;padding-block:12px}
-.column-turn a{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--g);text-decoration:none}
-.column-turn a:hover{text-decoration:underline}
 .brand-root-yu{--bg:#fbf8f5;--ink:#342131;--sub:#5f4955;--line:#e5d7df;--g:#863a5b}
 .brand-root-yu .brand-intro{background:#302032;color:#fff4e8}
 .brand-root-yu .brand-intro .lead{color:#ebdae6}
@@ -646,7 +624,6 @@ html:has(.taste){scroll-padding-top:0}
 .brand-root-yu #serena h2{font:normal clamp(52px,8vw,96px)/1 Georgia,serif;letter-spacing:-.05em}
 .brand-root-yu #policy{background:#f1e8ec}
 @media(max-width:700px){
- .column-turn a{font-size:12px}
 }
 
 /* Sense editions */
@@ -691,25 +668,24 @@ a.region:hover strong{text-decoration:underline}
 }
 
 /* 伊寿 and the plant library */
-.taste-mark,.taste + .brand-foot .foot-name{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;letter-spacing:.06em;border:0}
+.taste + .brand-foot .foot-name{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;letter-spacing:.06em;border:0}
 .library{margin-top:24px;border-bottom:1px solid var(--line)}
 .library-search:not([hidden]){display:flex;align-items:center;gap:14px;margin-bottom:20px}
 .library-search input{font:inherit;font-size:16px;border:1px solid var(--line2);border-radius:12px;padding:11px 15px;color:var(--ink);background:var(--bg);min-width:0;width:min(100%,440px)}
 .library-search span{flex:none;font-size:13px;color:var(--sub)}
-.library-group{border-top:1px solid var(--line)}
-.library-group summary{cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:17px 0;list-style:none}
-.library-group summary::-webkit-details-marker{display:none}
-.library-group summary span:first-child{font-size:19px;font-weight:700}
-.library-group summary small{font:600 13px var(--jp);margin-left:12px;color:var(--g)}
-.library-group summary span+span{grid-column:1;color:var(--sub);font-size:14px}
-.library-group summary:after{grid-area:1/2/3/3;content:"＋";color:var(--g);font-size:22px}
-.library-group[open] summary:after{content:"−"}
-.library-group .study-grid{margin:0 0 20px}
 .library [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* sawww — design portfolio */
-.design-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px;margin-top:18px}
+.portfolio{min-width:0}
+.portfolio-head{display:flex;align-items:center;gap:8px}
+.portfolio-head h3{margin:0 auto 0 0}
+.portfolio-head button{border:1px solid var(--cream-line);background:transparent;color:var(--cream);width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.portfolio-head button:disabled{opacity:.35;cursor:default}
+.design-examples{display:flex;overflow-x:auto;gap:14px;margin-top:18px;scroll-snap-type:x mandatory;scrollbar-color:var(--gold) var(--cream-line);scrollbar-width:thin;padding-bottom:16px}
+.design-examples>*{flex:0 0 43%;min-width:0;scroll-snap-align:start}
+.design-examples a:focus-visible{outline-offset:-2px}
+@media(max-width:540px){.design-examples>*{flex-basis:68%}}
 .design-examples a{text-decoration:none;color:inherit}
 .design-examples img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
 .design-examples img[src$="kamon.svg"]{background:white;padding:7%}
@@ -718,4 +694,32 @@ a.region:hover strong{text-decoration:underline}
 .design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
 .design-examples a span::after{content:"↗";color:var(--gold)}
 .design-examples a:is(:hover,:focus-visible) span{color:var(--gold)}
-@media(max-width:540px){.design-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.library,#plants,.reading{scroll-margin-top:10px}
+.plant-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.plant-tabs button{flex:1 0 auto;min-height:44px;border-radius:24px;border:1px solid var(--line2);background:transparent;color:inherit;cursor:pointer;font:700 clamp(12px,3vw,15px) var(--jp);padding:6px 10px}
+.plant-tabs button[aria-pressed=true]{background:var(--g);color:white;border-color:var(--g)}
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.reading,.reading-turn a{display:grid;align-content:start;gap:14px;color:inherit;text-decoration:none;padding-block:18px;border-top:1px solid var(--line)}
+.reading img,.reading-turn img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
+.reading small,.reading-turn small{display:block;color:var(--g);font-size:13px;font-weight:700;margin-bottom:6px}
+.reading strong{font-size:18px;line-height:1.55}
+.reading:hover strong,.reading-turn a:hover span{text-decoration:underline;text-underline-offset:4px}
+.library .more-stories{display:flex;margin:12px auto 24px}
+.library [hidden]{display:none}
+.reading-turn{margin-top:32px}
+.reading-turn a{grid-template-columns:84px 1fr;align-items:center;font-weight:650;line-height:1.55}
+.reading-turn img{aspect-ratio:1}
+.reading-turn .back-library{display:flex;color:var(--g)}
+@media(max-width:740px){
+ .readings{grid-template-columns:1fr;gap:0}
+ .reading{grid-template-columns:28% 1fr;align-items:center;padding-block:14px}
+ .reading img{aspect-ratio:1}
+ .reading strong{font-size:16px}
+ .reading small{font-size:12px}
+ .plant-tabs{gap:4px}
+ .plant-tabs button{padding:5px 4px;font-size:clamp(11px,3vw,14px)}
+}
+.saww-hero .sense-film video{aspect-ratio:1;max-height:55vh}
+.saww-hero .sense-film figcaption strong{font-size:18px}
+.brand-root-saww .saww-hero{padding-top:clamp(74px,6vw,90px)}
+.saww-event-date{overflow-wrap:anywhere}

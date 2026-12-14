@@ -113,7 +113,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=36">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -465,7 +465,7 @@ def build_food():
 <section class="taste-field" id="farm">
 <div class="taste-language"><span data-saw-language hidden></span></div>
 <img src="{BASE}assets/izu-field.webp" alt="" width="1792" height="1088" fetchpriority="high">
-<div class="wrap"><p class="taste-mark">{name}</p><h1>{e(food["title"])}</h1>
+<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
 <div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
 <section class="wrap taste-intro"><div><span class="kicker">Izu / Farm</span><h2>伊豆で、自然農にふれる。</h2></div>
@@ -690,6 +690,13 @@ def plant_readings(notes):
     groups = {}
     for note in notes:
         groups.setdefault(note.get("plant", note["id"]), []).append(note)
+    categories = {key: group["name"] for group in S["plantGroups"] for key in group["plants"]}
+    notes = [n for group in S["plantGroups"] for key in group["plants"] for n in groups[key]]
+    def neighbor(item, rel, label):
+        key = item.get("plant", item["id"])
+        return (f'<a rel="{rel}" href="{reading_url(item)}">{research_photo(key)}'
+                f'<span><small>{label}　{e(item["name"])}</small>{e(item["title"])}</span></a>')
+
     for index, note in enumerate(notes):
         key = note["id"]
         plant = note.get("plant", key)
@@ -714,37 +721,33 @@ def plant_readings(notes):
 {prose(note["paragraphs"])}
 <h2>参考文献</h2><ul class="note">{refs}</ul>
 <p class="study-scope">この研究はsawの製品の効能や安全性を検証したものではありません。</p>
-<nav class="column-turn" aria-label="コラムをめくる">
-<a rel="prev" href="{reading_url(previous)}">← {e(previous["category"] if previous["name"] == note["name"] else previous["name"])}</a>
-<a href="{BASE}research/#plant-{e(plant)}">{e(note["name"])}の一覧</a>
-<a rel="next" href="{reading_url(following)}">{e(following["category"] if following["name"] == note["name"] else following["name"])} →</a>
+<nav class="reading-turn" aria-label="コラムをめくる">
+<a class="back-library" href="{BASE}research/#plant-{e(plant)}">← {e(categories[plant])}のコラム一覧</a>
+{neighbor(following, "next", "次の記事 →")}
+{neighbor(previous, "prev", "← 前の記事")}
 </nav></article>"""
         page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
-    cards = {}
-    for plant, entries in groups.items():
-        name = e(entries[0]["name"])
-        stories = "".join(
-            f'<a href="{reading_url(entry)}"><span>{e(entry["category"])} · 約1分</span>'
-            f'<strong>{e(entry["title"])} →</strong></a>' for entry in entries)
-        anchor = "" if plant == "menthol" else f' id="{e(plant)}"'
-        cards[plant] = (f'<section class="study-card" id="plant-{e(plant)}">'
-                     f'<div>{research_photo(plant)}</div>'
-                     f'<div><h3{anchor}>{name}</h3>{stories}</div></section>')
-    sections = []
+    buttons, cards = [], []
     assigned = [key for group in S["plantGroups"] for key in group["plants"]]
-    if sorted(assigned) != sorted(cards):
+    if sorted(assigned) != sorted(groups):
         raise ValueError("Each plant must appear in exactly one plantGroup")
     for group in S["plantGroups"]:
-        keys = group["plants"]
-        names = "、".join(e(groups[key][0]["name"]) for key in keys)
-        count = sum(len(groups[key]) for key in keys)
-        sections.append(f'<details class="library-group"><summary><span>{e(group["name"])}'
-                        f'<small>{count}本</small></span><span>{names}</span></summary>'
-                        f'<div class="study-grid">{"".join(cards[key] for key in keys)}</div></details>')
+        category = e(group["name"])
+        buttons.append(f'<button type="button" data-group="{category}" aria-pressed="false">{category}</button>')
+        for plant in group["plants"]:
+            for i, entry in enumerate(groups[plant]):
+                anchor = f'plant-{plant}' if not i else f'story-{entry["id"]}'
+                alias = f' id="{e(plant)}"' if not i and plant != "menthol" else ""
+                cards.append(f'<a class="reading" data-group="{category}" id="{e(anchor)}" href="{reading_url(entry)}">'
+                             f'{research_photo(plant)}<span><small{alias}>{e(entry["name"])} · {e(entry["category"])}</small>'
+                             f'<strong>{e(entry["title"])}</strong></span></a>')
     return (f'<div class="library"><div class="library-search" hidden>'
-            '<input type="search" aria-label="植物名や研究テーマで検索" placeholder="植物名・研究テーマで検索">'
-            '<span role="status"></span></div>' + "".join(sections) +
-            f'</div><script src="{BASE}assets/library.js" defer></script>')
+            '<input type="search" aria-label="全記事を検索" placeholder="植物名・研究テーマで検索">'
+            '<span role="status"></span></div>'
+            f'<div class="plant-tabs" role="group" aria-label="カテゴリ" hidden>{"".join(buttons)}</div>'
+            f'<div class="readings">{"".join(cards)}</div>'
+            '<button type="button" class="btn ghost more-stories" hidden>More ＋</button>'
+            f'</div><script src="{BASE}assets/library.js?v=36" defer></script>')
 
 
 def build_research():
@@ -756,7 +759,7 @@ def build_research():
 <div class="study-photo">{research_photo("menthol")}</div>
 <div><span class="kicker">Research / Menthol</span><h1 class="h2">{e(first["title"])}</h1>
 <p class="lead">{e(first["paragraphs"][0])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
-<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">植物別の研究コラム</h2><p>植物や香りの成分ごとに、研究を約1分で読める記事にまとめました。</p>{readings}</div></section>
+<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">植物別の研究コラム</h2><p>論文から読む、約1分のコラム。</p>{readings}</div></section>
 <section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>伊予柑の果皮から精油をとり、Yadomにした過去の制作事例です。現在は原料がなく、製造は終了しています。</p><div class="links"><a href="{BASE}activities/#iyokan">伊予柑 Yadomの記録</a><a href="{plant_partner_url()}">原料・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap"><span class="kicker">ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">プロフィール</a></div></section>
@@ -834,20 +837,34 @@ def brand_footer(key, members=""):
 
 def saww_schedule():
     events = []
+    seen = set()
     for event in sorted(S["sawwSchedule"], key=lambda item: item["startsAt"]):
         start = datetime.fromisoformat(event["startsAt"])
         end = datetime.fromisoformat(event["endsAt"])
+        if start.strftime("%z") != "+0900" or end.strftime("%z") != "+0900" or start >= end:
+            raise ValueError("Use ordered dates in Japan time")
+        if not re.fullmatch(r"https://www\.instagram\.com/(?:p|reel)/[\w-]+/", event["post"]):
+            raise ValueError("Use an Instagram post or reel URL")
+        uid = (event["post"], start)
+        if uid in seen:
+            raise ValueError("Duplicate event")
+        seen.add(uid)
         title = event["title"]
         weekday = "月火水木金土日"[start.weekday()]
+        date = f"{start:%Y.%m.%d}（{weekday}）"
+        if end.date() != start.date():
+            date += f" – {end:%m.%d}（{'月火水木金土日'[end.weekday()]}）"
+        hours = "" if event.get("dateOnly") else f"<dt>開催時間（日本時間）</dt><dd>{start:%H:%M}–{end:%H:%M}</dd>"
+        details = "".join(f"<dt>{label}</dt><dd>{e(event[key])}</dd>" for key,label in
+                          [("venue","会場"),("address","住所"),("admission","入場")] if event.get(key))
         events.append(f"""<article class="saww-event" data-event-end="{e(event["endsAt"])}">
 <div class="saww-event-info">
-<p class="saww-event-date"><time datetime="{e(event["startsAt"])}">{start:%Y.%m.%d}（{weekday}）</time></p>
+<p class="saww-event-date"><time datetime="{e(event["startsAt"])}">{date}</time></p>
 <h3>{e(title)}</h3>
-<div class="saww-event-meta"><span>{e(event["set"])}</span><span>{e(event["popup"])}</span></div>
+<div class="saww-event-meta"><span>{e(event.get("set", ""))}</span><span>{e(event.get("popup", ""))}</span></div>
 <p>{e(event["description"])}</p>
-<dl class="dl"><dt>開催時間（日本時間）</dt><dd>{start:%H:%M}–{end:%H:%M}</dd>
-<dt>会場</dt><dd>{e(event["venue"])}<br>{e(event["address"])}</dd><dt>入場</dt><dd>{e(event["admission"])}</dd></dl>
-<div class="links"><a href="{e(event["post"])}">Instagramで告知・タイムテーブルを見る</a></div>
+<dl class="dl">{hours}{details}</dl>
+<div class="links"><a href="{e(event["post"])}">Instagramで告知を見る</a></div>
 </div>
 {ig_tile(event["post"], title)}
 </article>""")
@@ -855,13 +872,11 @@ def saww_schedule():
 <div class="sec-hd"><h2 class="h2">出店・DJスケジュール</h2></div>
 <p class="lead" data-saww-empty hidden>現在掲載している次回予定はありません。</p>
 <div class="saww-events" data-saww-upcoming>{"".join(events)}</div>
-<details class="saww-archive" data-saww-archive hidden><summary>終了したイベント</summary><div class="saww-events" data-saww-past></div></details>
 </div></section>"""
 
 
 def saww_sections(brand):
     ssa = S["soundArcheology"]
-    cover = next(mix for mix in S["mixes"] if mix["id"] == "osore-0401")
     official = next(s for s in S["social"] if s["id"] == "saw")
     apps = (
         ("saww-audio-ecosystem", "saww audio ecosystem", "自然の録音を、実録の楽器と重ねて曲をつくる。", "/assets/icon-site.svg", "/", "SAE公式サイト"),
@@ -889,10 +904,11 @@ def saww_sections(brand):
         for post in S["sawwInstagram"]
     )
     return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
+{featured_film()}
 <div><h1 class="h-en">saww</h1><h2>{e(brand["focus"])}</h2>
 <p class="lead">{e(brand["intro"])}</p>
-<div class="hero-cta"><a class="btn" href="#mixes">DJ Mixを聴く</a><a class="hero-secondary" href="#schedule">出演予定 ↓</a></div></div>
-<figure>{mix_artwork(cover)}<figcaption>{e(cover["title"])}</figcaption></figure>
+<div class="hero-cta"><a class="btn" href="#apps">音をつくる</a><a class="hero-secondary" href="#mixes">DJ ↓</a><a class="hero-secondary" href="#schedule">予定 ↓</a></div></div>
+
 </div></section>
 <section class="sec soft saww-section" id="apps"><div class="wrap"><h2 class="h2">音をつくる</h2>
 <div class="sound-apps grid g3">{app_cards}</div>
@@ -946,7 +962,7 @@ def design_examples():
             items.append(f'<a href="{e(url)}">{mark}{label}</a>')
         else:
             items.append(f'<div>{mark}{label}</div>')
-    return '<div class="design-examples">' + "".join(items) + '</div>'
+    return '<div class="design-examples" tabindex="0" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
 
 
 def build_brand_roots():
@@ -980,7 +996,8 @@ def build_brand_roots():
 <p class="lead">{e(art["design"])}</p>
 <p class="lead">何をつくりたいか、誰に届けたいかをお聞かせください。ご予算や希望の納期があれば、あわせてお知らせください。</p>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=design#inquiry">デザインを依頼する</a>{line_link("LINEで相談する ↗", "hero-secondary")}</div></div>
-<div><h3 class="kicker">制作例</h3>{design_examples()}</div>
+<div class="portfolio"><div class="portfolio-head"><h3 class="kicker">制作例</h3>
+<button type="button" aria-label="前の制作例">←</button><button type="button" aria-label="次の制作例">→</button></div>{design_examples()}</div>
 </div></section>
 <section class="sec feature soft" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
@@ -1009,7 +1026,7 @@ def build_brand_roots():
         if key == "saww":
             sections = saww_sections(brand)
             extra_nav = categories(key)
-            scripts = f'<script src="{BASE}assets/saww.js" defer></script>'
+            scripts = f'<script src="{BASE}assets/saww.js?v=36" defer></script>'
         else:
             sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 <h1 class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
@@ -1020,7 +1037,7 @@ def build_brand_roots():
 </div></section>"""
             sections += {"sawww": visual, "sou": body, "yu": play}[key]
             extra_nav = categories(key)
-            scripts = f'<script src="{BASE}assets/plate.js" defer></script>' if key in ("sou", "yu") else ""
+            scripts = f'<script src="{BASE}assets/plate.js" defer></script>' if key in ("sou", "yu") else f'<script src="{BASE}assets/portfolio.js" defer></script>'
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1028,7 +1045,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=36">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
