@@ -14,7 +14,7 @@
      "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"},
     {"id": "taste", "name": "saw", "focus": "味覚", "path": "/saw/food/"},
     {"id": "sou", "name": "颯", "focus": "触覚", "path": "/sou/",
-     "intro": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"},
+     "intro": "手のひらを重ねたときの温度。息を吐いたときの肩の位置。触れることと、動くことから、身体の小さな変化を探ります。"},
     {"id": "yu", "name": "遊", "focus": "第六感", "path": "/yu/",
      "intro": "まだ形になる前のアイデアを、仲間と試す場所。"}
   ],
@@ -48,6 +48,14 @@
     "caption": "ヒグラシの声をAXIOM VISIONで描く。"
   },
   "spaceIntro": "イベントやクラブ、展示会、店舗、サロンから個人宅まで、香りの空間演出を承ります。場所の広さ、過ごす時間、どんな印象を残したいかをお聞かせください。",
+  "visual": {
+    "art": "https://www.instagram.com/p/C5vnlL6y7nX/",
+    "highlight": "https://www.instagram.com/s/aGlnaGxpZ2h0OjE3OTM4ODc5NjczMzczNTU0?story_media_id=3738940017365598933&bqrl=MW43eTlydjE2dWY3dQ==",
+    "fuji": "https://www.instagram.com/fujiprivatetour/",
+    "fujiTitle": "富士山周辺のプライベートツアー",
+    "izuTitle": "伊豆周辺のプライベートツアー",
+    "izuStatus": "準備中"
+  },
   "press": {
     "name": "異常記録舎",
     "handle": "@the_anomaly_press",
@@ -532,7 +540,7 @@
   },
   "body": {
     "title": "身体感覚の研究",
-    "text": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"
+    "text": "手のひらを重ねたときの温度。息を吐いたときの肩の位置。触れることと、動くことから、身体の小さな変化を探ります。"
   },
   "menthol": {
     "refs": [

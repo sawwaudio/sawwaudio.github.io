@@ -103,10 +103,10 @@ class SawPreview(unittest.TestCase):
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
             "saww": ["SAE", "SSA", "DAWW", "DJ"],
-            "sawww": ["AXIOM VISION", "異常記録舎", "Drawing", "Tour"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "観光"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
-            "yu": ["Serena", "取り扱い方針"],
+            "yu": ["Serena", "CBD"],
         }.items():
             html = pages[path]
             nav = html.split('class="sense-categories"', 1)[1].split("</nav>", 1)[0]
@@ -114,6 +114,15 @@ class SawPreview(unittest.TestCase):
             self.assertIn("<footer", html)
             for anchor in re.findall(r'href="#([^"]+)"', nav):
                 self.assertIn(f'id="{anchor}"', html)
+        for html in pages.values():
+            self.assertIn("data-saw-language", html)
+            self.assertIn("/assets/language-menu.js", html)
+        visual = build_saw.S["visual"]
+        for key in ("art", "fuji"):
+            self.assertIn(f'src="{visual[key]}embed/"', pages["sawww"])
+        self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
+        self.assertIn(visual["izuStatus"], pages["sawww"])
+        self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
         self.assertLess(music.index('id="mixes"'), music.index('id="schedule"'))
