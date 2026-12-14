@@ -9,12 +9,13 @@ python3 tools/build_products.py && python3 tools/build_family.py   ← この順
 - CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
 """
 import os, re, html
+from senses import strip_nav
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
-CSSV = '5'
+CSSV = '6'
 APPS = {
  'ja': [
   ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
@@ -88,6 +89,12 @@ CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 .gallery figcaption{padding:12px 16px 14px;font-size:14px;color:var(--sub);line-height:1.7}.gallery figcaption b{display:block;color:var(--ink);font-size:15px}
 @media (min-width:1061px){footer .wrap{grid-template-columns:1.2fr repeat(4,minmax(0,1fr))}}
 .gallery .g-phone{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center}.gallery .g-phone img{border-right:1px solid var(--line)}
+@media(max-width:700px){
+ #appbar .wrap{justify-content:space-between;gap:0;padding:0 8px}
+ #appbar a{padding:0 5px;border:none;border-radius:0}
+ #appbar a b{font-size:11.5px}
+ #appbar a span{display:none}
+}
 '''
 
 
@@ -102,8 +109,13 @@ def run():
         h = open(p, encoding='utf-8').read()
         h = re.sub(r'site\.css\?v=\d+', 'site.css?v=' + CSSV, h)
         h = re.sub(r'<nav class="appbar".*?</nav>(<script>\(function\(\)\{var w=document\.querySelector\("#appbar.*?</script>)?', '', h, count=1, flags=re.S)
-        i = h.index('</header>') + len('</header>')
-        h = h[:i] + appbar(lang, cur) + h[i:]
+        h = re.sub(r'<nav class="senses".*?</nav>', '', h)
+        if '/assets/senses.css' not in h:
+            h = h.replace('</head>', '<link rel="stylesheet" href="/assets/senses.css"></head>')
+        sense = 'sawww' if cur == 'axv' else 'saww'
+        i = h.index('<header')
+        h = h[:i] + strip_nav(sense, lang=lang) + appbar(lang, cur) + h[i:]
+        h = h.replace('</footer>', '</footer>' + strip_nav(sense, bottom=True, lang=lang), 1)
         h = re.sub(r'<section id="family".*?</section>\n', '', h, count=1, flags=re.S)
         if cur == 'sae':
             # トップ：#connect（DAWW・AXIOM VISION）を画像つきに作り直す。SSA は上の #sister が大きく紹介している

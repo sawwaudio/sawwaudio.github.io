@@ -71,18 +71,21 @@ class SawPreview(unittest.TestCase):
 
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
-        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "sou")}
+        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou")}
         for brand, html in pages.items():
             self.assertIn(f'rel="canonical" href="{site}/{brand}/"', html)
-            bar = html.split('class="appbar brand-switcher"', 1)[1].split("</nav>", 1)[0]
-            self.assertEqual(re.findall(r'href="([^"]+)"', bar), ["/saw/", "/saww/", "/sawww/", "/sou/"])
-            self.assertIn(f'href="/{brand}/" aria-current=true', bar)
-            for label in ("嗅覚", "聴覚", "視覚", "触覚"):
-                self.assertIn(f"<span>{label}</span>", bar)
-            footer = html.split('aria-label="ほかのブランド"', 1)[1].split("</nav>", 1)[0]
-            self.assertEqual(re.findall(r'href="([^"]+)"', footer), [
-                f"/{other}/" for other in pages if other != brand
-            ])
+            bars = re.findall(r'<nav class="senses"[^>]*>(.*?)</nav>', html)
+            self.assertEqual(len(bars), 2)
+            self.assertEqual(bars[0], bars[1])
+            self.assertEqual(re.findall(r'href="([^"]+)"', bars[0]), [f"/{key}/" for key in pages])
+            self.assertIn(f'href="/{brand}/" aria-current="true"', bars[0])
+            for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
+                self.assertIn(f"<span>{label}</span>", bars[0])
+        taste = pages["saw/food"]
+        for member in build_saw.S["food"]["members"]:
+            self.assertIn(member["url"], taste)
+        self.assertIn("販売準備中", taste)
+        self.assertNotIn("data-add", taste)
         ssa = build_saw.S["soundArcheology"]
         self.assertNotIn('class="sound-apps', pages["saw"])
         self.assertNotIn('aria-label="トップページの目次"', pages["saw"])

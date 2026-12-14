@@ -9,6 +9,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
+from senses import strip_nav, categories
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlsplit
@@ -114,6 +115,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{BASE}assets/saw.css">
+<link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
 <body>
@@ -138,7 +140,7 @@ def header(active, path):
     cart_current = ' aria-current="page"' if path == "cart/" else ""
     cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"{cart_current}><span>Cart</span><b data-cart-count hidden>0</b></a>'
     staging = ('<div class="staging">検証用プレビューです。現在の公式サイトは <a href="https://saw-saww-official.com/">saw-saww-official.com</a>。</div>' if STAGING else "")
-    return f"""{staging}{appbar()}
+    return f"""{staging}{strip_nav("saw")}{categories("saw", BASE + path)}
 <header class="hd"><div class="wrap">
 {wordmark()}
 <nav class="nav" aria-label="サイト内メニュー">{nav_links()}</nav>
@@ -150,24 +152,10 @@ def header(active, path):
 """
 
 
-def appbar(active="saw"):
-    items = "".join(f'<a href="{e(b["path"])}"{" aria-current=true" if b["id"] == active else ""}>'
-                    f'<b>{e(b["name"])}</b><span>{e(b["focus"])}</span></a>' for b in S["brandSites"])
-    anchor = ' id="senses"' if active == "saw" else ""
-    return f'<nav class="appbar brand-switcher"{anchor} aria-label="ブランド"><div class="wrap">{items}</div></nav>'
-
-
 def brand_overview():
     cards = "".join(f'<a class="next-card" href="{e(b["path"])}"><span><strong>{e(b["name"])}</strong>'
                     f'<small>{e(b["focus"])}</small></span><span aria-hidden="true">↗</span></a>' for b in S["brandSites"])
     return f'<section class="sec soft" id="brands"><div class="wrap"><h2 class="h2">ブランド</h2><div class="next-grid">{cards}</div></div></section>'
-
-
-def brand_footer_links(active):
-    return '<nav class="brand-footer-links" aria-label="ほかのブランド">' + "".join(
-        f'<a href="{e(b["path"])}"><b>{e(b["name"])}</b> <span>{e(b["focus"])}</span></a>'
-        for b in S["brandSites"] if b["id"] != active
-    ) + "</nav>"
 
 
 def line_link(label, css=None):
@@ -196,10 +184,10 @@ def footer():
 <div><h2>sawを知る</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}research/">植物研究</a></li><li><a href="{BASE}about/">sawについて</a></li><li><a href="{BASE}food/">Food</a></li></ul></div>
 <div><h2>相談する</h2><ul><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li><li>{line_link("LINEで問い合わせる")}</li><li><a href="{e(official["url"])}" rel="noopener">Instagram</a></li></ul></div>
 </div>
-{brand_footer_links("saw")}
 <nav class="legal" aria-label="規約・表記">{legal}</nav>
 <p class="copy">&copy; saw {YEAR}</p>
 </div></footer>
+{strip_nav("saw", bottom=True)}
 <script src="{BASE}assets/catalog.js"></script>
 <script src="{BASE}assets/saw.js" defer></script>
 <script src="/assets/language-menu.js" defer></script>
@@ -463,17 +451,35 @@ def build_home():
 
 def build_food():
     food = S["food"]
-    c = f"""{crumbs([("Home", BASE), ("Food", None)])}
-<section class="sec"><div class="wrap">
-<span class="kicker">FOOD</span><h1 class="h2">{e(food["title"])}</h1>
-<p class="lead">{e(food["description"])}</p>
-</div></section>
-"""
-    c += next_pages([
-        (f"{BASE}research/", "植物の研究", "植物の構造や原料の背景をたどる。"),
-        (f"{BASE}activities/", "活動実績", "出店と共同制作を見る。"),
-    ])
-    page("food/", food["title"], food["description"], "food/", c)
+    members = "".join(
+        f'<a href="{e(member["url"])}">{e(member["handle"])} <span aria-hidden="true">↗</span></a>'
+        for member in food["members"]
+    )
+    intro = head("saw | 味覚・伊豆の畑", food["description"], "food/", og_image=urljoin(CANONICAL, "assets/izu-field.webp"))
+    write("food/", intro + f"""
+<header>{strip_nav("taste")}{categories("taste")}</header>
+<main id="main" class="taste">
+<section class="taste-field" id="farm">
+<div class="taste-language"><span data-saw-language hidden></span></div>
+<img src="{BASE}assets/izu-field.webp" alt="" width="1792" height="1088" fetchpriority="high">
+<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1></div>
+</section>
+<section class="wrap taste-intro"><h2>伊豆で、自然農にふれる。</h2>
+<p class="lead">{e(food["description"])}</p></section>
+<section id="box" class="taste-box"><div class="wrap split">
+<img src="{BASE}assets/izu-box.webp" alt="季節の野菜を詰め合わせたイメージ" width="992" height="1248" loading="lazy">
+<div><span class="kicker">販売準備中</span><h2 class="h2">季節の野菜BOX</h2>
+<p class="lead">{e(food["box"])}</p>
+<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=food#inquiry">野菜BOXについて聞く</a></div>
+</div></div></section>
+<section class="wrap taste-intro" id="curry"><h2>伊豆野菜のカレー研究</h2>
+<p class="lead">{e(food["curry"])}</p></section>
+<section id="team"><div class="wrap taste-intro"><h2>研究メンバー</h2>
+<div class="taste-members">{members}</div></div></section>
+</main>
+{strip_nav("taste", bottom=True)}
+<script src="/assets/language-menu.js" defer></script>
+</body></html>""")
 
 
 def build_products():
@@ -810,13 +816,13 @@ def saww_sections(brand):
 def build_brand_roots():
     visual = f"""<section class="sec soft"><div class="wrap split top">
 {featured_film()}
-<div><h2 class="h2">絵とドローイング</h2><p class="lead">形や色の変化を、絵画やドローイングで扱う。</p>
+<div><h2 class="h2" id="art">絵とドローイング</h2><p class="lead">形や色の変化を、絵画やドローイングで扱う。</p>
 <h2 class="h2 brand-work-title">AXIOM VISION</h2><p>鳴らしている音に反応して、動く形をつくる映像アプリ。</p>
 <div class="links"><a href="/axiom-vision/">AXIOM VISION公式サイト</a></div></div>
 </div></section>"""
     for brand in S["brandSites"]:
         key = brand["id"]
-        if key == "saw":
+        if key in ("saw", "taste"):
             continue
         output = ROOT / brand["path"].strip("/") / "index.html"
         output.parent.mkdir(exist_ok=True)
@@ -833,7 +839,8 @@ def build_brand_roots():
 <p class="lead">{e(brand["intro"])}</p>
 </div></section>"""
             sections += visual if key == "sawww" else f'<section class="sec soft"><div class="wrap"><h2 class="h2">{e(S["body"]["title"])}</h2><div class="links"><a href="{BASE}research/body/">研究の紹介を見る</a></div></div></section>'
-            extra_nav = scripts = ""
+            extra_nav = categories(key)
+            scripts = ""
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -842,11 +849,13 @@ def build_brand_roots():
 {robots}
 <link rel="canonical" href="{e(canonical)}">
 <link rel="stylesheet" href="{BASE}assets/saw.css">
+<link rel="stylesheet" href="/assets/senses.css">
 </head><body class="brand-root brand-root-{e(key)}">
 <a class="skip" href="#main">本文へ移動</a>
-<header>{appbar(key)}{extra_nav}</header>
+<header>{strip_nav(key)}{extra_nav}</header>
 <main id="main">{sections}</main>
-<footer class="brand-foot"><div class="wrap">{brand_footer_links(key)}<a class="back-to-top" href="#main">先頭へ ↑</a></div></footer>
+<footer class="brand-foot"><div class="wrap"><a class="back-to-top" href="#main">先頭へ ↑</a></div></footer>
+{strip_nav(key, bottom=True)}
 {scripts}
 </body></html>
 """, encoding="utf-8")
@@ -924,7 +933,7 @@ def build_business():
     page("business/web/", "Web / E-Commerce", "saw のWeb・ECサイト制作。Web Site ¥100,000〜、E-Commerce ¥150,000〜。", "business/", c)
 
 
-CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "WEB", "E-COMMERCE", "CUSTOM", "ARTIST / BRAND", "PLANT / LOCAL", "GENERAL"]
+CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "WEB", "E-COMMERCE", "CUSTOM", "ARTIST / BRAND", "PLANT / LOCAL", "FOOD", "GENERAL"]
 
 
 def build_contact():

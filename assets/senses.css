@@ -1,0 +1,15 @@
+nav.senses,nav.sense-categories{display:block;margin:0;background:var(--sense-bg,#101614);color:var(--sense-ink,#f6f0df);border-block:1px solid var(--sense-rule,#343a36);font:600 13px/1.3 system-ui,sans-serif}
+nav.senses>div,nav.sense-categories>div{display:flex;max-width:1140px;margin:auto;padding:0 12px}
+nav.senses a,nav.sense-categories a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:1;max-width:146px;color:inherit;text-decoration:none;white-space:nowrap}
+nav.senses b{font:750 14px/1.2 system-ui,sans-serif}
+nav.senses span{font-size:12px;font-weight:500;opacity:.78}
+nav.senses a[aria-current],nav.sense-categories a[aria-current]{box-shadow:inset 0 -2px var(--sense-accent,#e9c581)}
+nav.senses a[aria-current] b,nav.senses a:hover,nav.sense-categories a:hover{color:var(--sense-accent,#e9c581)}
+nav.sense-categories{border-top:0}
+nav.sense-categories a{flex:auto;padding:0 5px}
+@media(max-width:580px){
+ nav.senses a{flex-direction:column;gap:2px;min-height:51px}
+ nav.senses span{font-size:11px}
+ nav.senses>div,nav.sense-categories>div{padding:0 5px}
+ nav.sense-categories a{font-size:clamp(11px,3.2vw,13px);padding:0 2px}
+}

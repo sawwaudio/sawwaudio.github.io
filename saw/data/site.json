@@ -12,6 +12,7 @@
      "intro": "フィールドレコーディング、DJ、音楽制作。自然の録音と実録の楽器を重ね、演奏や曲にする。"},
     {"id": "sawww", "name": "sawww", "focus": "視覚", "path": "/sawww/",
      "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"},
+    {"id": "taste", "name": "saw", "focus": "味覚", "path": "/saw/food/"},
     {"id": "sou", "name": "颯", "focus": "触覚", "path": "/sou/",
      "intro": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"}
   ],
@@ -42,8 +43,19 @@
     "contactType": "plant / local"
   },
   "food": {
-    "title": "スパイスカリー",
-    "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
+    "title": "伊豆の畑から、食卓へ。",
+    "description": "sawは伊豆へ移住中です。農薬を使わず、自然農で野菜を育てる畑を手伝っています。まずは自分たちの食べる分をまかない、やがて多くの人に届けられる量を育てることが目標です。",
+    "reference": "https://izunohatake.readdy.co/",
+    "box": "伊豆の畑で採れた旬の野菜を、ひと箱に詰めて届けたいと考えています。内容やお届けの時期は、決まり次第こちらでお知らせします。",
+    "curry": "伊豆の畑で育った野菜を使って、スパイスカリーを研究しています。季節ごとに変わる野菜の甘みや香りを、どんなスパイスで引き出せるか。畑での発見を、これからのレシピや商品づくりにつなげます。",
+    "members": [
+      {"handle": "@ohji7.7.7", "url": "https://www.instagram.com/ohji7.7.7/"},
+      {"handle": "@dope_coffeey_y", "url": "https://www.instagram.com/dope_coffeey_y/"}
+    ],
+    "images": {
+      "field": "https://public.readdy.ai/ai/img_res/66b96f03ece855734a64d7e5ef5e1a99.webp",
+      "box": "https://public.readdy.ai/ai/img_res/40b2cc6d121768fb09b2c532a3959339.webp"
+    }
   },
   "visualFilm": {
     "title": "ザトウクジラの歌",
