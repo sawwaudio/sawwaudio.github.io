@@ -99,8 +99,8 @@ class SawPreview(unittest.TestCase):
         self.assertIn('href="/daww/">DAWW公式サイト', music)
         self.assertIn(f'href="{ssa["url"]}">SSA公式サイト', music)
         self.assertIn(f'href="{ssa["instagram"]["url"]}">Instagram', music)
-        self.assertIn('src="/assets/icon-site.svg"', music)
-        self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', music)
+        self.assertIn('src="/assets/icon.svg"', music)
+        self.assertIn('src="/saw/assets/sound/ssa-icon.svg"', music)
         visual = pages["sawww"]
         self.assertLess(visual.index('id="art"'), visual.index('id="design"'))
         self.assertLess(visual.index('id="design"'), visual.index('id="tour"'))
@@ -131,8 +131,11 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
-        positions = [music.index(token) for token in ('humpback.mp4', 'id="apps"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
+        positions = [music.index(token) for token in ('<h1 class="h-en">saww</h1>', '<h2>聴覚</h2>', 'humpback.mp4', 'id="apps"', 'id="saww-audio-ecosystem"', 'id="sound-archeology"', 'id="daww"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
         self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("音をつくる", music)
+        self.assertNotIn("hero-cta", music.split('id="apps"')[0])
+        self.assertEqual(pages["sawww"].count("anomaly-press-print.jpg"), 2)
         self.assertNotIn("data-saww-archive", music)
         self.assertIn('<p class="taste-mark">saw</p>', taste)
         self.assertIn('portfolio.js', pages["sawww"])

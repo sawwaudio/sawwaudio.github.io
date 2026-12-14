@@ -166,11 +166,6 @@ def plant_partner_url():
     return f"{BASE}business/collaboration/#plant-partners"
 
 
-def sound_app_mark(src, ssa=False):
-    style = " sound-app-mark-ssa" if ssa else ""
-    return f'<img class="sound-app-mark{style}" src="{e(src)}" alt="" width="48" height="48" loading="lazy">'
-
-
 def footer():
     official = next(s for s in S["social"] if s["id"] == "saw")
     prods = "".join(f'<li><a href="{BASE}products/{c}/">{n}</a></li>' for c, n in (("yadom", "Yadom Premium"), ("perfume", "Perfume")))
@@ -875,21 +870,24 @@ def saww_schedule():
 </div></section>"""
 
 
-def saww_sections(brand):
+def saww_sections():
     ssa = S["soundArcheology"]
     official = next(s for s in S["social"] if s["id"] == "saw")
+    sae = next(s for s in S["social"] if s["id"] == "saww")
     apps = (
-        ("saww-audio-ecosystem", "saww audio ecosystem", "自然の録音を、実録の楽器と重ねて曲をつくる。", "/assets/icon-site.svg", "/", "SAE公式サイト"),
-        ("sound-archeology", ssa["name"], ssa["summary"], ssa["logo"], ssa["url"], "SSA公式サイト"),
-        ("daww", "DAWW", "録音や演奏を並べ、編集して曲に仕上げる。", None, "/daww/", "DAWW公式サイト"),
+        ("saww-audio-ecosystem", "SAE", sae["label"], "/assets/icon.svg", "/",
+         "鳥の声をメロディに、雨音をリズムに。世界各地で録音された自然の音を、実際に録音した楽器の音と重ねて演奏できます。", sae["url"]),
+        ("sound-archeology", "SSA", ssa["name"], "/saw/assets/sound/ssa-icon.svg", ssa["url"],
+         ssa["description"], ssa["instagram"]["url"]),
     )
-    app_cards = "".join(
-        f'<article class="card" id="{key}"><div class="body"><div class="sound-app-heading">'
-        f'{sound_app_mark(logo, ssa=key == "sound-archeology") if logo else ""}<h3>{e(title)}</h3></div>'
-        f'<p>{e(text)}</p><div class="links"><a href="{e(url)}">{e(label)}</a>'
-        f'{f"""<a href="{e(ssa["instagram"]["url"])}">Instagram</a>""" if key == "sound-archeology" else ""}'
-        '</div></div></article>'
-        for key, title, text, logo, url, label in apps
+    features = "".join(
+        f'<section class="sec feature audio-project{" soft" if short == "SAE" else ""}" id="{key}">'
+        f'<div class="wrap split"><h2 class="h2 identity"><img src="{e(logo)}" alt="" width="88" height="88" loading="lazy">'
+        f'<span>{short}<small>{e(name)}</small></span></h2>'
+        f'<div><p class="lead">{e(text)}</p><div class="hero-cta">'
+        f'<a class="btn" href="{e(url)}">{short}公式サイト</a>'
+        f'<a class="hero-secondary" href="{e(instagram)}">Instagram ↗</a></div></div></div></section>'
+        for key, short, name, logo, url, text, instagram in apps
     )
     mixes = "".join(
         f'<li class="saww-mix">{mix_artwork(m)}<div><h3>{e(m["title"])}</h3>'
@@ -903,16 +901,11 @@ def saww_sections(brand):
         f'<div class="links"><a href="{e(post["url"])}">Instagramで投稿を見る</a></div></div></article>'
         for post in S["sawwInstagram"]
     )
-    return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
-{featured_film()}
-<div><h1 class="h-en">saww</h1><h2>{e(brand["focus"])}</h2>
-<p class="lead">{e(brand["intro"])}</p>
-<div class="hero-cta"><a class="btn" href="#apps">音をつくる</a><a class="hero-secondary" href="#mixes">DJ ↓</a><a class="hero-secondary" href="#schedule">予定 ↓</a></div></div>
-
-</div></section>
-<section class="sec soft saww-section" id="apps"><div class="wrap"><h2 class="h2">音をつくる</h2>
-<div class="sound-apps grid g3">{app_cards}</div>
-<div class="links"><a id="axiom" href="/sawww/#axiom">音を映像にする · AXIOM VISION ↗</a></div></div></section>
+    return f"""<div id="apps">{features}
+<section class="sec soft feature" id="daww"><div class="wrap split">
+<h2 class="h2">DAWW</h2>
+<div><p class="lead">SAEやSSAで録音した音をトラックに並べ、エフェクトをかけて一曲に仕上げます。</p>
+<div class="hero-cta"><a class="btn" href="/daww/">DAWW公式サイト</a><a class="hero-secondary" id="axiom" href="/sawww/#axiom">AXIOM VISION ↗</a></div></div></div></section></div>
 <section class="sec saww-section" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2>
 <details class="story-fold"><summary><img class="kamon" width="38" height="38" loading="lazy" src="{BASE}assets/kamon.svg" alt="">DJプロフィール</summary>
 <div class="intro-text">{prose(S["artistBio"])}</div></details>
@@ -951,7 +944,7 @@ def design_examples():
         ("SAE", "/assets/icon.svg", "/"),
         ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
         ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
-        (S["press"]["name"], "/saw/assets/anomaly-press.jpg", "#press"),
+        (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
         ("saw", "/saw/assets/wordmark.webp", "/saw/"),
     ]
     items = []
@@ -985,7 +978,7 @@ def build_brand_roots():
 <section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
 <section class="sec feature" id="press"><div class="wrap split rev">
 {ig_tile(press["post"], press["name"])}
-<div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
+<div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">Instagramで投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
 <section class="sec feature" id="art"><div class="wrap split">
 {ig_tile(art["art"], "sawwwの絵")}
@@ -1023,21 +1016,18 @@ def build_brand_roots():
         output.parent.mkdir(exist_ok=True)
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
-        if key == "saww":
-            sections = saww_sections(brand)
-            extra_nav = categories(key)
-            scripts = f'<script src="{BASE}assets/saww.js?v=36" defer></script>'
-        else:
-            sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
+        media = {"saww": featured_film(), "sawww": visual_demo}
+        sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 <h1 class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
 <h2>{e(brand["focus"])}</h2>
 <p class="lead">{e(brand["intro"])}</p>
 </div>
-{sense_plate(key) if key != "sawww" else visual_demo}
+{media[key] if key in media else sense_plate(key)}
 </div></section>"""
-            sections += {"sawww": visual, "sou": body, "yu": play}[key]
-            extra_nav = categories(key)
-            scripts = f'<script src="{BASE}assets/plate.js" defer></script>' if key in ("sou", "yu") else f'<script src="{BASE}assets/portfolio.js" defer></script>'
+        sections += saww_sections() if key == "saww" else {"sawww": visual, "sou": body, "yu": play}[key]
+        extra_nav = categories(key)
+        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js"}.get(key, "plate.js")
+        scripts = f'<script src="{BASE}assets/{script}" defer></script>'
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1045,7 +1035,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=36">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=37">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

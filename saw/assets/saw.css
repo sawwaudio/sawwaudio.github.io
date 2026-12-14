@@ -69,9 +69,7 @@ h1,h2,h3{font-weight:700;line-height:1.3;margin:0;letter-spacing:.02em;overflow-
 .nav a[data-current-section]{color:var(--g)}
 .brand-intro{padding:clamp(54px,8vw,118px) 0}
 .brand-intro h2{font-size:clamp(19px,3vw,30px);margin:20px 0 10px}
-.brand-root-saww .brand-intro{background:var(--night);color:var(--cream)}
-.brand-root-saww .brand-intro .lead{color:var(--cream-sub)}
-.brand-root-sawww .brand-intro{background:var(--night);color:var(--cream)}
+:is(.brand-root-saww,.brand-root-sawww) .brand-intro{background:var(--night);color:var(--cream)}
 .brand-root .brand-work-title{margin-top:32px}
 
 /* ───── type ───── */
@@ -292,13 +290,6 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .night .btn:hover{background:#fff;border-color:#fff}
 .night .btn.ghost{background:transparent;color:var(--cream);border-color:var(--cream-line)}
 .night .btn.ghost:hover{border-color:var(--cream)}
-.sound-app-mark{width:40px;height:40px;object-fit:contain;border-radius:10px;flex:none}
-.sound-app-mark-ssa{background:#161334;padding:4px}
-.sound-apps .sound-app-mark{width:48px;height:48px}
-.sound-app-heading{display:flex;align-items:center;gap:12px}
-.sound-app-heading h3{font-size:clamp(17px,2.1vw,23px);line-height:1.35}
-.sound-apps .body{padding:clamp(18px,3vw,34px)}
-.sound-apps p{margin:12px 0 0}
 /* DJ Mix のアートワークは元の縦横比で表示する。 */
 .mix-artwork{display:block;width:100%;height:auto;border-radius:var(--r-s)}
 .home-mix{display:grid;grid-template-columns:minmax(70px,27%) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
@@ -443,7 +434,7 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .story-fold[open] summary::after{content:"−"}
 .story-fold .kamon{filter:invert(1);margin:0}
 .story-fold .intro-text{padding-bottom:14px}
-.brand-root-sawww .identity{display:flex;align-items:center;gap:16px}
+:is(.brand-root-saww,.brand-root-sawww) .identity{display:flex;align-items:center;gap:16px}
 .identity img{width:clamp(60px,15vw,88px);height:auto;border-radius:10px}
 #massage .h2{line-break:strict;text-wrap:balance}
 .brand-root-sou .brand-intro h1{font-size:clamp(48px,7vw,82px)}
@@ -552,23 +543,16 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
  .feature .ig{order:1}
 }
 .brand-root-saww,.brand-root-sawww{--ink:#f6f0df;--sub:#c4bfb2;--dim:#a9a194;--line:#34352e;--line2:#545148;--bg:#0e1211;--bg2:#161b18;--g:#e9c581;--g2:#fbdfa5;--g-soft:#28231a;--g-line:#7c6943}
-.saww-hero .split{align-items:center}
-.brand-root-saww .saww-hero{padding-block:clamp(38px,6vw,90px)}
-.saww-hero .kicker{font-size:10px;letter-spacing:.14em}
-.saww-hero .mix-artwork{height:auto}
-.saww-hero .hero-cta{gap:8px 16px}
-@media (max-width:420px){
- .saww-hero .hero-cta .btn{padding-inline:14px}
- .saww-hero .hero-secondary{font-size:13px}
- .saww-hero .hero-cta{gap:6px 10px}
-}
-.brand-root-sawww .brand-intro{padding-block:clamp(36px,6vw,80px)}
-.brand-root-sawww .brand-intro+.sec{padding-top:32px}
-
-@media (max-width:359px){.saww-hero .hero-cta .btn{flex-basis:100%}}
-.saww-hero figure{margin:0;min-width:0}
-.saww-hero figure img{width:100%;aspect-ratio:8/5;object-fit:cover;border:1px solid var(--line2);border-radius:var(--r)}
-.saww-hero figcaption{color:var(--sub);font-size:13px;margin-top:8px}
+:is(.brand-root-saww,.brand-root-sawww) .brand-intro{padding-block:clamp(36px,6vw,80px)}
+.brand-root-sawww .brand-intro+.sec,.brand-root-saww #apps>.feature:first-child{padding-top:32px}
+.audio-project .identity span{line-height:1.1}
+.audio-project .identity small{display:block;margin-top:6px;font:500 clamp(13px,1.7vw,18px)/1.4 var(--jp);letter-spacing:0;color:var(--sub)}
+.audio-project .lead,#daww .lead{margin:0}
+.audio-project .hero-cta{gap:12px 20px}
+@media(min-width:900px){.brand-intro .sense-film figcaption{min-height:54px;align-items:center}}
+.brand-root-saww .sense-film figcaption strong{font-size:16px}
+.brand-root-saww .sense-film figcaption p{display:none}
+#press .identity img,.design-examples img[src$="anomaly-press-print.jpg"]{aspect-ratio:1;object-fit:cover}
 .brand-root-saww .btn,.brand-root-sawww .btn{color:#13130f}
 .brand-root-saww .btn.ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
 .brand-root-saww .card{background:var(--bg);border-color:var(--line)}
@@ -629,7 +613,7 @@ html:has(.taste){scroll-padding-top:0}
 /* Sense editions */
 .brand-language{position:relative;z-index:12}
 .brand-language .language-picker{position:absolute;right:var(--pad);top:12px}
-.brand-root :is(.brand-intro,.saww-hero){padding-top:clamp(72px,7vw,108px)}
+.brand-root .brand-intro{padding-top:clamp(72px,7vw,108px)}
 .brand-root-yu .brand-language{--ink:#fff4e8;--bg:#302032;--bg2:#553b50;--line2:#846c80;--sub:#ebdae6}
 .brand-root-sou .brand-intro h1,.brand-root-yu .foot-name{font:500 clamp(78px,10vw,134px)/1.1 "Yu Mincho",serif}
 .brand-root-yu .foot-name{font-size:42px}
@@ -719,7 +703,4 @@ a.region:hover strong{text-decoration:underline}
  .plant-tabs{gap:4px}
  .plant-tabs button{padding:5px 4px;font-size:clamp(11px,3vw,14px)}
 }
-.saww-hero .sense-film video{aspect-ratio:1;max-height:55vh}
-.saww-hero .sense-film figcaption strong{font-size:18px}
-.brand-root-saww .saww-hero{padding-top:clamp(74px,6vw,90px)}
 .saww-event-date{overflow-wrap:anywhere}
