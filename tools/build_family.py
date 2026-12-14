@@ -121,6 +121,8 @@ def run():
         h = re.sub(r'<nav class="senses".*?</nav>', '', h)
         if '/assets/senses.css' not in h:
             h = h.replace('</head>', '<link rel="stylesheet" href="/assets/senses.css"></head>')
+        if cur == "axv" and "/assets/axiom-mark.svg" not in h:
+            h = h.replace('<p class="eyebrow">AXIOM VISION', '<img src="/assets/axiom-mark.svg" width="82" height="82" alt=""><p class="eyebrow">AXIOM VISION', 1)
         sense = 'sawww' if cur == 'axv' else 'saww'
         i = h.index('<header')
         h = h[:i] + strip_nav(sense, lang=lang) + appbar(lang, cur) + h[i:]

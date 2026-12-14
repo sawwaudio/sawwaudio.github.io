@@ -338,6 +338,9 @@ def featured_film():
 
 def instagram_post_urls(a):
     """活動に紐づく Instagram 投稿・リールのURLを順に返す。"""
+    if a.get("embedProfile"):
+        yield a["links"][0]["url"]
+        return
     for l in a.get("links", []):
         m = re.fullmatch(r"https://www\.instagram\.com(/(?:p|reel)/[\w-]+)/?", l["url"])
         if m:
@@ -597,12 +600,14 @@ def build_product(p):
 def act_card(a, id_prefix="", post=None):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a.get("links", []))
     if post:
-        links = f'<a href="{e(post)}" rel="noopener">Instagramで投稿を見る ↗</a>'
+        label = "アカウント" if a.get("embedProfile") else "投稿"
+        links = f'<a href="{e(post)}" rel="noopener">Instagramで{label}を見る ↗</a>'
     url = post or instagram_post_url(a)
     tile = ig_tile(url, a["title"]) if url else ""
-    card_id = "-".join(post.rstrip("/").rsplit("/", 2)[-2:]) if post else a["id"]
+    card_id = "-".join(post.rstrip("/").rsplit("/", 2)[-2:]) if post and not a.get("embedProfile") else a["id"]
+    description = f'<p>{e(a["text"])}</p>' if a["text"] else ""
     return (f'<article id="{e(id_prefix + card_id)}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
-            f'<span class="tag">{e(a["kind"])}</span><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
+            f'<span class="tag">{e(a["kind"])}</span><h3>{e(a["title"])}</h3>{description}'
             f'{f"<div class=links>{links}</div>" if links else ""}</div></article>')
 
 
@@ -679,38 +684,46 @@ def reading_url(note):
 
 
 def plant_readings(notes):
-    products = {pid(product): product for product in PRODUCTS}
-    rows = []
+    groups = {}
     for index, note in enumerate(notes):
         key = note["id"]
+        group = groups.setdefault(note["category"], [])
         anchor = "" if key == "menthol" else f' id="{e(key)}"'
-        rows.append(f'<a class="reading-row" href="{reading_url(note)}"{anchor}>'
-                    f'<span>{e(note["name"])} · 約1分</span><strong>{e(note["title"])}</strong>'
-                    '<span aria-hidden="true">→</span></a>')
-        links = "".join(f'<a href="{purl(products[k])}">{e(plabel(products[k]))}</a>'
-                        for k in note["products"] if k in products)
-        sources = S["menthol"]["refs"] if key == "menthol" else [(note["source"], note["url"])]
-        refs = "".join(f'<li><a href="{e(url)}">{e(title)} ↗</a></li>' if url else f'<li>{e(title)}</li>'
-                       for title, url in sources)
+        group.append(f'<a class="study-card"{anchor} href="{reading_url(note)}">{research_photo(key)}'
+                     f'<span>{e(note["name"])} · 約1分</span><strong>{e(note["title"])} ↗</strong></a>')
+        sources = [(note["source"], note["url"])]
+        if key == "menthol":
+            sources.append(S["menthol"]["refs"][0])
+        refs = "".join(f'<li><a href="{e(url)}">{e(title)} ↗</a></li>' for title, url in sources)
         previous = notes[index - 1]
         following = notes[(index + 1) % len(notes)]
-        photos = ""
-        if key == "menthol":
-            photos = f'<div class="research-photos">{research_photo("menthol")}{research_photo("mentha")}</div>'
+        photo = S["photos"][key]
+        credit = " · saw提供" if key == "menthol" else ""
+        if "author" in photo:
+            version = photo["license"]
+            credit = (f' · <a href="{e(photo["source"])}">{e(photo["author"])}</a> · '
+                      f'<a href="https://creativecommons.org/licenses/by-sa/{version}/">CC BY-SA {version}</a>'
+                      '（Wikimedia Commons、WebP変換・縮小）')
+        photos = f'<figure class="study-photo">{research_photo(key)}<figcaption>{e(photo["alt"])}{credit}</figcaption></figure>'
         c = f"""{crumbs([("Home", BASE), ("研究", BASE + "research/"), (note["name"], None)])}
 <article class="wrap column-story">
 <span class="kicker">{e(note["name"])} · 約1分</span>
 <h1 class="h2">{e(note["title"])}</h1>{photos}
 {prose(note["paragraphs"])}
 <h2>参考文献</h2><ul class="note">{refs}</ul>
-<h2>この原料を使った香り</h2><div class="links">{links}</div>
+<p class="study-scope">この研究はsawの製品の効能や安全性を検証したものではありません。</p>
 <nav class="column-turn" aria-label="コラムをめくる">
 <a rel="prev" href="{reading_url(previous)}">← {e(previous["name"])}</a>
 <a href="{BASE}research/#plants">コラム一覧</a>
 <a rel="next" href="{reading_url(following)}">{e(following["name"])} →</a>
 </nav></article>"""
         page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
-    return "".join(rows)
+    tabs = "".join(f'<a href="#group-{i}">{e(name)}（{len(items)}）</a>'
+                   for i, (name, items) in enumerate(groups.items(), 1))
+    sections = "".join(f'<section class="study-group" id="group-{i}"><h3>{e(name)}</h3>'
+                       f'<div class="study-grid">{"".join(items)}</div></section>'
+                       for i, (name, items) in enumerate(groups.items(), 1))
+    return f'<nav class="study-tabs" aria-label="研究テーマ">{tabs}</nav>{sections}'
 
 
 def build_research():
@@ -719,10 +732,10 @@ def build_research():
     readings = plant_readings(notes)
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
 <section class="sec soft feature" id="menthol"><div class="wrap split">
-<div class="research-photos">{research_photo("menthol")}{research_photo("mentha")}</div>
+<div class="study-photo">{research_photo("menthol")}</div>
 <div><span class="kicker">Research / Menthol</span><h1 class="h2">{e(first["title"])}</h1>
-<p class="lead">{e(first["paragraphs"][1])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
-<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">香りの植物を読む</h2>{readings}</div></section>
+<p class="lead">{e(first["paragraphs"][0])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
+<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">香りの植物を読む</h2><p>論文から読む、約1分のコラム。写真は植物や素材の一例です。写真の出典と利用条件は各記事に記載しています。</p>{readings}</div></section>
 <section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>伊予柑の果皮から精油をとり、Yadomにした過去の制作事例です。現在は原料がなく、製造は終了しています。</p><div class="links"><a href="{BASE}activities/#iyokan">伊予柑 Yadomの記録</a><a href="{plant_partner_url()}">原料・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap"><span class="kicker">ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">プロフィール</a></div></section>
@@ -903,18 +916,18 @@ def build_brand_roots():
 <div><span class="kicker">Femcare Project　/　構想中</span><h2>{e(yu["project"])}</h2></div>
 <div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
 <section class="sec feature" id="policy"><div class="wrap split top"><h2 data-nosnippet>CBD</h2>
-<p class="lead" data-nosnippet>{e(yu["policy"])}</p></div></section>"""
+<div data-nosnippet><p class="lead">{e(yu["policy"])}</p><div class="links">{line_link("sawにLINEで問い合わせる")}</div></div></div></section>"""
     visual_demo = f'''<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>'''
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
-<h2 class="h2">AXIOM VISION</h2>
+<h2 class="h2 identity"><img src="/assets/axiom-mark.svg" width="88" height="88" alt="" loading="lazy">AXIOM VISION</h2>
 <div><p class="lead">ヒグラシの声が、どんな線や色になるか。音に合わせて形が変わる様子を、ページ冒頭の映像で体験できます。</p>
 <div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
 </div></section>
 <section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
 <section class="sec feature" id="press"><div class="wrap split rev">
 {ig_tile(press["post"], press["name"])}
-<div><span class="kicker">The Anomaly Press</span><h2 class="h2">{e(press["name"])}</h2>
-<p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">創刊の投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
+<div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
+<p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">Instagramで投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
 <section class="sec feature" id="art"><div class="wrap split">
 {ig_tile(art["art"], "sawwwの絵")}
 <div><h2 class="h2">絵</h2><p class="lead">自然の中で見つけた形や色の変化を、線と面で描きます。</p>
@@ -922,13 +935,17 @@ def build_brand_roots():
 <section class="sec feature soft" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
 <div><h2 class="h2">観光</h2>
-<a class="region" href="{e(art["fuji"])}"><strong>{e(art["fujiTitle"])}</strong><span>@fujiprivatetour ↗</span></a>
+<div class="region"><strong>{e(art["fujiTitle"])}</strong><div class="links"><a href="{e(art["fujiSite"])}">富士山ツアー公式サイト ↗</a><a href="{e(art["fuji"])}">@fujiprivatetour ↗</a></div></div>
 <div class="region"><strong>{e(art["izuTitle"])}</strong><span>{e(art["izuStatus"])}</span></div></div></div></section>"""
     body = f"""<section class="sec feature" id="massage"><div class="wrap split">
 {ig_tile(touch["post"], "柔 — JU / SOFTNESS")}
 <div><span class="kicker">マッサージ / JU</span><h2 class="h2">硬さを知り、<wbr>柔らかさを探る。</h2>
 <p class="lead">{e(touch["story"])}</p><p>{e(touch["approach"])}</p>
 <div class="links"><a href="{e(touch["post"])}">「柔」の投稿を読む</a><a href="{BASE}research/body/">身体感覚の研究</a></div></div></div></section>
+<section class="sec feature"><div class="wrap split top"><div><span class="kicker">Massage</span><h2 class="h2">場所と日程</h2></div>
+<div><h3>{e(touch["location"])}</h3><p>{e(touch["travel"])}</p><p>{e(touch["schedule"])}</p>
+<div class="hero-cta">{line_link("LINEで日程を相談する", "btn")}</div>
+<a href="/sawww/#tour" class="more">{e(art["izuTitle"])}（{e(art["izuStatus"])}） →</a></div></div></section>
 <section class="sec soft feature" id="yoga"><div class="wrap split top"><div><span class="kicker">Yoga</span><h2 class="h2">ヒロさんのヨガ</h2></div>
 <div><p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">レッスンの受講を相談する</a></div></div></div></section>"""
     for brand in S["brandSites"]:
@@ -1010,7 +1027,7 @@ def build_business():
 """
     page("business/oem/", "OEM", "saw のOEM。最小ロット30個、個別見積もり。伊予柑 Yadom、Oh!yadom、NON PLEX。", "business/", c)
 
-    collab = [a for a in S["activities"] if a["id"] in ("bakuka", "ohyadom", "watermelon", "take")]
+    collab = [a for a in S["activities"] if a["id"] in ("bakuka", "watermelon", "take") or (a["area"] == "product" and a["id"] != "iyokan")]
     iyokan = next(a for a in S["activities"] if a["id"] == "iyokan")
     iyokan_post = instagram_post_url(iyokan)
     iyokan_media = (f'<div class="plant-partner-photo">{ig_tile(iyokan_post, iyokan["title"])}</div>'

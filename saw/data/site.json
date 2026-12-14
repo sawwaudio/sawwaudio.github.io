@@ -16,7 +16,7 @@
     {"id": "sou", "name": "颯", "focus": "触覚", "path": "/sou/",
      "intro": "手のひらを重ねたときの温度。息を吐いたときの肩の位置。触れることと、動くことから、身体の小さな変化を探ります。"},
     {"id": "yu", "name": "遊", "focus": "第六感", "path": "/yu/",
-     "intro": "まだ形になる前のアイデアを、仲間と試す場所。"}
+     "intro": "五感に「遊び」を加えると、第六感が目を覚ます。"}
   ],
   "yu": {
     "project": "Serena",
@@ -24,7 +24,7 @@
     "partner": "勝くん",
     "handle": "@katsu_happy513",
     "url": "https://www.instagram.com/katsu_happy513/",
-    "policy": "CBD製品は対面販売と卸売のみで取り扱っています。オンラインでの商品掲載・販売は行っていません。"
+    "policy": "CBD製品は対面販売と、sawが卸している取扱店舗で販売しています。発送をご希望の方は、sawまで直接ご連絡ください。オンラインでの商品掲載・販売は行っていません。"
   },
   "artistBio": [
     "アンビエント、テクノ、ハウス、トランス、実験音楽をはじめ、ジャンルや時代、地域の境界を自在に越境し、世界各地の多様な音楽を独自の視点で選び抜く。",
@@ -52,6 +52,7 @@
     "art": "https://www.instagram.com/p/C5vnlL6y7nX/",
     "highlight": "https://www.instagram.com/s/aGlnaGxpZ2h0OjE3OTM4ODc5NjczMzczNTU0?story_media_id=3738940017365598933&bqrl=MW43eTlydjE2dWY3dQ==",
     "fuji": "https://www.instagram.com/fujiprivatetour/",
+    "fujiSite": "https://headless-yneoqifgipu-sober9352-1409.wix-site-host.com/",
     "fujiTitle": "富士山周辺のプライベートツアー",
     "izuTitle": "伊豆周辺のプライベートツアー",
     "izuStatus": "準備中"
@@ -60,10 +61,13 @@
     "name": "異常記録舎",
     "handle": "@the_anomaly_press",
     "profile": "https://www.instagram.com/the_anomaly_press/",
-    "post": "https://www.instagram.com/p/Dgt6fh3B3GF/",
+    "post": "https://www.instagram.com/p/Dgt9v6HDM1_/",
     "text": "怪談、人怖、奇譚、風刺、アングラ。匿名掲示板や個人サイトに息づいていた、奇妙でどこか愉快な文化を掘り起こし、記録し、新しい作品を生み出す出版社です。"
   },
   "touch": {
+    "location": "伊豆の国市の自宅、またはご希望の場所への訪問",
+    "travel": "訪問の場合は、施術料に交通費が加わります。",
+    "schedule": "日程は公式LINEで調整します。ご希望の日時と、自宅での施術・訪問のどちらをご希望かをお知らせください。",
     "post": "https://www.instagram.com/p/DewIRcXxmjV/",
     "story": "14歳の頃、運動で身体を痛めて通った整骨院で、篠﨑颯太は指圧に出会いました。以来10年以上、自分の身体に触れて、張りや動きの変化を観察してきました。",
     "approach": "「柔」は、そうした日々の観察から生まれたテーマです。いま、どこに硬さを感じるか。身体を動かしたとき、その感覚はどう変わるか。手で触れながら、一つずつ確かめています。",
@@ -71,34 +75,134 @@
   },
   "plantNotes": [
     {
-      "id": "menthol", "name": "メンソール", "title": "メンソールは、なぜ冷たく感じる？",
+      "id": "menthol",
+      "name": "メンソール",
+      "category": "感覚と気分",
+      "title": "鼻が通った感覚と、実際の空気の流れは同じ？",
       "paragraphs": [
-        "メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。",
-        "ハッカの香りを嗅ぐと、鼻を通る空気がひんやり感じられます。手がかりは、知覚神経にある「TRPM8」というセンサーです。冷たい刺激にもメンソールにも反応するため、空気の温度が同じでも、涼しさを感じることがあります。",
-        "香りを嗅ぎ分ける感覚と、冷たさを感じる感覚。ハッカをひと息吸うだけで、この二つを一緒に体験できます。",
-        "SONIC BOOM（ダンスフロア）と NON PLEX（トレーニング用のYadom）は、この知見をもとにした実験的な取り組みです。"
+        "ハッカの香りを吸い込むと、鼻の奥がすっと冷えて、息が通りやすく感じられます。では、空気の通り道は本当に広がったのでしょうか。",
+        "研究者は31人にメンソールの蒸気を5分間嗅いでもらい、その前後で鼻の空気抵抗を測りました。多くの人が冷たさと空気の流れの増加を感じた一方で、抵抗の値には一貫した変化がありませんでした。",
+        "冷たさを感知する神経のセンサー「TRPM8」は、メンソールにも反応します。鼻の粘膜が冷たさを感じるだけでも、空気の流れの印象は変わり得ます。爽快感だけで鼻づまりが解消したかどうかは判断できません。"
       ],
-      "products": ["yadom-13", "yadom-14"]
+      "source": "Eccles R, Jones AS. The effect of menthol on nasal resistance to air flow. (1983)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/6886530/"
     },
     {
-      "id": "lavender", "name": "ラベンダー", "title": "同じラベンダーでも、香りが違うのは？",
+      "id": "lavender",
+      "name": "ラベンダー",
+      "category": "感覚と気分",
+      "title": "歯科の待合室で、香りは不安を変えたか",
       "paragraphs": [
-        "花の甘さが先に立つものもあれば、すっと鼻を抜けるような清々しさを感じるものもあります。ラベンダーという一つの名前の中に、香りの違いが生まれる手がかりがあります。",
-        "ラベンダーの精油には、リナロールや酢酸リナリル、カンファーなどが含まれます。これらの成分がどんな割合で含まれるかは、植物の種類によっても変わります。花から水蒸気蒸留で得られる精油は、複数の香りが重なったものです。",
-        "sawのヤードム13と16には、どちらにもラベンダーを配合しています。13ではパチュリ、16ではゼラニウムがその隣にいます。二つを嗅ぎ比べるときは、最初に感じる違いの奥に、共通する花の香りを探してみてください。"
+        "治療を待つあいだの緊張を、部屋の香りで変えられるでしょうか。歯科を訪れた18〜77歳の200人を対象に、待合室での気分を調べた研究があります。",
+        "条件はラベンダーの香り、オレンジの香り、音楽、香りも音楽もない部屋の四つ。何もない部屋と比べると、どちらの香りの部屋でも、患者が回答した不安の度合いは低く、気分の評価は良好でした。",
+        "この調査が捉えたのは、診察前のひとときの気持ちです。治療中の痛みや、その夜の睡眠まで調べたわけではありません。"
       ],
-      "products": ["yadom-13", "yadom-16"],
-      "source": "Lavender and the Nervous System", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3612440/"
+      "source": "Lehrner J, Marwinski G, Lehr S, Johren P, Deecke L. Ambient odors of orange and lavender reduce anxiety and improve mood in a dental office. (2005)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16095639/"
     },
     {
-      "id": "clove", "name": "クローブ", "title": "スパイスの小さな釘は、花のつぼみ。",
+      "id": "lemongrass",
+      "name": "レモングラス",
+      "category": "感覚と気分",
+      "title": "緊張がほどけると、心拍も落ち着く？",
       "paragraphs": [
-        "カレーの鍋に入れる、頭が丸くて小さな釘のようなスパイス。クローブは、花が開く前に摘み取って乾燥させたつぼみです。よく見ると、先端には花びらを包むがくの形が残っています。",
-        "クローブの精油の主な香り成分の一つが、オイゲノールです。精油はつぼみのほかに葉からも採れます。香りの材料を知るとき、植物の名前と一緒に、どの部分を使ったのかを確かめると、原料の姿を思い描きやすくなります。",
-        "sawのヤードム15と香水04に使っているのは、つぼみを指すクローブバッド。ヒバと合わせた15と、シダーウッドアトラスと合わせた04。木の香りの中に、料理で出会ったスパイスの面影を探してみてください。"
+        "「赤」という字が青いインクで印刷されていたら、文字を読まずに「青」と答える。こうした課題をカメラの前で行う実験に、健康な男性40人が参加しました。",
+        "事前にレモングラス精油の香りを嗅いだ二つの群では、直後に本人が感じる不安と緊張が下がりました。比較に使ったティーツリー精油と蒸留水の群では、同じ変化は見られませんでした。",
+        "一方、課題に伴う心拍や筋肉の活動などの変化は、どの群でも防げませんでした。気持ちの落ち着きと身体の反応は、必ずしも同じ方向に動きません。"
       ],
-      "products": ["yadom-15", "perfume-04"],
-      "source": "Eugenol — A Review", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6268661/"
+      "source": "Goes TC, Ursulino FR, Almeida-Souza TH, Alves PB, Teixeira-Silva F. Effect of Lemongrass Aroma on Experimental Anxiety in Humans. (2015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26366471/"
+    },
+    {
+      "id": "rosemary",
+      "name": "ローズマリー",
+      "category": "記憶と注意",
+      "title": "暗算の成績と、血液中の香り成分の関係",
+      "paragraphs": [
+        "ローズマリーの香りが漂う小部屋で、健康な20人が連続して数を引く暗算と、画面の情報を処理する課題に取り組みました。終了後、研究者は血液中の香り成分「1,8-シネオール」の濃度を測りました。",
+        "濃度が高い人ほど、一部の課題で反応が速く、正確さも高いという関連がありました。速さを優先して間違いが増えただけでは説明しにくい結果です。",
+        "ただし、血中濃度と成績の相関を見た研究です。同じ人が香りを強くすれば成績が上がる、という因果関係までは示していません。"
+      ],
+      "source": "Moss M, Oliver L. Plasma 1,8-cineole correlates with cognitive performance following exposure to rosemary essential oil aroma. (2012)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23983963/"
+    },
+    {
+      "id": "ylang",
+      "name": "イランイラン",
+      "category": "記憶と注意",
+      "title": "穏やかさと、頭の冴えは両立する？",
+      "paragraphs": [
+        "香りで落ち着けば、作業にも集中できるのでしょうか。144人を無作為に、イランイラン、ペパーミント、香りなしの三つのグループに分けた実験があります。",
+        "イランイランの条件では、本人が感じる穏やかさは増しました。一方で、覚醒感は下がり、記憶課題の成績が低く、情報を処理するのにも時間がかかりました。",
+        "この実験が面白いのは、気分の評価と実際の作業成績を両方測ったところです。ひと息つきたいときと素早く判断したいときでは、香りに求めるものが違ってきます。"
+      ],
+      "source": "Moss M, Hewitt S, Moss L, Wesnes K. Modulation of cognitive performance and mood by aromas of peppermint and ylang-ylang. (2008)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18041606/"
+    },
+    {
+      "id": "rose",
+      "name": "ローズ",
+      "category": "記憶と注意",
+      "title": "眠っている間に、学習中と同じ香りを届けると？",
+      "paragraphs": [
+        "絵の位置を覚えるときにバラの香りを漂わせ、眠った後にもう一度その香りを提示する。香りを記憶の手がかりとして使う実験です。",
+        "深い眠りにあたる徐波睡眠の間に同じ香りを提示すると、位置の記憶がよりよく保たれました。レム睡眠中や起きているときに香りを提示しても、同じ結果は得られませんでした。",
+        "学習時に香りがなければ効果は見られず、指の動きを覚える課題でも差はありませんでした。鍵はバラ自体の特別な作用よりも、覚えた場面と香りの結びつきにありそうです。"
+      ],
+      "source": "Rasch B, Büchel C, Gais S, Born J. Odor cues during slow-wave sleep prompt declarative memory consolidation. (2007)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17347444/"
+    },
+    {
+      "id": "bergamot",
+      "name": "ベルガモット",
+      "category": "柑橘と身体の反応",
+      "title": "唾液中のコルチゾールは、何と比べて下がった？",
+      "paragraphs": [
+        "健康な女性41人が、安静にする、水蒸気を浴びる、ベルガモット精油を加えた水蒸気を浴びる、という三つの条件を順番を変えて各15分ずつ体験しました。",
+        "その直後に唾液を採取すると、ベルガモットを加えた条件では、安静時に比べてホルモンの一種、コルチゾールの濃度が低くなりました。水蒸気だけの条件との比較では、疲労感や否定的な気分の評価に改善が見られました。",
+        "どの条件と比べたかで、結果の意味は変わります。安静時との差だけから、水蒸気の影響を除いた精油単独の働きを読み取ることはできません。"
+      ],
+      "source": "Watanabe E, Kuchta K, Kimura M, Rauwald HW, Kamei T, Imanishi J. Effects of bergamot ( Citrus bergamia (Risso) Wright & Arn.) essential oil aromatherapy on mood states, parasympathetic nervous system activity, and salivary cortisol levels in 41 healthy females. (2015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25824404/"
+    },
+    {
+      "id": "grapefruit",
+      "name": "グレープフルーツ",
+      "category": "柑橘と身体の反応",
+      "title": "同じ香りで、血圧とホルモンが逆に動いた",
+      "paragraphs": [
+        "健康な男性13人と別の9人を対象に、グレープフルーツ精油の香りを10分間嗅いだときの身体の変化を調べた二つの実験があります。",
+        "両方の実験で、心臓が拡張するときの血圧、いわゆる「下の血圧」が上がりました。心拍数には明らかな変化がありませんでした。一方、9人の実験で測った血液中のコルチゾールは、10分後に低下しました。",
+        "一つの数値だけを見れば、身体全体の反応を見落としてしまいます。短時間の小規模な実験なので、日常的に香りを嗅いだ場合の血圧の変化までは分かりません。"
+      ],
+      "source": "Kawai E, Takeda R, Ota A, Morita E, Imai D, Suzuki Y, Yokoyama H, Ueda SY, Nakahara H, Miyamoto T, Okazaki K. Increase in diastolic blood pressure induced by fragrance inhalation of grapefruit essential oil is positively correlated with muscle sympathetic nerve activity. (2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32039689/"
+    },
+    {
+      "id": "clove",
+      "name": "クローブ",
+      "category": "肌と粘膜への局所使用",
+      "title": "歯科の針の痛みを、クローブのジェルで比べる",
+      "paragraphs": [
+        "クローブを使ったジェルを口の中に塗ると、針を刺した瞬間の痛みは変わるのでしょうか。成人73人が参加した歯科の研究では、上の犬歯の近くの粘膜で調べました。",
+        "クローブのジェル、局所麻酔薬のベンゾカインを含むジェル、それぞれに似せた比較用ジェルを使用。5分後に針を刺し、痛みの強さを100ミリの線上に記してもらいました。",
+        "クローブとベンゾカインはどちらも比較用ジェルより平均の痛みが小さく、両者の差は統計的に明確ではありませんでした。同等の効き目を保証する結果ではなく、精油の原液を口に塗る安全性も示していません。"
+      ],
+      "source": "Alqareer A, Alyahya A, Andersson L. The effect of clove and benzocaine versus placebo as topical anesthetics. (2006)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16530911/"
+    },
+    {
+      "id": "tea-tree",
+      "name": "ティーツリー",
+      "category": "肌と粘膜への局所使用",
+      "title": "ニキビの試験で使われたのは、どんな製剤？",
+      "paragraphs": [
+        "ティーツリーの研究を読むとき、見落とせないのが使い方です。軽度から中等度のニキビがある60人を対象にした試験では、ティーツリー油を5％含む皮膚用ジェルが使われました。",
+        "30人ずつ無作為に分け、参加者にも評価者にもどちらか分からないようにして、比較用のジェルと45日間比べました。15日ごとに評価したところ、ニキビの数と重症度の両方でティーツリー群の改善が大きくなりました。",
+        "これは特定の濃度と剤形で肌に使った場合の結果です。香りを吸い込んだ場合や、精油を原液で肌に使った場合に当てはめることはできません。"
+      ],
+      "source": "Enshaieh S, Jooya A, Siadat AH, Iraji F. The efficacy of 5% topical tea tree oil gel in mild to moderate acne vulgaris: a randomized, double-blind placebo-controlled study. (2007)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17314442/"
     }
   ],
   "sawwSchedule": [
@@ -212,7 +316,10 @@
       "url": "https://www.instagram.com/oh_yadom/"
     }
   ],
-  "featuredInstagram": ["bakuka", "sonic-boom", "iyokan"],
+  "featuredInstagram": [
+    "bakuka",
+    "sonic-boom"
+  ],
   "soundArcheology": {
     "name": "sound archeology",
     "tagline": "音の叡智で遊ぶ。",
@@ -378,19 +485,6 @@
       ]
     },
     {
-      "id": "iyokan",
-      "title": "伊予柑 Yadom",
-      "kind": "Plant / Local",
-      "area": "product",
-      "text": "愛媛の伊予柑農家トモミさんが農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにした1年限りのプロジェクト。現在は原料がなく、製造は終了しています。",
-      "links": [
-        {
-          "label": "Instagram",
-          "url": "https://www.instagram.com/p/DFMG1TaTMp4/"
-        }
-      ]
-    },
-    {
       "id": "ohyadom",
       "title": "Oh!yadom",
       "kind": "Artist / Brand",
@@ -413,7 +507,12 @@
       "kind": "Training",
       "area": "product",
       "text": "メンソールなどの植物成分の研究を参照して設計した、トレーニングのための香り。",
-      "links": []
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DTHtCxXkQIp/"
+        }
+      ]
     },
     {
       "id": "turning-point",
@@ -425,6 +524,73 @@
         {
           "label": "Instagram",
           "url": "https://www.instagram.com/turningpoint.shonan/"
+        }
+      ]
+    },
+    {
+      "id": "black-magic",
+      "title": "Black Magic",
+      "kind": "Product / Collaboration",
+      "area": "product",
+      "text": "",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DU-v4sJkk72/"
+        }
+      ]
+    },
+    {
+      "id": "aliens",
+      "title": "Aliens",
+      "kind": "Product / Collaboration",
+      "area": "product",
+      "text": "",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/Dbpd0q4kcOa/"
+        }
+      ]
+    },
+    {
+      "id": "shaman-riyo",
+      "title": "Shaman riyo",
+      "kind": "Product / Collaboration",
+      "area": "product",
+      "text": "",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/shamanriyo/"
+        }
+      ],
+      "embedProfile": true
+    },
+    {
+      "id": "miko",
+      "title": "美湖",
+      "kind": "Product / Collaboration",
+      "area": "product",
+      "text": "",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/mikonikoeco/"
+        }
+      ],
+      "embedProfile": true
+    },
+    {
+      "id": "iyokan",
+      "title": "伊予柑 Yadom",
+      "kind": "Plant / Local",
+      "area": "product",
+      "text": "愛媛の伊予柑農家トモミさんが農薬を使わずに育てた伊予柑の果皮から精油をとり、Yadomにした1年限りのプロジェクト。現在は原料がなく、製造は終了しています。",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DFMG1TaTMp4/"
         }
       ]
     }
@@ -584,6 +750,87 @@
       "source": "https://storage.helloreaddy.io/project_files/95063687-ddcf-4b96-ba8e-c9629a658ced/9251fe96-70c0-402b-a104-1c1fb37615ab_compressed_Menthaarvensis.webp",
       "width": 880,
       "height": 1200
+    },
+    "lavender": {
+      "src": "assets/research/lavender.webp",
+      "width": 950,
+      "height": 1280,
+      "alt": "ラベンダーの花穂",
+      "source": "https://commons.wikimedia.org/wiki/File:Lavandula_angustifolia_lavender_Lavendel_01.jpg",
+      "author": "Norbert Nagel, Mörfelden-Walldorf, Germany",
+      "license": "3.0"
+    },
+    "clove": {
+      "src": "assets/research/clove.webp",
+      "width": 941,
+      "height": 627,
+      "alt": "乾燥させたクローブのつぼみ",
+      "source": "https://commons.wikimedia.org/wiki/File:ClovesDried.jpg",
+      "author": "Brian Arthur",
+      "license": "3.0"
+    },
+    "rosemary": {
+      "src": "assets/research/rosemary.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "開花したローズマリー",
+      "source": "https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG",
+      "author": "Margalob",
+      "license": "4.0"
+    },
+    "bergamot": {
+      "src": "assets/research/bergamot.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "ベルガモットの果実と断面",
+      "source": "https://commons.wikimedia.org/wiki/File:Bergamot_orange_-_whole_and_slice.jpg",
+      "author": "Ivar Leidus",
+      "license": "4.0"
+    },
+    "rose": {
+      "src": "assets/research/rose.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "ダマスクローズの花",
+      "source": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B1%D8%A7%D8%B3%D9%85_%DA%AF%D9%84%D8%A7%D8%A8%DA%AF%DB%8C%D8%B1%DB%8C_%D8%AF%D8%B1_%D9%82%D9%85%D8%B5%D8%B1_%DA%A9%D8%A7%D8%B4%D8%A7%D9%86_Golabgiri_%28%22making_Rosewater%22%29_-_Ghamsar-_Kashan-_Iran_19.jpg",
+      "author": "Mostafameraji",
+      "license": "4.0"
+    },
+    "ylang": {
+      "src": "assets/research/ylang.webp",
+      "width": 1280,
+      "height": 974,
+      "alt": "イランイランの枝と花",
+      "source": "https://commons.wikimedia.org/wiki/File:Cananga_odorata_01.JPG",
+      "author": "Vinayaraj",
+      "license": "3.0"
+    },
+    "lemongrass": {
+      "src": "assets/research/lemongrass.webp",
+      "width": 960,
+      "height": 1280,
+      "alt": "レモングラスの葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Lemon_Grass_%28Cymbopogon_citratus%29.jpg",
+      "author": "Juliet David-West",
+      "license": "4.0"
+    },
+    "grapefruit": {
+      "src": "assets/research/grapefruit.webp",
+      "width": 1280,
+      "height": 853,
+      "alt": "グレープフルーツの果実と断面",
+      "source": "https://commons.wikimedia.org/wiki/File:Grapefruits_-_whole-halved-segments.jpg",
+      "author": "Ivar Leidus",
+      "license": "4.0"
+    },
+    "tea-tree": {
+      "src": "assets/research/tea-tree.webp",
+      "width": 1280,
+      "height": 960,
+      "alt": "ティーツリーの花",
+      "source": "https://commons.wikimedia.org/wiki/File:Melaleuca_alternifolia_flowers.jpg",
+      "author": "Geoff Derrin",
+      "license": "4.0"
     }
   }
 }

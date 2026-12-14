@@ -66,7 +66,8 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
         self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
         self.assertIn('id="senses"', home)
-        for name in ("menthol", "mentha"):
+        self.assertNotIn("mentha.webp", (SAW / "research/index.html").read_text())
+        for name in ("menthol",):
             self.assertTrue((SAW / f"assets/research/{name}.webp").is_file())
             self.assertIn(f'src="/saw/assets/research/{name}.webp"', (SAW / "research/index.html").read_text())
         self.assertIn('class="ig-win"', (SAW / "activities/index.html").read_text())
@@ -141,13 +142,39 @@ class SawPreview(unittest.TestCase):
         archive = (SAW / "space/sound/index.html").read_text()
         self.assertIn('id="sound-archeology" href="/saww/#sound-archeology"', archive)
 
+    def test_public_updates(self):
+        visual = (ROOT / "sawww/index.html").read_text()
+        touch = (ROOT / "sou/index.html").read_text()
+        play = (ROOT / "yu/index.html").read_text()
+        self.assertIn("Dgt9v6HDM1_/embed/", visual)
+        self.assertLess(visual.index("富士山ツアー公式サイト"), visual.index("伊豆周辺のプライベートツアー"))
+        self.assertIn("伊豆の国市", touch)
+        self.assertIn("交通費", touch)
+        self.assertIn('href="https://lin.ee/pExTIH79" rel="noopener">LINEで日程', touch)
+        self.assertIn("発送をご希望", play)
+        self.assertNotIn("data-add", play)
+        for path in ("index.html", "activities/index.html", "business/collaboration/index.html"):
+            site = (SAW / path).read_text()
+            for slug in ("DU-v4sJkk72", "Dbpd0q4kcOa", "DTHtCxXkQIp", "shamanriyo", "mikonikoeco"):
+                self.assertIn(f"/{slug}/embed/", site)
+
     def test_reading_navigation(self):
         notes = build_saw.S["plantNotes"]
         index = (SAW / "research/index.html").read_text()
+        self.assertGreaterEqual(len(notes), 10)
+        self.assertEqual(len({n["id"] for n in notes}), len(notes))
         for i, note in enumerate(notes):
             html = (SAW / "research" / note["id"] / "index.html").read_text()
             self.assertIn(build_saw.reading_url(note), index)
             self.assertIn("参考文献", html)
+            self.assertIn(note["url"], html)
+            self.assertIn(note["category"], index)
+            photo = build_saw.S["photos"][note["id"]]
+            self.assertTrue((SAW / photo["src"]).is_file())
+            self.assertIn(photo["src"], html)
+            if "author" in photo:
+                self.assertIn(photo["source"], html)
+                self.assertIn(photo["author"], html)
             self.assertIn(f'rel="next" href="{build_saw.reading_url(notes[(i + 1) % len(notes)])}"', html)
             self.assertIn(f'rel="prev" href="{build_saw.reading_url(notes[i - 1])}"', html)
 
@@ -198,6 +225,7 @@ class SawPreview(unittest.TestCase):
         embeds = re.findall(r'<iframe src="(https://www\.instagram\.com/[^"]+/)embed/"', section)
         self.assertEqual(len(embeds), len(expected))
         self.assertEqual(set(embeds), expected)
+        self.assertTrue(embeds[-1].endswith("/DFMG1TaTMp4/"))
         self.assertNotIn("ほかの活動", section)
         for url in expected:
             self.assertIn(f'href="{url}"', section)
