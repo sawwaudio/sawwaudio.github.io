@@ -218,7 +218,10 @@ def write(path, body, sitemap=True):
 
 
 def page(path, title, desc, active, content, **kw):
-    write(path, head(title, desc, path, **kw) + header(active, path) + content + footer(), sitemap=not kw.get("noindex"))
+    metadata = head(title, desc, path, **kw)
+    if 'class="ig-win"' in content:
+        metadata = metadata.replace("</head>", '<script src="/assets/instagram-size.js"></script></head>')
+    write(path, metadata + header(active, path) + content + footer(), sitemap=not kw.get("noindex"))
 
 
 # ───────── 商品カード ─────────
@@ -345,13 +348,9 @@ def instagram_post_url(a):
     return next(instagram_post_urls(a), None)
 
 
-def ig_tile(post, title, linked=False):
-    """Instagram の埋め込みを「アカウント行＋写真」だけの窓で切り取る。高さは幅から決まるので巨大にならない。"""
-    focus = ' tabindex="-1"' if linked else ""
-    link = (f'<a class="ig-open" href="{e(post)}" rel="noopener" aria-label="Instagramで開く：{e(title)}"></a>'
-            if linked else "")
+def ig_tile(post, title):
     return (f'<div class="ig"><div class="ig-win"><iframe src="{e(post)}embed/" title="Instagram：{e(title)}" loading="lazy" '
-            f'scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen{focus}></iframe>{link}</div></div>')
+            'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div></div>')
 
 
 def home_instagram_rail():
@@ -591,8 +590,10 @@ def build_product(p):
 
 def act_card(a, id_prefix="", post=None):
     links = "".join(f'<a href="{e(l["url"])}" rel="noopener">{e(l["label"])}</a>' for l in a.get("links", []))
+    if post:
+        links = f'<a href="{e(post)}" rel="noopener">Instagramで投稿を見る ↗</a>'
     url = post or instagram_post_url(a)
-    tile = ig_tile(url, a["title"], linked=post is not None) if url else ""
+    tile = ig_tile(url, a["title"]) if url else ""
     card_id = "-".join(post.rstrip("/").rsplit("/", 2)[-2:]) if post else a["id"]
     return (f'<article id="{e(id_prefix + card_id)}" class="act-card{" has-ig" if tile else ""}">{tile}<div class="act-b">'
             f'<span class="tag">{e(a["kind"])}</span><h3>{e(a["title"])}</h3><p>{e(a["text"])}</p>'
@@ -615,7 +616,8 @@ def build_space():
     scent = [a for a in S["activities"] if a["area"] == "scent"]
     pr = "".join(f'<tr><th scope="row">{e(x["label"])}</th><td>{e(x["price"])}</td></tr>' for x in S["spacePricing"])
     c = f"""{crumbs([("Home", BASE), ("Space", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">SPACE / SCENT</span><h1 class="h-en">SCENT FOR SPACE</h1><p class="lead" style="margin-top:12px">{e(S["spaceIntro"])}</p>
+<section class="sec"><div class="wrap"><span class="kicker">saw — Scent Direction</span><h1 class="h-ja">空間の香りを演出する。</h1>
+<div class="intro-text">{prose(S["scentDirection"])}</div><p class="lead" style="margin-top:12px">{e(S["spaceIntro"])}</p>
 <div class="hero-cta"><a class="btn small" href="{BASE}contact/?type=space#inquiry">空間演出を相談する</a><a class="btn ghost small" href="#cases">演出事例</a><a class="btn ghost small" href="{BASE}space/sound/">Sound</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
 <section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(scent)}</div></section>
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
@@ -662,32 +664,59 @@ def build_space():
     page("space/popup/", "Pop-up", "saw のポップアップ出店。POP-UP + DJ、POP-UP + SCENT。", "space/", c)
 
 
-def plant_readings():
+def prose(paragraphs):
+    return "".join(f"<p>{e(text)}</p>" for text in paragraphs)
+
+
+def reading_url(note):
+    return f'{BASE}research/{note["id"]}/'
+
+
+def plant_readings(notes):
     products = {pid(product): product for product in PRODUCTS}
-    articles = []
-    for note in S["plantNotes"]:
-        paragraphs = "".join(f'<p>{e(text)}</p>' for text in note["paragraphs"])
-        links = "".join(f'<a href="{purl(products[key])}">{e(plabel(products[key]))}</a>'
-                        for key in note["products"] if key in products)
-        articles.append(f"""<article class="reading" id="{e(note["id"])}">
-<div><span class="kicker">{e(note["name"])} · 約1分</span><h3>{e(note["title"])}</h3></div>
-<div>{paragraphs}<a class="note" href="{e(note["url"])}">参考文献 · {e(note["source"])} ↗</a>
-<div class="links">{links}</div></div></article>""")
-    return "".join(articles)
+    rows = []
+    for index, note in enumerate(notes):
+        key = note["id"]
+        anchor = "" if key == "menthol" else f' id="{e(key)}"'
+        rows.append(f'<a class="reading-row" href="{reading_url(note)}"{anchor}>'
+                    f'<span>{e(note["name"])} · 約1分</span><strong>{e(note["title"])}</strong>'
+                    '<span aria-hidden="true">→</span></a>')
+        links = "".join(f'<a href="{purl(products[k])}">{e(plabel(products[k]))}</a>'
+                        for k in note["products"] if k in products)
+        sources = S["menthol"]["refs"] if key == "menthol" else [(note["source"], note["url"])]
+        refs = "".join(f'<li><a href="{e(url)}">{e(title)} ↗</a></li>' if url else f'<li>{e(title)}</li>'
+                       for title, url in sources)
+        previous = notes[index - 1]
+        following = notes[(index + 1) % len(notes)]
+        photos = ""
+        if key == "menthol":
+            photos = f'<div class="research-photos">{research_photo("menthol")}{research_photo("mentha")}</div>'
+        c = f"""{crumbs([("Home", BASE), ("研究", BASE + "research/"), (note["name"], None)])}
+<article class="wrap column-story">
+<span class="kicker">{e(note["name"])} · 約1分</span>
+<h1 class="h2">{e(note["title"])}</h1>{photos}
+{prose(note["paragraphs"])}
+<h2>参考文献</h2><ul class="note">{refs}</ul>
+<h2>この原料を使った香り</h2><div class="links">{links}</div>
+<nav class="column-turn" aria-label="コラムをめくる">
+<a rel="prev" href="{reading_url(previous)}">← {e(previous["name"])}</a>
+<a href="{BASE}research/#plants">コラム一覧</a>
+<a rel="next" href="{reading_url(following)}">{e(following["name"])} →</a>
+</nav></article>"""
+        page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
+    return "".join(rows)
 
 
 def build_research():
-    refs = "".join(f'<li>{(f"<a href={chr(34)}{e(u)}{chr(34)} rel=noopener>{e(t)}</a>") if u else e(t)}</li>' for t, u in S["menthol"]["refs"])
+    notes = S["plantNotes"]
+    first = next(note for note in notes if note["id"] == "menthol")
+    readings = plant_readings(notes)
     c = f"""{crumbs([("Home", BASE), ("Research", None)])}
-<section class="sec soft feature" id="menthol"><div class="wrap split top">
+<section class="sec soft feature" id="menthol"><div class="wrap split">
 <div class="research-photos">{research_photo("menthol")}{research_photo("mentha")}</div>
-<div class="prose"><span class="kicker">Research / Menthol</span><h1 class="h2">メンソールは、なぜ冷たく感じる？</h1>
-<p>メンソールはハッカ属（Mentha）の植物に由来します。和種ハッカ（Mentha arvensis）は代表的な天然の原料です。</p>
-<p>ハッカの香りを嗅ぐと、鼻を通る空気がひんやり感じられます。手がかりは、知覚神経にある「TRPM8」というセンサーです。冷たい刺激にもメンソールにも反応するため、空気の温度が同じでも、涼しさを感じることがあります。</p>
-<p>香りを嗅ぎ分ける感覚と、冷たさを感じる感覚。ハッカをひと息吸うだけで、この二つを一緒に体験できます。</p>
-<p>SONIC BOOM（ダンスフロア）と NON PLEX（トレーニング用のYadom）は、この知見をもとにした実験的な取り組みです。</p></div></div>
-<div class="wrap" style="margin-top:28px"><h3 class="h2" style="font-size:18px">参考文献</h3><ul class="note">{refs}</ul></div></section>
-<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">香りの植物を読む</h2>{plant_readings()}</div></section>
+<div><span class="kicker">Research / Menthol</span><h1 class="h2">{e(first["title"])}</h1>
+<p class="lead">{e(first["paragraphs"][1])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
+<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">香りの植物を読む</h2>{readings}</div></section>
 <section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>伊予柑の果皮から精油をとり、Yadomにした過去の制作事例です。現在は原料がなく、製造は終了しています。</p><div class="links"><a href="{BASE}activities/#iyokan">伊予柑 Yadomの記録</a><a href="{plant_partner_url()}">原料・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap"><span class="kicker">ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">プロフィール</a></div></section>
@@ -729,7 +758,8 @@ def build_about():
     person = {"@context": "https://schema.org", "@type": "Person", "name": pr["name"], "alternateName": pr["nameEn"], "jobTitle": pr["role"],
               "worksFor": {"@type": "Organization", "name": "saw"}, "sameAs": ["https://www.instagram.com/souta_shinozaki/"]}
     c = f"""{crumbs([("Home", BASE), ("About", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">ABOUT</span><h1 class="h-en">{e(S["tagline"])}</h1><p class="lead" style="margin-top:16px">植物を知ることは、その植物が育った土地と人を知ること。sawはその背景ごと、商品にして届けます。</p></div></section>
+<section class="sec"><div class="wrap"><span class="kicker">saw — Brand Introduction</span><h1 class="h-ja">{e(S["tagline"])}</h1>
+<div class="intro-text" data-nosnippet>{prose(S["brandIntroduction"])}<a href="/yu/#policy">対面・卸売での取り扱いについて →</a></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">WHY</span><h2 class="h2">原料の出どころが見える商品を。</h2></div>
 <div class="prose"><p>愛媛の伊予柑の果皮から精油をとり、Yadomをつくりました。現在は原料がなく、製造は終了しています。この制作をきっかけに、育った土地や生産者のことまで伝えられる商品を増やしていきます。</p><div class="links"><a href="{BASE}activities/#iyokan">制作の記録</a><a href="{plant_partner_url()}">農家・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">BETWEEN</span><h2 class="h2">科学と芸術とビジネスのあいだ。</h2></div>
@@ -750,6 +780,7 @@ def brand_footer(key, members=""):
         "taste": '<a href="#box">野菜BOX</a>',
         "saww": '<a href="#schedule">出店・DJ予定</a>',
         "sawww": f'<a href="{e(S["press"]["profile"])}">{e(S["press"]["handle"])}</a>',
+        "yu": "",
         "sou": f'<a href="{BASE}research/body/">身体感覚の研究</a>',
     }
     team = f'<div id="team"><h2>研究メンバー</h2>{members}</div>' if members else ""
@@ -778,7 +809,7 @@ def saww_schedule():
 <dt>会場</dt><dd>{e(event["venue"])}<br>{e(event["address"])}</dd><dt>入場</dt><dd>{e(event["admission"])}</dd></dl>
 <div class="links"><a href="{e(event["post"])}">Instagramで告知・タイムテーブルを見る</a></div>
 </div>
-{ig_tile(event["post"], title, linked=True)}
+{ig_tile(event["post"], title)}
 </article>""")
     return f"""<section class="sec saww-section" id="schedule" data-saww-schedule><div class="wrap">
 <div class="sec-hd"><h2 class="h2">出店・DJスケジュール</h2></div>
@@ -812,14 +843,14 @@ def saww_sections(brand):
         for m in S["mixes"]
     )
     posts = "".join(
-        f'<article class="saww-post">{ig_tile(post["url"], post["title"], linked=True)}'
+        f'<article class="saww-post">{ig_tile(post["url"], post["title"])}'
         f'<div><h3>{e(post["title"])}</h3><p>{e(post["description"])}</p>'
         f'<div class="links"><a href="{e(post["url"])}">Instagramで投稿を見る</a></div></div></article>'
         for post in S["sawwInstagram"]
     )
     return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
 <div><span class="kicker">DJ / FIELD RECORDING / COMPOSITION</span><h1 class="h-en">saww</h1><h2>自然の音を録り、曲にする。</h2>
-<p class="lead">{e(brand["intro"])}</p>
+<div class="intro-text"><p>{e(brand["intro"])}</p>{prose(S["artistBio"])}</div>
 <div class="hero-cta"><a class="btn" href="#mixes">DJ Mixを聴く</a><a class="hero-secondary" href="#schedule">出演予定 ↓</a></div></div>
 <figure>{mix_artwork(cover)}<figcaption>{e(cover["title"])}</figcaption></figure>
 </div></section>
@@ -837,19 +868,28 @@ def saww_sections(brand):
 def build_brand_roots():
     press = S["press"]
     touch = S["touch"]
+    axiom = S["axiom"]
+    yu = S["yu"]
+    play = f"""<section id="serena" class="sec feature"><div class="wrap split top">
+<div><span class="kicker">Femcare Project</span><h2>{e(yu["project"])}</h2></div>
+<div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
+<section class="sec feature" id="policy"><div class="wrap split top"><h2>取り扱い方針</h2>
+<p class="lead" data-nosnippet>{e(yu["policy"])}</p></div></section>"""
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
-{featured_film()}
-<div><h2 class="h2">AXIOM VISION</h2><p class="lead">鳴らしている音に反応して、動く形と映像をつくるアプリ。</p>
-<div class="links"><a href="/axiom-vision/">AXIOM VISION公式サイト</a></div></div></div></section>
+<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>
+<div><h2 class="h2">AXIOM VISION</h2><p class="lead">ヒグラシの声が、どんな線や色になるか。デモを再生して、音に合わせて形が変わる様子を見てください。</p>
+<div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
+</div></section>
+<section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
 <section class="sec feature" id="press"><div class="wrap split rev">
-{ig_tile(press["post"], press["name"], linked=True)}
+{ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">創刊の投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
 <section class="sec feature"><div class="wrap split top">
 <div id="art"><h2 class="h2">Drawing</h2><p class="lead">絵画とドローイング。自然の中で見つけた形や色の変化を、線と面で描きます。</p></div>
 <div id="tour"><h2 class="h2">Tour</h2><p class="lead">準備中</p></div></div></section>"""
     body = f"""<section class="sec feature" id="massage"><div class="wrap split">
-{ig_tile(touch["post"], "柔 — JU / SOFTNESS", linked=True)}
+{ig_tile(touch["post"], "柔 — JU / SOFTNESS")}
 <div><span class="kicker">マッサージ / JU</span><h2 class="h2">硬さを知り、<wbr>柔らかさを探る。</h2>
 <p class="lead">{e(touch["story"])}</p><p>{e(touch["approach"])}</p>
 <div class="links"><a href="{e(touch["post"])}">「柔」の投稿を読む</a><a href="{BASE}research/body/">身体感覚の研究</a></div></div></div></section>
@@ -869,11 +909,11 @@ def build_brand_roots():
             scripts = f'<script src="{BASE}assets/saww.js" defer></script>'
         else:
             sections = f"""<section class="sec brand-intro"><div class="wrap">
-<h1 class="{'h-ja' if key == 'sou' else 'h-en'}">{e(brand["name"])}</h1>
+<h1 class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
 <h2>{e(brand["focus"])}</h2>
 <p class="lead">{e(brand["intro"])}</p>
 </div></section>"""
-            sections += visual if key == "sawww" else body
+            sections += {"sawww": visual, "sou": body, "yu": play}[key]
             extra_nav = categories(key)
             scripts = ""
         output.write_text(f"""<!doctype html>
@@ -885,6 +925,7 @@ def build_brand_roots():
 <link rel="canonical" href="{e(canonical)}">
 <link rel="stylesheet" href="{BASE}assets/saw.css">
 <link rel="stylesheet" href="/assets/senses.css">
+{'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
 <a class="skip" href="#main">本文へ移動</a>
 <header>{strip_nav(key)}{extra_nav}</header>
@@ -1083,7 +1124,7 @@ OLD_YADOM_SLUGS = ["peppermint-rosemary", "lavender-ylang", "lemon-lemongrass", 
 
 def redirects():
     m = {"shop/": "products/", "shop/yadom/": "products/yadom/", "shop/perfume/": "products/perfume/",
-         "sound/": "space/sound/", "body-research/": "research/body/", "research/menthol/": "research/#menthol",
+         "sound/": "space/sound/", "body-research/": "research/body/",
          "cooperation/": "business/", "cooperation/space/": "space/", "cooperation/product/": "business/oem/",
          "cooperation/event/": "space/popup/", "cooperation/wholesale/": "business/wholesale/", "cooperation/web/": "business/web/",
          "cooperation/turning-point/": "activities/#turning-point", "stockists/": "activities/#stockists",

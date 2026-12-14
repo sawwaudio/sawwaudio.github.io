@@ -7,9 +7,15 @@ nav.senses a[aria-current],nav.sense-categories a[aria-current]{box-shadow:inset
 nav.senses a[aria-current] b,nav.senses a:hover,nav.sense-categories a:hover{color:var(--sense-accent,#e9c581)}
 nav.sense-categories{border-top:0}
 nav.sense-categories a{flex:auto;padding:0 5px}
-@media(max-width:580px){
- nav.senses a{flex-direction:column;gap:2px;min-height:51px}
+@media(max-width:760px){
+ nav.senses a{min-width:0;flex-direction:column;gap:2px;min-height:51px}
  nav.senses span{font-size:11px}
  nav.senses>div,nav.sense-categories>div{padding:0 5px}
  nav.sense-categories a{font-size:clamp(11px,3.2vw,13px);padding:0 2px}
+}
+
+@media(max-width:480px){
+ nav.senses b{font-size:clamp(11px,3.4vw,14px)}
+ nav.senses span{font-size:clamp(9px,2.7vw,11px)}
+ html:not(:lang(ja)) nav.senses span{white-space:normal;text-align:center;overflow-wrap:anywhere}
 }

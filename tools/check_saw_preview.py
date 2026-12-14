@@ -35,7 +35,11 @@ class SawPreview(unittest.TestCase):
         self.assertNotIn(PUBLIC_URL + "research/body/", sitemap)
         self.assertFalse((ROOT / "docs/saw/legacy-products.json").exists())
         for path in SAW.rglob("*.html"):
-            self.assertNotRegex(path.read_text(), r"(?i)\bCBD\b")
+            html = path.read_text()
+            if path == SAW / "about/index.html":
+                self.assertIn("CBD", html)
+                html = re.sub(r'<div class="intro-text" data-nosnippet>.*?</div>', "", html, flags=re.S)
+            self.assertNotRegex(html, r"(?i)\bCBD\b")
 
     def test_preview_cart_and_body_page(self):
         catalog = (SAW / "assets/catalog.js").read_text()
@@ -71,7 +75,7 @@ class SawPreview(unittest.TestCase):
 
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
-        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou")}
+        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou", "yu")}
         for brand, html in pages.items():
             self.assertIn(f'rel="canonical" href="{site}/{brand}/"', html)
             bars = re.findall(r'<nav class="senses"[^>]*>(.*?)</nav>', html)
@@ -79,7 +83,7 @@ class SawPreview(unittest.TestCase):
             self.assertEqual(bars[0], bars[1])
             self.assertEqual(re.findall(r'href="([^"]+)"', bars[0]), [f"/{key}/" for key in pages])
             self.assertIn(f'href="/{brand}/" aria-current="true"', bars[0])
-            for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
+            for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚", "第六感"):
                 self.assertIn(f"<span>{label}</span>", bars[0])
         taste = pages["saw/food"]
         for member in build_saw.S["food"]["members"]:
@@ -102,6 +106,7 @@ class SawPreview(unittest.TestCase):
             "sawww": ["AXIOM VISION", "異常記録舎", "Drawing", "Tour"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
+            "yu": ["Serena", "取り扱い方針"],
         }.items():
             html = pages[path]
             nav = html.split('class="sense-categories"', 1)[1].split("</nav>", 1)[0]
@@ -126,6 +131,16 @@ class SawPreview(unittest.TestCase):
         self.assertIn('<h1 class="h-ja">颯</h1>', pages["sou"])
         archive = (SAW / "space/sound/index.html").read_text()
         self.assertIn('id="sound-archeology" href="/saww/#sound-archeology"', archive)
+
+    def test_reading_navigation(self):
+        notes = build_saw.S["plantNotes"]
+        index = (SAW / "research/index.html").read_text()
+        for i, note in enumerate(notes):
+            html = (SAW / "research" / note["id"] / "index.html").read_text()
+            self.assertIn(build_saw.reading_url(note), index)
+            self.assertIn("参考文献", html)
+            self.assertIn(f'rel="next" href="{build_saw.reading_url(notes[(i + 1) % len(notes)])}"', html)
+            self.assertIn(f'rel="prev" href="{build_saw.reading_url(notes[i - 1])}"', html)
 
     def test_sae_homepage_referrals(self):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):
@@ -176,7 +191,7 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(set(embeds), expected)
         self.assertNotIn("ほかの活動", section)
         for url in expected:
-            self.assertIn(f'class="ig-open" href="{url}"', section)
+            self.assertIn(f'href="{url}"', section)
 
     def test_yaska_and_watermelon_instagram_attribution(self):
         cards = {
