@@ -96,8 +96,25 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'href="{ssa["instagram"]["url"]}">Instagram', music)
         self.assertIn('src="/assets/icon-site.svg"', music)
         self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', music)
-        apps = music.split('class="appbar saww-appbar"', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(re.findall(r"<b>([^<]+)</b>", apps), ["saw", "SAE", "SSA", "DAWW", "AXIOM VISION"])
+        for path, labels in {
+            "saw": ["ヤードム", "香水", "空間演出", "研究"],
+            "saww": ["SAE", "SSA", "DAWW", "DJ"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "Drawing", "Tour"],
+            "saw/food": ["伊豆の畑", "カレー"],
+            "sou": ["マッサージ", "Yoga"],
+        }.items():
+            html = pages[path]
+            nav = html.split('class="sense-categories"', 1)[1].split("</nav>", 1)[0]
+            self.assertEqual(re.findall(r'>([^<>]+)</a>', nav), labels)
+            self.assertIn("<footer", html)
+            for anchor in re.findall(r'href="#([^"]+)"', nav):
+                self.assertIn(f'id="{anchor}"', html)
+        self.assertIn('id="team"', taste.split("<footer")[1])
+        self.assertNotIn("カリー", taste)
+        self.assertLess(music.index('id="mixes"'), music.index('id="schedule"'))
+        self.assertIn('type=yoga#inquiry', pages["sou"])
+        research = (SAW / "research/index.html").read_text()
+        self.assertLess(research.index('id="menthol"'), research.index('id="plants"'))
         self.assertIn('href="https://www.instagram.com/saw___official/"', music)
         for entry in build_saw.S["sawwSchedule"]:
             self.assertIn(f'data-event-end="{entry["endsAt"]}"', music)
@@ -114,7 +131,8 @@ class SawPreview(unittest.TestCase):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):
             page = path.read_text()
             appbar = page.split('id="appbar"', 1)[1].split("</nav>", 1)[0]
-            self.assertIn('href="/saw/"', appbar)
+            self.assertIn('href="/saw/"', page)
+            self.assertEqual(re.findall(r"<b>([^<]+)</b>", appbar), ["SAE", "SSA", "DAWW", "DJ"])
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 

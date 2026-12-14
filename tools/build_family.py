@@ -15,7 +15,7 @@ e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
-CSSV = '6'
+CSSV = '7'
 APPS = {
  'ja': [
   ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
@@ -42,7 +42,16 @@ PAGES = [('index.html', 'ja', 'sae'), ('en/index.html', 'en', 'sae'), ('daww/ind
 
 def appbar(lang, cur):
     t = TX[lang]
-    items = ''.join('<a href="%s"%s><b>%s</b><span>%s</span></a>' % (e(u), ' aria-current="page"' if k == cur else '', e(short), e(tag)) for k, name, short, tag, u, img, d in APPS[lang])
+    if cur == "axv":
+        labels = ("AXIOM VISION", "異常記録舎" if lang == "ja" else "The Anomaly Press", "Drawing", "Tour")
+        targets = ("#axiom", "#press", "#art", "#tour")
+        entries = [("axv" if i == 0 else target, label, "", "/sawww/" + target)
+                   for i, (target, label) in enumerate(zip(targets, labels))]
+    else:
+        entries = [(k, short, tag, u) for k, _, short, tag, u, _, _ in APPS[lang] if k in ("sae", "ssa", "daww")]
+        entries.append(("dj", "DJ", "DJ Mix", "/saww/#mixes"))
+    items = "".join(f'<a href="{e(url)}"{" aria-current=page" if key == cur else ""}><b>{e(label)}</b><span>{e(tag)}</span></a>'
+                    for key, label, tag, url in entries)
     js = '<script>(function(){var w=document.querySelector("#appbar .wrap"),a=w&&w.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>w.clientWidth)w.scrollLeft=a.offsetLeft-16})()</script>'
     return '<nav class="appbar" id="appbar" aria-label="%s"><div class="wrap"><span class="appbar-k">%s</span>%s</div></nav>%s' % (e(t['bar']), e(t['bar']), items, js)
 
@@ -92,7 +101,7 @@ CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 @media(max-width:700px){
  #appbar .wrap{justify-content:space-between;gap:0;padding:0 8px}
  #appbar a{padding:0 5px;border:none;border-radius:0}
- #appbar a b{font-size:11.5px}
+ #appbar a b{font-size:clamp(10px,2.8vw,12px);letter-spacing:0}
  #appbar a span{display:none}
 }
 '''
