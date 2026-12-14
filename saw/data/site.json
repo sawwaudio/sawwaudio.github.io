@@ -232,16 +232,6 @@
   ],
   "sawwSchedule": [
     {
-      "title": "re-circling vol.3",
-      "startsAt": "2026-12-27T14:00:00+09:00",
-      "endsAt": "2026-12-29T23:00:00+09:00",
-      "set": "12/28・29　スパイスカレー",
-      "popup": "saw 出店",
-      "venue": "ニニニ・ニー",
-      "description": "古着の販売とリメイク、DJ、ライブの3日間。sawのスパイスカレーは28日と29日に出店します。",
-      "post": "https://www.instagram.com/p/Dg4Zi3MIJlF/"
-    },
-    {
       "title": "KICK ASS TOKYO — AFTER HOURS VOL.6",
       "startsAt": "2026-12-17T19:30:00+09:00",
       "endsAt": "2026-12-17T22:30:00+09:00",
@@ -252,6 +242,38 @@
       "admission": "入場 ¥1,000 ＋ 1ドリンク ¥800｜当日入場歓迎",
       "description": "SAEで野外録音を重ね、アンビエントから輪郭のある低音へ。good tempoのスピーカーで聴くオープニングセット。",
       "post": "https://www.instagram.com/p/Dg4YzXADJZv/"
+    },
+    {
+      "title": "mitología",
+      "startsAt": "2026-12-18T23:59:00+09:00",
+      "endsAt": "2026-12-19T06:00:00+09:00",
+      "popup": "saw",
+      "venue": "FORESTLIMIT",
+      "description": "金曜の深夜から土曜の朝まで、FORESTLIMITで開催されるmitologíaにsawが参加します。",
+      "post": "https://www.instagram.com/p/DfeQ2j4k3Kh/"
+    },
+    {
+      "title": "MAVERICK vol.8",
+      "startsAt": "2026-12-23T23:00:00+09:00",
+      "endsAt": "2026-12-24T04:30:00+09:00",
+      "set": "香りの空間演出",
+      "popup": "saw 出店",
+      "venue": "WOMB",
+      "address": "東京都渋谷区円山町2-16",
+      "admission": "¥2,000",
+      "description": "WOMBで開催されるMAVERICK vol.8で、音楽や光の変化に合わせて空間の香りを演出します。会場ではsawのポップアップも開きます。",
+      "post": "https://www.instagram.com/p/DgwqvshkaAv/"
+    },
+    {
+      "title": "re-circling vol.3",
+      "startsAt": "2026-12-27T14:00:00+09:00",
+      "endsAt": "2026-12-29T23:00:00+09:00",
+      "set": "12/28・29　スパイスカレー",
+      "popup": "saw 出店",
+      "venue": "ニニニ・ニー",
+      "description": "古着の販売とリメイク、DJ、ライブの3日間。sawのスパイスカレーは28日と29日に出店します。",
+      "post": "https://www.instagram.com/p/Dg4Zi3MIJlF/",
+      "daily": true
     }
   ],
   "sawwInstagram": [
