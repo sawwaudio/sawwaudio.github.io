@@ -189,24 +189,6 @@ if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(loca
   });
 })();
 
-(() => {
-  const start = document.querySelector("[data-film-start]");
-  if (!start) return;
-  const film = document.getElementById(start.getAttribute("aria-controls"));
-  if (!film) return;
-
-  start.hidden = false;
-  film.controls = false;
-  start.addEventListener("click", () => {
-    film.controls = true;
-    film.focus();
-    start.hidden = true;
-    film.play().catch(() => {
-      // Keep the native controls available if autoplay or playback is denied.
-    });
-  });
-})();
-
 const navigationMenu = document.querySelector(".menu");
 if (navigationMenu) {
   const menuSummary = navigationMenu.querySelector("summary");

@@ -3,17 +3,15 @@
   "brand": "saw",
   "tagline": "植物は使える",
   "taglineEn": "Plants are useful.",
-  "description": "sawは、植物を起点に香りをつくり、商品・音・空間・共同制作へ展開するブランド。Yadom（吸入アロマ）と香水を中心に、香りと音をプロダクトとして届ける。",
-  "homeIntro": "植物から香りをつくる。自然のかたちを手がかりに、音や食、身体の感覚へつなげていく。",
+  "description": "sawは植物から香りをつくるブランド。ヤードム、香水、空間の香りを、植物が育った土地や人の背景とともに届けます。",
+  "homeIntro": "植物から香りをつくる。持ち歩くヤードム、香水、その場所のための香り。",
   "featuredProducts": ["yadom-14", "perfume-03"],
   "brandSites": [
-    {"id": "saw", "name": "saw", "focus": "植物・香り・食", "path": ""},
-    {"id": "saww", "name": "saww", "focus": "音・音楽制作", "url": "https://sawwaudio.github.io/",
-     "work": {"title": "DAWW", "url": "https://sawwaudio.github.io/daww/"}},
-    {"id": "sawww", "name": "sawww", "focus": "美術・映像",
-     "work": {"title": "AXIOM VISION", "url": "https://sawwaudio.github.io/axiom-vision/"}},
-    {"id": "sou", "name": "颯", "focus": "身体感覚",
-     "work": {"title": "身体感覚の研究", "path": "research/body/"}}
+    {"id": "saw", "name": "saw", "focus": "香り", "path": "/saw/"},
+    {"id": "saww", "name": "saww", "focus": "音", "path": "/saww/",
+     "intro": "自然の音を録り、楽器として鳴らし、曲をつくる。フィールドレコーディング、DJ・ミックス、音楽制作のためのソフトウェア。"},
+    {"id": "sawww", "name": "sawww", "focus": "視覚と絵", "path": "/sawww/",
+     "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"}
   ],
   "plantCollaboration": {
     "title": "植物の原料・精油づくりの協業募集",
@@ -24,25 +22,15 @@
     "title": "スパイスカリー",
     "description": "スパイスカリーは、植物を香りと味の両方から扱う saw の活動です。スパイスの香りや食文化を、植物資源を知る入口にします。"
   },
-  "senses": {
-    "intro": "自然の構造や現象を知り、人が感じられる形にする。香りから音へ、音から形へ。味わうこと、触れることへも広げていきます。",
-    "entries": [
-      {"sense": "嗅覚", "title": "香りを選ぶ", "brand": "saw", "path": "#explore"},
-      {"sense": "聴覚", "title": "香りに合わせた音を聴く", "brand": "saww", "path": "space/sound/"},
-      {"sense": "視覚", "title": "音が描く形を見る", "brand": "sawww", "url": "https://sawwaudio.github.io/axiom-vision/"},
-      {"sense": "味覚", "title": "スパイスを味わう", "brand": "saw", "path": "food/"},
-      {"sense": "触覚", "title": "身体感覚を知る", "brand": "颯（ソウ）", "path": "research/body/"}
-    ],
-    "film": {
-      "title": "ザトウクジラの歌",
-      "description": "野外で録られた音の波形から描いた映像。saww audio ecosystem の「音の形」より。",
-      "src": "/assets/v/humpback.mp4",
-      "poster": "/assets/v/humpback.webp",
-      "credit": "MBARI_MARS",
-      "source": "https://freesound.org/people/MBARI_MARS/sounds/496870/",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-    }
+  "visualFilm": {
+    "title": "ザトウクジラの歌",
+    "description": "野外で録られた音の波形から描いた映像。saww audio ecosystem の「音の形」より。",
+    "src": "/assets/v/humpback.mp4",
+    "poster": "/assets/v/humpback.webp",
+    "credit": "MBARI_MARS",
+    "source": "https://freesound.org/people/MBARI_MARS/sounds/496870/",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
   "contact": {
     "email": "saw.official.2023@gmail.com",
