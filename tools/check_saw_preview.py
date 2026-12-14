@@ -131,7 +131,11 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
-        self.assertLess(music.index('id="mixes"'), music.index('id="schedule"'))
+        positions = [music.index(token) for token in ('humpback.mp4', 'id="apps"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("data-saww-archive", music)
+        self.assertIn('<p class="taste-mark">saw</p>', taste)
+        self.assertIn('portfolio.js', pages["sawww"])
         self.assertIn('type=yoga#inquiry', pages["sou"])
         research = (SAW / "research/index.html").read_text()
         self.assertLess(research.index('id="menthol"'), research.index('id="plants"'))
@@ -188,8 +192,12 @@ class SawPreview(unittest.TestCase):
     def test_reading_navigation(self):
         notes = build_saw.S["plantNotes"]
         index = (SAW / "research/index.html").read_text()
+        self.assertEqual(index.count('aria-pressed="false"'), len(build_saw.S["plantGroups"]))
+        self.assertEqual(index.count('class="reading"'), len(notes))
         self.assertGreaterEqual(len(notes), 10)
         self.assertEqual(len({n["id"] for n in notes}), len(notes))
+        notes = [n for group in build_saw.S["plantGroups"] for plant in group["plants"]
+                 for n in notes if n.get("plant", n["id"]) == plant]
         for i, note in enumerate(notes):
             html = (SAW / "research" / note["id"] / "index.html").read_text()
             self.assertIn(build_saw.reading_url(note), index)

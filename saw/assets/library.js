@@ -1,47 +1,57 @@
 (() => {
-  const library = document.querySelector('.library');
-  const search = library.querySelector('.library-search');
-  const field = search.querySelector('input');
-  const groups = Array.from(library.querySelectorAll('details'));
-  const normalize = value => value.normalize('NFKC').toLowerCase()
-    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96)).trim();
-  search.hidden = false;
+  const root = document.querySelector('.library');
+  const search = root.querySelector('input');
+  const tabs = [...root.querySelectorAll('.plant-tabs button')];
+  const cards = [...root.querySelectorAll('.reading')];
+  const more = root.querySelector('.more-stories');
+  const normalize = s => s.normalize('NFKC').toLowerCase().trim()
+    .replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 96));
+  const index = cards.map(c => normalize(c.dataset.group + c.textContent + c.pathname));
+  let active = tabs[0].dataset.group, limit = 3;
+  root.querySelector('.plant-tabs').hidden = search.parentElement.hidden = false;
 
-  function filter() {
-    const query = normalize(field.value);
+  function render() {
+    const query = normalize(search.value);
     let count = 0;
-    for (const group of groups) {
-      const category = group.querySelector('summary span').firstChild.textContent;
-      let matches = 0;
-      for (const card of group.querySelectorAll('.study-card')) {
-        const name = card.querySelector('h3').textContent;
-        let found = 0;
-        for (const link of card.querySelectorAll('a')) {
-          link.hidden = !normalize(category + name + link.textContent + link.pathname).includes(query);
-          if (!link.hidden) found++;
-        }
-        card.hidden = !found;
-        matches += found;
-      }
-      group.hidden = !matches;
-      group.open = Boolean(query && matches);
-      group.querySelector('small').textContent = matches + '本';
-      count += matches;
+    tabs.forEach(b => b.setAttribute('aria-pressed', String(!query && b.dataset.group === active)));
+    cards.forEach((card, i) => {
+      const match = query ? index[i].includes(query) : card.dataset.group === active;
+      card.hidden = !match || ++count > limit;
+    });
+    root.querySelector('[role=status]').textContent = count ? count + '本' : '該当なし';
+    more.hidden = count <= limit;
+    more.textContent = 'More ＋（残り' + Math.max(0, count-limit) + '本）';
+  }
+  function reset(category) {
+    active = category;
+    limit = 3;
+    search.value = '';
+  }
+  function remember() {
+    const first = cards.find(c => c.dataset.group === active);
+    history.replaceState(history.state, '', '#' + first.id);
+  }
+  tabs.forEach(button => button.addEventListener('click', () => {
+    reset(button.dataset.group);
+    remember();
+    render();
+  }));
+  search.addEventListener('input', () => { limit = 3; render(); });
+  more.addEventListener('click', () => {
+    const hidden = new Set(cards.filter(c => c.hidden));
+    limit = cards.length;
+    render();
+    cards.find(c => hidden.has(c) && !c.hidden)?.focus();
+  });
+  function openHash() {
+    const card = document.getElementById(location.hash.slice(1))?.closest('.reading');
+    if (card) {
+      reset(card.dataset.group);
+      if (cards.filter(c => c.dataset.group === active).indexOf(card) >= limit) limit = cards.length;
     }
-    search.querySelector('[role="status"]').textContent = count ? count + '本' : '該当なし';
+    render();
+    if (card) root.scrollIntoView({block:'start',behavior:'instant'});
   }
-
-  function reveal() {
-    const target = document.getElementById(location.hash.slice(1));
-    const group = target?.closest('.library-group');
-    if (!group) return;
-    field.value = '';
-    filter();
-    group.open = true;
-    target.scrollIntoView({block:'start'});
-  }
-  field.addEventListener('input', filter);
-  window.addEventListener('hashchange', reveal);
-  filter();
-  reveal();
+  window.addEventListener('hashchange', openHash);
+  openHash();
 })();
