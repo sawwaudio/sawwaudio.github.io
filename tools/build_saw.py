@@ -847,9 +847,12 @@ def saww_schedule():
         title = event["title"]
         weekday = "月火水木金土日"[start.weekday()]
         date = f"{start:%Y.%m.%d}（{weekday}）"
-        if end.date() != start.date():
+        overnight = (end.date() - start.date()).days == 1 and end.hour < 12 and not event.get("dateOnly") and not event.get("daily")
+        if end.date() != start.date() and not overnight:
             date += f" – {end:%m.%d}（{'月火水木金土日'[end.weekday()]}）"
-        hours = "" if event.get("dateOnly") else f"<dt>開催時間（日本時間）</dt><dd>{start:%H:%M}–{end:%H:%M}</dd>"
+        prefix = "各日 " if event.get("daily") else ""
+        rollover = "翌" if overnight else ""
+        hours = "" if event.get("dateOnly") else f"<dt>開催時間（日本時間）</dt><dd>{prefix}{start:%H:%M}–{rollover}{end:%H:%M}</dd>"
         details = "".join(f"<dt>{label}</dt><dd>{e(event[key])}</dd>" for key,label in
                           [("venue","会場"),("address","住所"),("admission","入場")] if event.get(key))
         events.append(f"""<article class="saww-event" data-event-end="{e(event["endsAt"])}">

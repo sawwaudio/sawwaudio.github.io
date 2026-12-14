@@ -17,6 +17,16 @@ PUBLIC_URL = "https://sawwaudio.github.io/saw/"
 
 
 class SawPreview(unittest.TestCase):
+    def test_saww_order(self):
+        entries = build_saw.S["sawwSchedule"]
+        expected = sorted(e["startsAt"] for e in entries)
+        self.assertEqual([e["startsAt"] for e in entries], expected)
+        with patch.dict(build_saw.S, sawwSchedule=entries[::-1]):
+            schedule = build_saw.saww_schedule()
+        self.assertEqual(re.findall(r'<time datetime="([^"]+)"', schedule), expected)
+        for event in entries:
+            self.assertIn(event["post"] + "embed/", schedule)
+
     def test_public_catalog(self):
         master = json.loads((SAW / "data/products.json").read_text())
         catalog = (SAW / "assets/catalog.js").read_text().split("window.SAW_CATALOG=", 1)[1]
