@@ -45,9 +45,9 @@ T = {
   ),
   axv=dict(
    title='AXIOM VISION — 音を形にする｜saww audio ecosystem',
-   desc='AXIOM VISION のコンセプトは「音を形にする」。SAE と SSA で鳴らしている音を受け取り、目に見える形にする映像アプリです。形を操作しながら、リール動画を作れます。',
+   desc='AXIOM VISION のコンセプトは「音を形にする」。SAE・SSAの音やマイク入力を受け取り、目に見える形にする映像アプリです。形を操作しながら、リール動画を作れます。',
    eyebrow='AXIOM VISION', h1='音を形にする。',
-   lead='AXIOM VISION のコンセプトは「音を形にする」。SAE と SSA で鳴らしている音の情報を受け取って、その音を目に見える形にします。形を操作しながら、リール動画を作れます。',
+   lead='SAEやSSAで再生している音、マイクで拾った声や楽器の音を、リアルタイムで映像にします。音に合わせて動く形を操作しながら、リール動画も作れます。',
    ctas=[('AXIOM VISION を開く', AXV, 'primary'), ('SAE を開く', SAE, 'ghost'), ('SSA を開く', SSA, 'ghost')],
    note='AXIOM VISION は SAE・SSA とは別のサイトで動きます。つないでも、SAE と SSA で鳴っている音そのものは変わりません。',
    k='つなぎ方', h='音を鳴らして、映像とつなぐ。',
@@ -94,9 +94,9 @@ T = {
   ),
   axv=dict(
    title='AXIOM VISION — giving sound a form | saww audio ecosystem',
-   desc='AXIOM VISION gives sound a form. It takes the sound playing in SAE and SSA and turns it into shapes you can see. Shape them while you make a reel.',
+   desc='AXIOM VISION gives sound a form. Visualize sound from SAE, SSA or your microphone in real time. Shape them while you make a reel.',
    eyebrow='AXIOM VISION', h1='Giving sound a form.',
-   lead='The idea behind AXIOM VISION is to give sound a form. It receives information about the sound playing in SAE and SSA and turns it into shapes you can see. Shape them while you make a reel.',
+   lead='Turn music from SAE or SSA, your voice or a live instrument picked up by your microphone into moving shapes. Adjust the visuals in real time as you record a reel.',
    ctas=[('Open AXIOM VISION', AXV, 'primary'), ('Open SAE', SAE + '?lang=en', 'ghost'), ('Open SSA', SSA + '?lang=en', 'ghost')],
    note='AXIOM VISION runs on its own site. Connecting it does not change the sound playing in SAE or SSA.',
    k='How to connect', h='Play the sound, connect the visuals.',
@@ -124,6 +124,12 @@ def page(lang, key, slug):
     path = ('/' if lang == 'ja' else '/en/') + slug + '/'
     ja_p, en_p = '/' + slug + '/', '/en/' + slug + '/'
     head = tpl[:tpl.index('<main')]
+    if key == "axv":
+        # Keep the app identity and the language picker on one line.
+        home = '/axiom-vision/' if lang == 'ja' else '/en/axiom-vision/'
+        head = re.sub(r'<a class="brand"[^>]+>.*?<em class="site-tag">',
+                      f'<a class="brand" href="{home}" aria-label="AXIOM VISION"><img src="/assets/axiom-mark.svg" alt="" width="30" height="30"><span class="bname"><b>AXIOM VISION</b><em class="site-tag">',
+                      head, count=1)
     head = re.sub(r'<title>.*?</title>', '<title>' + e(t['title']) + '</title>', head, count=1, flags=re.S)
     for name in ('description',):
         head = re.sub(r'<meta name="%s" content="[^"]*">' % name, '<meta name="%s" content="%s">' % (name, e(t['desc'])), head, count=1)

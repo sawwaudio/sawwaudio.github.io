@@ -158,6 +158,28 @@ class SawPreview(unittest.TestCase):
             for slug in ("DU-v4sJkk72", "Dbpd0q4kcOa", "DTHtCxXkQIp", "shamanriyo", "mikonikoeco"):
                 self.assertIn(f"/{slug}/embed/", site)
 
+    def test_plant_index_and_profiles(self):
+        index = (SAW / "research/index.html").read_text()
+        clove = index.split('id="plant-clove"', 1)[1].split("</section>", 1)[0]
+        for key in ("clove", "clove-curry"):
+            self.assertIn(f'/saw/research/{key}/', clove)
+        food = (SAW / "food/index.html").read_text()
+        self.assertIn('/saw/research/clove-curry/', food)
+        self.assertNotIn('/saw/research/clove/', food)
+        yadom = (SAW / "products/yadom/index.html").read_text()
+        self.assertNotIn("ORIGIN", yadom)
+        self.assertIn("HOW TO USE", yadom)
+        space = (SAW / "space/index.html").read_text()
+        self.assertIn("DegB_AoTS3C/embed/", space)
+        self.assertLess(space.index(build_saw.S["spaceIntro"]), space.index('id="pricing"'))
+        self.assertLess(space.index('id="pricing"'), space.index('class="story-fold"'))
+        music = (ROOT / "saww/index.html").read_text()
+        for page, key in ((music, "artistBio"), (space, "scentDirection")):
+            folded = page.split('<details class="story-fold">')[1].split("</details>")[0]
+            for text in build_saw.S[key]:
+                self.assertIn(text, folded)
+                self.assertEqual(page.count(text), 1)
+
     def test_reading_navigation(self):
         notes = build_saw.S["plantNotes"]
         index = (SAW / "research/index.html").read_text()
@@ -169,7 +191,7 @@ class SawPreview(unittest.TestCase):
             self.assertIn("参考文献", html)
             self.assertIn(note["url"], html)
             self.assertIn(note["category"], index)
-            photo = build_saw.S["photos"][note["id"]]
+            photo = build_saw.S["photos"][note.get("plant", note["id"])]
             self.assertTrue((SAW / photo["src"]).is_file())
             self.assertIn(photo["src"], html)
             if "author" in photo:

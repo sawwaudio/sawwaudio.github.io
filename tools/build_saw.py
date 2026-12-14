@@ -453,6 +453,7 @@ def build_home():
 
 def build_food():
     food = S["food"]
+    reading = next(n for n in S["plantNotes"] if n["id"] == food["curryReading"])
     members = "".join(
         f'<a href="{e(member["url"])}">{e(member["handle"])} <span aria-hidden="true">↗</span></a>'
         for member in food["members"]
@@ -481,7 +482,7 @@ def build_food():
 <details open><summary>01　香り</summary><p>ひと口目の前に、立ちのぼる湯気を感じてみる。先に届くのは野菜の青い香り？　それともスパイス？</p></details>
 <details><summary>02　甘み</summary><p>野菜だけをひと口。次はカレーと一緒に。甘みがいちばんはっきりするのは、どの瞬間だろう。</p></details>
 <details><summary>03　余韻</summary><p>スプーンを置いて、鼻からゆっくり息を吐く。最後に残る香りは、最初と同じだろうか。</p></details>
-<a class="hero-secondary" href="{BASE}research/clove/">スパイスを読む　クローブ →</a></div></div></section>
+<a class="hero-secondary" href="{reading_url(reading)}">{e(reading["title"])} →</a></div></div></section>
 </main>
 {brand_footer("taste", members)}
 {strip_nav("taste", bottom=True)}
@@ -525,7 +526,7 @@ def build_products():
         extra = ""
         if cat == "yadom":
             lead += f"使用目安は{P['yadomUsagePeriod']}です。"
-            extra = f'<section class="sec"><div class="wrap split"><div><span class="kicker">ORIGIN</span><h2 class="h2">伊予柑 Yadom から始まった。</h2><p class="lead">愛媛で農薬を使わずに育てられた伊予柑の果皮から生まれた、最初のYadom。</p><a class="more" href="{BASE}activities/#iyokan">Story</a></div><div><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></div></section>'
+            extra = f'<section class="sec"><div class="wrap"><div><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></div></section>'
         else:
             extra = f'<section class="sec"><div class="wrap"><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></section>'
         c = f"""{crumbs([("Home", BASE), ("Products", BASE + "products/"), (title.title(), None)])}
@@ -628,11 +629,13 @@ def build_space():
     pr = "".join(f'<tr><th scope="row">{e(x["label"])}</th><td>{e(x["price"])}</td></tr>' for x in S["spacePricing"])
     c = f"""{crumbs([("Home", BASE), ("Space", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">saw — Scent Direction</span><h1 class="h-ja">空間の香りを演出する。</h1>
-<div class="intro-text">{prose(S["scentDirection"])}</div><p class="lead" style="margin-top:12px">{e(S["spaceIntro"])}</p>
+<p class="lead" style="margin-top:12px">{e(S["spaceIntro"])}</p>
 <div class="hero-cta"><a class="btn small" href="{BASE}contact/?type=space#inquiry">空間演出を相談する</a><a class="btn ghost small" href="#cases">演出事例</a><a class="btn ghost small" href="{BASE}space/sound/">Sound</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
 <section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(scent)}</div></section>
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
 <div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space#inquiry">空間の香りを相談する</a></div></section>
+<div class="wrap"><details class="story-fold"><summary>香りの演出について</summary>
+<div class="intro-text">{prose(S["scentDirection"])}</div></details></div>
 """
     c += next_pages([
         (f"{BASE}space/popup/", "ポップアップ", "DJ や香りの演出を組み合わせた出店。"),
@@ -685,45 +688,49 @@ def reading_url(note):
 
 def plant_readings(notes):
     groups = {}
+    for note in notes:
+        groups.setdefault(note.get("plant", note["id"]), []).append(note)
     for index, note in enumerate(notes):
         key = note["id"]
-        group = groups.setdefault(note["category"], [])
-        anchor = "" if key == "menthol" else f' id="{e(key)}"'
-        group.append(f'<a class="study-card"{anchor} href="{reading_url(note)}">{research_photo(key)}'
-                     f'<span>{e(note["name"])} · 約1分</span><strong>{e(note["title"])} ↗</strong></a>')
+        plant = note.get("plant", key)
         sources = [(note["source"], note["url"])]
         if key == "menthol":
             sources.append(S["menthol"]["refs"][0])
         refs = "".join(f'<li><a href="{e(url)}">{e(title)} ↗</a></li>' for title, url in sources)
         previous = notes[index - 1]
         following = notes[(index + 1) % len(notes)]
-        photo = S["photos"][key]
+        photo = S["photos"][plant]
         credit = " · saw提供" if key == "menthol" else ""
         if "author" in photo:
             version = photo["license"]
             credit = (f' · <a href="{e(photo["source"])}">{e(photo["author"])}</a> · '
                       f'<a href="https://creativecommons.org/licenses/by-sa/{version}/">CC BY-SA {version}</a>'
                       '（Wikimedia Commons、WebP変換・縮小）')
-        photos = f'<figure class="study-photo">{research_photo(key)}<figcaption>{e(photo["alt"])}{credit}</figcaption></figure>'
+        photos = f'<figure class="study-photo">{research_photo(plant)}<figcaption>{e(photo["alt"])}{credit}</figcaption></figure>'
         c = f"""{crumbs([("Home", BASE), ("研究", BASE + "research/"), (note["name"], None)])}
 <article class="wrap column-story">
-<span class="kicker">{e(note["name"])} · 約1分</span>
+<span class="kicker">{e(note["name"])} · {e(note["category"])} · 約1分</span>
 <h1 class="h2">{e(note["title"])}</h1>{photos}
 {prose(note["paragraphs"])}
 <h2>参考文献</h2><ul class="note">{refs}</ul>
 <p class="study-scope">この研究はsawの製品の効能や安全性を検証したものではありません。</p>
 <nav class="column-turn" aria-label="コラムをめくる">
-<a rel="prev" href="{reading_url(previous)}">← {e(previous["name"])}</a>
-<a href="{BASE}research/#plants">コラム一覧</a>
-<a rel="next" href="{reading_url(following)}">{e(following["name"])} →</a>
+<a rel="prev" href="{reading_url(previous)}">← {e(previous["category"] if previous["name"] == note["name"] else previous["name"])}</a>
+<a href="{BASE}research/#plant-{e(plant)}">{e(note["name"])}の一覧</a>
+<a rel="next" href="{reading_url(following)}">{e(following["category"] if following["name"] == note["name"] else following["name"])} →</a>
 </nav></article>"""
         page(f"research/{key}/", note["title"], note["paragraphs"][0], "research/", c)
-    tabs = "".join(f'<a href="#group-{i}">{e(name)}（{len(items)}）</a>'
-                   for i, (name, items) in enumerate(groups.items(), 1))
-    sections = "".join(f'<section class="study-group" id="group-{i}"><h3>{e(name)}</h3>'
-                       f'<div class="study-grid">{"".join(items)}</div></section>'
-                       for i, (name, items) in enumerate(groups.items(), 1))
-    return f'<nav class="study-tabs" aria-label="研究テーマ">{tabs}</nav>{sections}'
+    cards = []
+    for plant, entries in sorted(groups.items(), key=lambda pair: pair[1][0]["name"]):
+        name = e(entries[0]["name"])
+        stories = "".join(
+            f'<a href="{reading_url(entry)}"><span>{e(entry["category"])} · 約1分</span>'
+            f'<strong>{e(entry["title"])} →</strong></a>' for entry in entries)
+        anchor = "" if plant == "menthol" else f' id="{e(plant)}"'
+        cards.append(f'<section class="study-card" id="plant-{e(plant)}">'
+                     f'<div>{research_photo(plant)}</div>'
+                     f'<div><h3{anchor}>{name}</h3>{stories}</div></section>')
+    return '<div class="study-grid">' + "".join(cards) + '</div>'
 
 
 def build_research():
@@ -735,14 +742,14 @@ def build_research():
 <div class="study-photo">{research_photo("menthol")}</div>
 <div><span class="kicker">Research / Menthol</span><h1 class="h2">{e(first["title"])}</h1>
 <p class="lead">{e(first["paragraphs"][0])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
-<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">香りの植物を読む</h2><p>論文から読む、約1分のコラム。写真は植物や素材の一例です。写真の出典と利用条件は各記事に記載しています。</p>{readings}</div></section>
+<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">植物別の研究コラム</h2><p>植物や香りの成分ごとに、研究を約1分で読める記事にまとめました。</p>{readings}</div></section>
 <section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>伊予柑の果皮から精油をとり、Yadomにした過去の制作事例です。現在は原料がなく、製造は終了しています。</p><div class="links"><a href="{BASE}activities/#iyokan">伊予柑 Yadomの記録</a><a href="{plant_partner_url()}">原料・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap"><span class="kicker">ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">プロフィール</a></div></section>
 """
     c += next_pages([
         (f"{BASE}products/yadom/", "ヤードム", "持ち歩ける香りの6種。"),
-        (f"{BASE}activities/#iyokan", "伊予柑 Yadom", "原料づくりから始まった活動を読む。"),
+        (f"{BASE}activities/#iyokan", "伊予柑 Yadom", "伊予柑の果皮を活用した共同制作を読む。"),
         (f"{BASE}space/", "空間の香り", "香りを使った空間演出の事例へ。"),
     ])
     page("research/", "Research", "saw の植物研究と商品開発。メンソール（TRPM8）、伊予柑 Yadomの制作と植物原料の協業。", "research/", c)
@@ -783,7 +790,7 @@ def build_about():
 <div class="prose"><p>愛媛の伊予柑の果皮から精油をとり、Yadomをつくりました。現在は原料がなく、製造は終了しています。この制作をきっかけに、育った土地や生産者のことまで伝えられる商品を増やしていきます。</p><div class="links"><a href="{BASE}activities/#iyokan">制作の記録</a><a href="{plant_partner_url()}">農家・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">BETWEEN</span><h2 class="h2">科学と芸術とビジネスのあいだ。</h2></div>
 <div class="prose"><p>植物の研究を商品の設計へ、香りを音楽へ、生産者との関係を新しい仕事のかたちへ。sawは領域のあいだで仕事をします。</p></div></div></section>
-<section class="sec" id="profile"><div class="wrap split"><div><span class="kicker">PROFILE</span><h2 class="h2">{e(pr["name"])} <span class="en" style="font-size:20px;color:var(--sub)">{e(pr["nameEn"])}</span></h2><p>{e(pr["role"])}。{e(pr["born"])}{e(pr["summary"])}</p><p class="note">{e(pr["research"])}</p>
+<section class="sec" id="profile"><div class="wrap split"><div><img class="kamon" width="64" height="64" loading="lazy" src="{BASE}assets/kamon.svg" alt="篠崎颯太の家紋"><span class="kicker">PROFILE</span><h2 class="h2">{e(pr["name"])} <span class="en" style="font-size:20px;color:var(--sub)">{e(pr["nameEn"])}</span></h2><p>{e(pr["role"])}。{e(pr["born"])}{e(pr["summary"])}</p><p class="note">{e(pr["research"])}</p>
 <div class="links"><a href="https://www.instagram.com/souta_shinozaki/" rel="noopener">Instagram @souta_shinozaki</a><a href="{e(pr["awardUrl"])}" rel="noopener">修士論文特別奨励賞（東京大学）</a></div></div>
 <dl class="dl">{hist}</dl></div></section>
 {brand_overview()}
@@ -868,8 +875,8 @@ def saww_sections(brand):
         for post in S["sawwInstagram"]
     )
     return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
-<div><span class="kicker">DJ / FIELD RECORDING / COMPOSITION</span><h1 class="h-en">saww</h1><h2>自然の音を録り、曲にする。</h2>
-<div class="intro-text"><p>{e(brand["intro"])}</p>{prose(S["artistBio"])}</div>
+<div><h1 class="h-en">saww</h1><h2>{e(brand["focus"])}</h2>
+<p class="lead">{e(brand["intro"])}</p>
 <div class="hero-cta"><a class="btn" href="#mixes">DJ Mixを聴く</a><a class="hero-secondary" href="#schedule">出演予定 ↓</a></div></div>
 <figure>{mix_artwork(cover)}<figcaption>{e(cover["title"])}</figcaption></figure>
 </div></section>
@@ -877,6 +884,8 @@ def saww_sections(brand):
 <div class="sound-apps grid g3">{app_cards}</div>
 <div class="links"><a id="axiom" href="/sawww/#axiom">音を映像にする · AXIOM VISION ↗</a></div></div></section>
 <section class="sec saww-section" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2>
+<details class="story-fold"><summary><img class="kamon" width="38" height="38" loading="lazy" src="{BASE}assets/kamon.svg" alt="">DJプロフィール</summary>
+<div class="intro-text">{prose(S["artistBio"])}</div></details>
 <ul class="saww-mixes">{mixes}</ul></div></section>
 <section class="sec soft saww-section" id="instagram"><div class="wrap"><div class="sec-hd">
 <h2 class="h2">Instagram</h2><a class="more" href="{e(official["url"])}">{e(official["handle"])}</a></div>
@@ -920,7 +929,7 @@ def build_brand_roots():
     visual_demo = f'''<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>'''
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/axiom-mark.svg" width="88" height="88" alt="" loading="lazy">AXIOM VISION</h2>
-<div><p class="lead">ヒグラシの声が、どんな線や色になるか。音に合わせて形が変わる様子を、ページ冒頭の映像で体験できます。</p>
+<div><p class="lead">{e(axiom["description"])}</p>
 <div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
 </div></section>
 <section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
