@@ -78,10 +78,11 @@
   },
   "plantGroups": [
     {"name":"花", "plants":["lavender","rose","ylang"]},
-    {"name":"ハーブ・葉", "plants":["rosemary","lemongrass","tea-tree"]},
-    {"name":"柑橘", "plants":["bergamot","grapefruit"]},
-    {"name":"スパイス", "plants":["clove"]},
-    {"name":"香りの成分", "plants":["menthol"]}
+    {"name":"葉", "plants":["rosemary","lemongrass","tea-tree"]},
+    {"name":"根", "plants":["carrot","ginger"]},
+    {"name":"実", "plants":["bergamot","grapefruit"]},
+    {"name":"スパイス", "plants":["clove","cinnamon"]},
+    {"name":"成分", "plants":["menthol"]}
   ],
   "plantNotes": [
     {
@@ -228,6 +229,552 @@
       ],
       "source": "Enshaieh S, Jooya A, Siadat AH, Iraji F. The efficacy of 5% topical tea tree oil gel in mild to moderate acne vulgaris: a randomized, double-blind placebo-controlled study. (2007)",
       "url": "https://pubmed.ncbi.nlm.nih.gov/17314442/"
+    },
+    {
+      "id": "lavender-task",
+      "plant": "lavender",
+      "name": "ラベンダー",
+      "category": "記憶と注意",
+      "title": "頭の中で情報を保ちながら、別のことを考える",
+      "paragraphs": [
+        "話の続きを聞きながら、最初に出てきた名前を覚えておく。短い間、情報を保ちながら処理する働きをワーキングメモリといいます。",
+        "多発性硬化症の女性60人を対象に、ラベンダー精油を使う群とプラセボ群に分けた試験があります。介入前と最終回の翌日に課題を行い、終了後の得点はラベンダー群のほうが高くなりました。",
+        "翌日の課題で測ったのは、情報を一時的に扱う力です。数か月前の出来事を思い出す力や、健康な人の学習効率については、この試験からはわかりません。"
+      ],
+      "source": "Mohammad Rezaie S et al. The effect of aromatherapy with lavender essential oil on the working memory of women with multiple sclerosis. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35126747/"
+    },
+    {
+      "id": "lavender-weeks",
+      "plant": "lavender",
+      "name": "ラベンダー",
+      "category": "睡眠と気分",
+      "title": "香りを使い始めて4週間、何を測った？",
+      "paragraphs": [
+        "よく眠れた朝は、考えもまとまりやすい気がします。睡眠、気分、考える力を別々の尺度で追った研究があります。",
+        "糖尿病のある65歳以上の63人が、ラベンダー、ローズマリー、対照の3群に分かれました。どちらの香りの群でも、開始時と4週目を比べると、睡眠の質、不安、認知課題の成績に改善が見られました。",
+        "ここでの比較相手は、同じ人の4週間前の状態です。どちらの花や葉の香りが優れているかを判断するには、群同士の差を確かめる必要があります。"
+      ],
+      "source": "Can S et al. The effect of lavender and rosemary aromatherapy application on cognitive functions, anxiety, and sleep quality in the elderly with diabetes. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39047346/"
+    },
+    {
+      "id": "lavender-recovery",
+      "plant": "lavender",
+      "name": "ラベンダー",
+      "category": "痛みと不安",
+      "title": "手術後の痛みを、一本の線で測る",
+      "paragraphs": [
+        "同じ痛みでも、じっとしているときと体を動かしたときで強さが違います。研究では痛みを線上の位置で示してもらい、個人の感覚を数値に置き換えることがあります。",
+        "帝王切開後の女性100人を50人ずつに分けた試験で、ラベンダー精油の香りを使った群では、プラセボ群よりも安静時の痛みの評価が低くなりました。研究者は不安についても軽減を報告しています。",
+        "測ったのは術後の特定の時点で本人が感じたつらさです。傷が治る速さや、鎮痛薬が不要になるかどうかとは別の問いです。"
+      ],
+      "source": "Nouira M et al. Aromatherapy Using Lavender Oil Effectiveness on Pain and Anxiety After C-Section: A Randomized Controlled Trial. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39400653/"
+    },
+    {
+      "id": "rose-words",
+      "plant": "rose",
+      "name": "ローズ",
+      "category": "学習と香り",
+      "title": "バラの香りは、単語を覚えるときにも思い出すときにも？",
+      "paragraphs": [
+        "ドイツ語と日本語の単語のペアを40組、3日間で覚える。160人が参加した実験で、グループごとにバラの香りを届けるタイミングを変えました。",
+        "学習中、睡眠中、テスト中のすべてで香りを使った群は、ほかの群に比べて平均で8.5％多くの単語を覚えました。日を重ねるにつれて差が広がったのも興味深いところです。",
+        "一方、時間とともに忘れていく速さが変わったという明確な証拠はありませんでした。最初に覚えられた量と、その後に残る割合を分けて考えた実験です。"
+      ],
+      "source": "Knötzele J et al. Presenting rose odor during learning, sleep and retrieval helps to improve memory consolidation: a real-life study. (2023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36759589/"
+    },
+    {
+      "id": "rose-nausea",
+      "plant": "rose",
+      "name": "ローズ",
+      "category": "医療と香り",
+      "title": "吐き気の強さは、時間とともにどう動く？",
+      "paragraphs": [
+        "少し前までは平気だったのに、急に気分が悪くなる。吐き気のように波のある感覚を研究するときは、いつ尋ねるかが大切です。",
+        "化学療法を受ける66人を、バラの精油を使う群と対照群に33人ずつ無作為に分けた試験では、吐き気や嘔吐の程度を複数の時点で記録しました。両群の差は時間によって変わり、研究者はバラの群で症状の軽減を報告しました。",
+        "香り自体がつらい人もいます。治療中の吐き気には個人差があるので、香りの利用も含めて担当の医療者と相談することが大切です。"
+      ],
+      "source": "Takasi P et al. Effect of aromatherapy with rose essential oil on the nausea and vomiting in chemotherapy patients: a randomized controlled trial. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38222701/"
+    },
+    {
+      "id": "ylang-labor",
+      "plant": "ylang",
+      "name": "イランイラン",
+      "category": "痛みと気分",
+      "title": "痛みと不安は、同じように変わるのか",
+      "paragraphs": [
+        "お産の痛みが和らいだとき、不安も同時に小さくなるのでしょうか。初めて出産する45人を対象に、それぞれを別の尺度で記録した研究があります。",
+        "イランイラン、レモン、対照の各群は15人。分娩の進行中に評価した痛みの平均値は、イランイラン群で7.3、レモン群で6.9、対照群で9.2でした。一方、不安の得点に明確な群間差はありませんでした。",
+        "痛みと不安は結びついていても、本人の中で違う動きをします。少人数の医療現場での結果であり、妊娠中の精油の自己使用を勧めるものではありません。"
+      ],
+      "source": "Sirkeci I et al. The effect of ylang oil and lemon oil inhalation on labor pain and anxiety pregnant women: A randomized controlled trial. (2023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37054616/"
+    },
+    {
+      "id": "ylang-pulse",
+      "plant": "ylang",
+      "name": "イランイラン",
+      "category": "脈拍と注意",
+      "title": "脈がゆっくりでも、意識ははっきり？",
+      "paragraphs": [
+        "くつろいだときの体と、集中しているときの頭。二つは同時に起こり得るのでしょうか。健康な24人にイランイランの香りを嗅いでもらった研究があります。",
+        "無臭の条件に比べて、香りがあると血圧と脈拍は低くなりました。ところが本人の評価では、注意が向きやすく、目が覚めている感覚が強まりました。香りをどう感じたかと反応の間にも関連がありました。",
+        "脈拍だけで眠気を推測していたら、本人の答えを見落としたかもしれません。香りの印象を調べるときに、体の測定と自己評価を組み合わせる理由が見えてきます。"
+      ],
+      "source": "Hongratanaworakit T et al. Evaluation of the harmonizing effect of ylang-ylang oil on humans after inhalation. (2004)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15303255/"
+    },
+    {
+      "id": "rosemary-context",
+      "plant": "rosemary",
+      "name": "ローズマリー",
+      "category": "記憶の手がかり",
+      "title": "穴あきの単語を埋めるとき、部屋の香りがヒントになる",
+      "paragraphs": [
+        "一部の文字が抜けた単語を見て、空欄を埋める。以前見た単語を思い出すように指示しなくても、記憶の影響が答えに現れることがあります。",
+        "研究者は単語を見たときと空欄を埋めるときに、ローズマリーとレモンの香りを入れ替えたり、同じにしたりしました。ローズマリーの香りを再現したとき、前に見た単語が答えに現れやすくなりました。",
+        "参加者にはレモンより不快に感じられたという評価もありました。心地よさと、場面を思い出す手がかりとしての目立ちやすさは、別々に考えられます。"
+      ],
+      "source": "Ball LJ et al. Odour-based context reinstatement effects with indirect measures of memory: the curious case of rosemary. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20021709/"
+    },
+    {
+      "id": "rosemary-shift",
+      "plant": "rosemary",
+      "name": "ローズマリー",
+      "category": "眠気と覚醒",
+      "title": "夜勤中の眠気を、本人に聞いてみる",
+      "paragraphs": [
+        "夜勤中、眠気が強いと感じる時間に香りを嗅ぐと、自己評価はどう変わるでしょうか。交替勤務の看護師80人が参加した試験です。",
+        "マスクにローズマリー精油を使った40人と、蒸留水を使った40人を比較しました。眠気を示す平均点は、精油群では12.15から8.30へ下がり、蒸留水群では11.41から13.76へ上がりました。",
+        "ここで使ったのは質問票です。本人が眠くないと感じることと、実際に反応時間が短くなることや作業ミスが減ることは、それぞれ別に測る必要があります。"
+      ],
+      "source": "Nasiri A et al. The effect of rosemary essential oil inhalation on sleepiness and alertness of shift-working nurses: A randomized, controlled field trial. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33550193/"
+    },
+    {
+      "id": "rosemary-plans",
+      "plant": "rosemary",
+      "name": "ローズマリー",
+      "category": "記憶と行動",
+      "title": "予定を覚えていることと、実行すること",
+      "paragraphs": [
+        "昨日の食事を思い出すのと、今夜決まった時間に薬を飲むのとでは、記憶の使い方が違います。後者は未来の予定を思い出す「展望記憶」です。",
+        "血液透析を受ける86人を、ローズマリー、ラベンダー、オレンジ、対照の4群に分けた試験があります。研究者は一部の記憶の悩みに変化を報告しましたが、過去の出来事に関する記憶や服薬状況には、群間で明確な差がありませんでした。",
+        "予定を思い出せても、その場で行動できるとは限りません。日常の行動まで追ったことで、記憶の質問票だけでは見えない点が浮かびました。"
+      ],
+      "source": "Dehghan N et al. The effects of lavender, rosemary and orange essential oils on memory problems and medication adherence among patients undergoing hemodialysis: A parallel randomized controlled trial. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34736874/"
+    },
+    {
+      "id": "lemongrass-plaque",
+      "plant": "lemongrass",
+      "name": "レモングラス",
+      "category": "口の中の環境",
+      "title": "歯の汚れと歯ぐきの状態を別々に調べる",
+      "paragraphs": [
+        "歯の表面に残る歯垢の量と、歯ぐきの炎症の程度。口の中の状態をこの二つに分け、洗口液の使用中にどう変わるかを調べた研究があります。",
+        "9〜12歳の子ども60人を3群に分け、レモングラス精油入りの洗口液やクロルヘキシジン入りの洗口液などを比較しました。この二つの群では、14日目から21日目にかけて歯垢と歯ぐきの炎症の指標が下がりました。",
+        "それぞれの群で変化したという結果から、二つの製剤の効果が同等とは言い切れません。試験で使われたのは口腔用に調製した洗口液です。"
+      ],
+      "source": "Akula S et al. Anti-Plaque and Anti-Gingivitis Efficacy of 0.25% Lemongrass Oil and 0.2% Chlorhexidine Mouthwash in Children. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35965722/"
+    },
+    {
+      "id": "tea-tree-shampoo",
+      "plant": "tea-tree",
+      "name": "ティーツリー",
+      "category": "頭皮と製剤",
+      "title": "フケの範囲と強さ、4週間でどれだけ変わった？",
+      "paragraphs": [
+        "フケが出ている場所が狭くなることと、一か所あたりの量が減ること。頭皮を区画に分けて両方を採点すると、変化を数字で追えます。",
+        "ティーツリー精油を5％含むシャンプーと、比較用のシャンプーを毎日使った4週間の試験があります。頭皮の範囲や重症度をまとめたスコアの改善率は、精油入りで41％、比較用で11％でした。",
+        "この41％は、参加者のうちフケがなくなった人の割合ではありません。開始時から平均スコアがどれだけ動いたかを示した値で、洗い流す製剤で得られた結果です。"
+      ],
+      "source": "Satchell AC et al. Treatment of dandruff with 5% tea tree oil shampoo. (2002)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/12451368/"
+    },
+    {
+      "id": "tea-tree-feet",
+      "plant": "tea-tree",
+      "name": "ティーツリー",
+      "category": "皮膚と症状",
+      "title": "症状が軽くなっても、検査結果は同じ？",
+      "paragraphs": [
+        "水虫のかゆみが引いたら、原因の菌もいなくなったと言えるでしょうか。皮膚の状態と菌の検査を並べて調べた臨床試験があります。",
+        "ティーツリー精油を10％含むクリームを使った群では37人中24人、比較用の基剤を使った群では34人中14人で、症状の改善が見られました。ところが菌の検査で治癒と判定された割合には、この2群で明確な差がありませんでした。",
+        "見た目や自覚症状の変化だけでは、原因が残っているかはわかりません。精油の原液を肌に使うことや治療の代替を支持する結果でもありません。"
+      ],
+      "source": "Tong MM et al. Tea tree oil in the treatment of tinea pedis. (1992)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/1303075/"
+    },
+    {
+      "id": "carrot-juice",
+      "plant": "carrot",
+      "name": "ニンジン",
+      "category": "食べ方と吸収",
+      "title": "ニンジンを搾ると、血中のβカロテンはどう変わる？",
+      "paragraphs": [
+        "同じ量のβカロテンを生のニンジンで食べる日と、搾ったジュースで飲む日。健康な成人16人が両方を試し、研究者は24時間にわたって血液を調べました。",
+        "摂取から1時間半後、ジュースの条件では血中のβカロテンのピークが生のニンジンの2.33倍に。時間ごとの濃度をグラフにして、その下の面積を比べても2.09倍でした。",
+        "一方、血液の抗酸化能の指標には明確な差がありませんでした。体に入る成分の量が違っても、別の指標に同じ倍率で変化が現れるとは限りません。"
+      ],
+      "source": "Choi M et al. Comparative bioavailability of β-carotene from raw carrots and fresh carrot juice in humans: a crossover study. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40226756/"
+    },
+    {
+      "id": "carrot-chew",
+      "plant": "carrot",
+      "name": "ニンジン",
+      "category": "切り方と食感",
+      "title": "角切りと千切り、噛むと何が変わる？",
+      "paragraphs": [
+        "一口分を4.2グラムにそろえ、角切りと千切りの生ニンジンを食べ比べる実験です。20人が普段の長さで噛む場合と、時間を短くした場合の両方を試しました。",
+        "長く噛むと、口の中でニンジンはより多くの小さな粒に分かれ、表面積が増えました。ところが粒から取り出せるβカロテンの違いは、どちらの切り方でも小さいものでした。",
+        "細かく砕けるほど成分も同じだけ出てくる、とはいかないようです。測ったのは飲み込む前の試料で、血液中に吸収された量は別の実験で確かめる必要があります。"
+      ],
+      "source": "Chen Y et al. The effects of carrot shape and oral processing behaviour on bolus properties and β-carotene bioaccessibility of raw carrots. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38342550/"
+    },
+    {
+      "id": "ginger-soup",
+      "plant": "ginger",
+      "name": "ショウガ",
+      "category": "食後の胃",
+      "title": "スープを飲んだ後、胃の動きを超音波で追う",
+      "paragraphs": [
+        "料理で使うショウガのふくらんだ部分は、土の中を伸びる茎「根茎」です。この根茎を使った試験では、スープを飲んだ後の胃の様子を超音波で観察しました。",
+        "健康な24人が、ショウガのカプセルとプラセボを別の日に試しました。1時間後に同じ量のスープを飲み、90分間にわたって胃の出口付近の広さや収縮の回数を調べました。",
+        "ショウガの条件では胃の出口付近が活発に収縮し、内容物が早く送り出されました。健康な人の胃の動きに着目した結果で、胃もたれの治療効果を直接示すものではありません。"
+      ],
+      "source": "Wu KL et al. Effects of ginger on gastric emptying and motility in healthy humans. (2008)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18403946/"
+    },
+    {
+      "id": "ginger-extract",
+      "plant": "ginger",
+      "name": "ショウガ",
+      "category": "消化と体感",
+      "title": "蒸したショウガの抽出物を12週間調べた試験",
+      "paragraphs": [
+        "食後のもたれやみぞおちの痛みが続く機能性ディスペプシア。症状を抱える人に、蒸したショウガから作った特定の抽出物を試した研究があります。",
+        "軽度から中等度の80人が抽出物の群とプラセボ群に40人ずつ分かれ、12週間参加しました。腹痛、消化不良、逆流などを尋ねる質問票の合計点で、抽出物の群により大きな改善が報告されました。",
+        "加工の仕方や含まれる成分の量は、製剤ごとに違います。この試験だけで、おろしショウガやショウガ湯でも同じ変化が起きるとは言えません。"
+      ],
+      "source": "Baek HI et al. Efficacy and safety of steamed ginger extract for gastric health: a randomized, double-blind, placebo-controlled multi-center clinical trial. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40878144/"
+    },
+    {
+      "id": "ginger-heat",
+      "plant": "ginger",
+      "name": "ショウガ",
+      "category": "運動と食事",
+      "title": "ショウガを加熱すると、運動後の痛みへの影響は変わる？",
+      "paragraphs": [
+        "ショウガを加熱すると辛みの成分が変わります。では、運動後に感じる筋肉痛への影響も大きくなるのでしょうか。",
+        "研究者は生のショウガと加熱したショウガを別々の試験で調べました。参加者は11日間、各試験のショウガかプラセボを取り、腕の筋肉が引き伸ばされながら力を出す運動をしました。",
+        "どちらの試験でもショウガ群では運動後の筋肉痛が軽くなりました。ただし、加熱によってその差が大きくなるという結果は得られませんでした。成分の変化と体感の変化を切り分けた比較です。"
+      ],
+      "source": "Black CD et al. Ginger (Zingiber officinale) reduces muscle pain caused by eccentric exercise. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20418184/"
+    },
+    {
+      "id": "ginger-once",
+      "plant": "ginger",
+      "name": "ショウガ",
+      "category": "運動と時間",
+      "title": "筋肉痛が出てから一度だけショウガを取ると？",
+      "paragraphs": [
+        "数日続けて食べる場合と、腕が痛くなってから一度だけ食べる場合。ショウガと筋肉痛の研究では、いつ取ったかで問いが変わります。",
+        "腕の筋肉に負荷をかけた後、ショウガかプラセボを一度取った試験があります。45分後に調べると、痛み、炎症、腕の機能について、ショウガによる明確な軽減は見られませんでした。",
+        "一方、運動の24時間後にショウガを取った人では、その翌日に痛みの低下が観察されました。自然に回復する時間も重なるため、直後の結果と翌日の経過は区別して読む必要があります。"
+      ],
+      "source": "Black CD et al. Acute effects of dietary ginger on muscle pain induced by eccentric exercise. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21031618/"
+    },
+    {
+      "id": "bergamot-air",
+      "plant": "bergamot",
+      "name": "ベルガモット",
+      "category": "香りの分析",
+      "title": "瓶の中の精油と、鼻に届く香りの違い",
+      "paragraphs": [
+        "ベルガモットの精油を入れた瓶で、液体の上にある空気を「ヘッドスペース」と呼びます。瓶の口に鼻を近づけたとき、まず届くのはこの空気に移った成分です。",
+        "研究者は温度を変えながら、液体とその上の気体の間で成分の移動が釣り合った状態を作りました。気体を直接分析装置に送り、成分ごとに量を測ると、液体とは組成が異なりました。",
+        "精油の成分表で最も多い物質が、空気中で同じ割合になるとは限りません。調香した液を分析することと、空間に広がった香りを調べることの違いが見えてきます。"
+      ],
+      "source": "Leggio A et al. Aromatherapy: composition of the gaseous phase at equilibrium with liquid bergamot essential oil. (2017)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29098462/"
+    },
+    {
+      "id": "bergamot-sleep",
+      "plant": "bergamot",
+      "name": "ベルガモット",
+      "category": "睡眠と気分",
+      "title": "産後の気分と眠り、同じ方向に動く？",
+      "paragraphs": [
+        "眠れない日が続くと気分も沈みがちです。産後のケアでベルガモットの香りを取り入れた試験では、この二つを別々に調べました。",
+        "台湾の産後ケア施設で、60人をベルガモット精油の群29人と水を使う対照群31人に分けました。精油の群では気分の落ち込みを示す点数が低くなりましたが、睡眠の質には2回の事後評価で明確な群間差がありませんでした。",
+        "気分の評価に変化があっても、眠りまで改善したとまとめることはできません。質問票の点数は産後うつの診断そのものとも区別されます。"
+      ],
+      "source": "Chen ML et al. The Effect of Bergamot Essential Oil Aromatherapy on Improving Depressive Mood and Sleep Quality in Postpartum Women: A Randomized Controlled Trial. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34690334/"
+    },
+    {
+      "id": "bergamot-visit",
+      "plant": "bergamot",
+      "name": "ベルガモット",
+      "category": "受診と不安",
+      "title": "診察を待つ子どもと、ベルガモットの香り",
+      "paragraphs": [
+        "初めての場所や診察の順番を待つ時間。病院での不安には、香り以外にも多くの要素が関わります。",
+        "自閉スペクトラム症の子どもを対象に、診察を待つ間にベルガモットの香りを使う群と対照群に無作為に分けた試験があります。もともとの不安の程度を考慮して比べると、二つの群の間に明確な差は見られませんでした。",
+        "同じ空間にいる全員が同じ匂いを快く感じるとは限りません。待合室に香りを取り入れるなら、香りから離れて待てる場所があるかも考えたいところです。"
+      ],
+      "source": "Hawkins JR et al. Bergamot Aromatherapy for Medical Office-Induced Anxiety Among Children With an Autism Spectrum Disorder: A Randomized, Controlled, Blinded Clinical Trial. (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31415008/"
+    },
+    {
+      "id": "grapefruit-juice",
+      "plant": "grapefruit",
+      "name": "グレープフルーツ",
+      "category": "果汁の香り",
+      "title": "グレープフルーツらしさをつくる37の香り",
+      "paragraphs": [
+        "搾りたてのグレープフルーツを思い浮かべてください。酸味を予感させる爽やかさの中に、青い草のような印象も感じるかもしれません。",
+        "果汁の抽出物を薄めながら、どの成分の匂いが最後まで残るかを調べた研究では、37種類の香り成分が見つかりました。特徴的な硫黄化合物のほか、酪酸エチルや青葉の香りに関わるヘキセナールも目立ちました。",
+        "強く感じる一成分だけで果汁らしさのすべてを説明するのは難しいようです。果皮から採った精油と、今回調べた果汁でも、出発点が異なります。"
+      ],
+      "source": "Buettner A et al. Characterization of the most odor-active volatiles in fresh, hand-squeezed juice of grapefruit (Citrus paradisi Macfayden). (1999)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10606593/"
+    },
+    {
+      "id": "grapefruit-six",
+      "plant": "grapefruit",
+      "name": "グレープフルーツ",
+      "category": "食事と比較",
+      "title": "毎日食べた6週間、何と比べる？",
+      "paragraphs": [
+        "グレープフルーツを食事に取り入れると体重は変わるのか。74人が参加した試験で、毎食グレープフルーツを食べる群と、比較用の食事を続ける群を6週間追いました。",
+        "果実を食べた群だけを見ると、開始前に比べて血圧や血中脂質の一部に改善がありました。ところが対照群と比較すると、体重、血圧、脂質のいずれも明確な差がありませんでした。",
+        "同じ期間に対照群にも変化があれば、果実だけの影響は小さく見えます。食品の研究では「食べる前と比べたか、食べなかった人と比べたか」で読み方が変わります。"
+      ],
+      "source": "Dow CA et al. The effects of daily consumption of grapefruit on body weight, lipids, and blood pressure in healthy, overweight adults. (2012)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22304836/"
+    },
+    {
+      "id": "grapefruit-medicine",
+      "plant": "grapefruit",
+      "name": "グレープフルーツ",
+      "category": "食品と薬",
+      "title": "グレープフルーツジュースと薬の相性が違う理由",
+      "paragraphs": [
+        "薬によって、グレープフルーツを避けるように言われる場合があります。果汁が薬を分解する酵素や、薬を運ぶたんぱく質の働きに影響することがあるためです。",
+        "精神科で使われる薬と果汁の相互作用を整理した論文では、よく知られる酵素CYP3A4に加え、別の酵素や輸送たんぱく質が関わる例も取り上げています。人での情報が症例報告に限られる薬もありました。",
+        "対象は果汁を飲んだ場合です。服薬中に食べてよいかは薬ごとに異なるので、自己判断で服薬を止めず、薬剤師や医師に確認してください。"
+      ],
+      "source": "Siwek M et al. Interactions between grapefruit juice and psychotropic medications: an update of the literature and an original case series. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38721667/"
+    },
+    {
+      "id": "clove-minutes",
+      "plant": "clove",
+      "name": "クローブ",
+      "category": "加熱と成分",
+      "title": "クローブを煮る時間、10分と20分で何が違う？",
+      "paragraphs": [
+        "カレーの鍋にクローブをいつ入れるか。香りの立ち方と同時に、つぼみに含まれる成分も加熱時間の影響を受けます。",
+        "研究者は加熱前のクローブと、10分、20分加熱したものを比較しました。液体クロマトグラフィーという方法で成分を分けて測ると、クロロゲン酸やケルセチンなど複数のポリフェノールの量に差がありました。",
+        "調べたのは成分の量や試験管内での反応です。どの時点が一番おいしいかは、鍋の中の油やほかのスパイスとの組み合わせも含めて、別に確かめたい問いです。"
+      ],
+      "source": "Adefegha SA et al. Alteration of starch hydrolyzing enzyme inhibitory properties, antioxidant activities, and phenolic profile of clove buds (Syzygium aromaticum L.) by cooking duration. (2016)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27004114/"
+    },
+    {
+      "id": "clove-digestion",
+      "plant": "clove",
+      "name": "クローブ",
+      "category": "調理と消化",
+      "title": "加熱の後に「消化」まで再現すると？",
+      "paragraphs": [
+        "スパイスの粉をそのまま分析した数字は、調理して胃や腸を通った後にも当てはまるでしょうか。クローブ、シナモン、ナツメグを使って比べた研究です。",
+        "加熱前、加熱後、さらに試験管内で消化に似た処理を加えた後の3段階で、ポリフェノールの総量や抗酸化能を調べました。値の変わり方はスパイスの種類や処理によって異なり、加熱すれば一律に増える、減るという傾向はありませんでした。",
+        "一皿の中でどれだけ使うかも重要です。粉末1グラムあたりの分析値から、食事の後の体への影響を直接計算することはできません。"
+      ],
+      "source": "Baker I et al. Impact of cooking and digestion, in vitro, on the antioxidant capacity and anti-inflammatory activity of cinnamon, clove and nutmeg. (2013)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23975332/"
+    },
+    {
+      "id": "clove-fish",
+      "plant": "clove",
+      "name": "クローブ",
+      "category": "魚と脂質",
+      "title": "魚のすり身を加熱するとき、クローブの精油は何を変えた？",
+      "paragraphs": [
+        "魚に含まれる脂質には、空気中の酸素と反応しやすいものがあります。魚油を加えたティラピアのすり身で、調理後の脂質を調べた研究があります。",
+        "魚油を加えるとオメガ3脂肪酸が増えた一方で、酸化に対する安定性は下がる傾向があり、特に電子レンジでの加熱で目立ちました。クローブ精油も加えた試料では、加熱後の安定性が高まりました。",
+        "調べたのは食品の中で進む酸化です。食べた人の体内で同じことが起きるとは言えず、家庭で芳香用の精油を食品に加えるための試験でもありません。"
+      ],
+      "source": "Ramezani-Fard E et al. The effect of different cooking methods on fatty acid composition and antioxidant activity of n-3 fatty acids fortified tilapia meat with or without clove essential oil. (2016)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28779737/"
+    },
+    {
+      "id": "cinnamon-breakfast",
+      "plant": "cinnamon",
+      "name": "シナモン",
+      "category": "朝食と代謝",
+      "title": "オートミールにシナモンを加えた朝",
+      "paragraphs": [
+        "牛乳で作ったオートミールにシナモンを加える日と、加えない日。研究者は食後3時間の血糖値と、血糖を調整するホルモンのインスリンを追いました。",
+        "過体重や肥満の参加者では、シナモン入りの朝食後にインスリンの反応の総量が小さくなりました。一方、60分後の血糖値は比較用の朝食より高く、標準体重の参加者では血糖の反応に明確な変化がありませんでした。",
+        "インスリンの総量と、ある時点での血糖値は違う数字です。一つの数字だけを見て、シナモンを加えると食後血糖が下がるとまとめるのは早計です。"
+      ],
+      "source": "Wang J et al. Acute Effects of Cinnamon Spice on Post-prandial Glucose and Insulin in Normal Weight and Overweight/Obese Subjects: A Pilot Study. (2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33553233/"
+    },
+    {
+      "id": "cinnamon-tea",
+      "plant": "cinnamon",
+      "name": "シナモン",
+      "category": "お茶と血糖",
+      "title": "シナモンティーの研究で見た、血糖値の山の高さ",
+      "paragraphs": [
+        "甘いものを取った後、血糖値は上がり、やがて下がります。最も高くなる瞬間を比べると、食後の曲線の違いが見えてきます。",
+        "糖尿病のない成人を対象に、ブドウ糖を飲む検査でシナモンティーを一緒に取る場合と取らない場合を比較しました。お茶を取った群では、血糖値の最大値と、開始時から最大値までの上昇幅が小さくなりました。",
+        "試験に使われたのは特定の種のシナモンから作ったお茶です。ブドウ糖を使ったその日の検査結果から、普段の食事や長期間の血糖管理まで予測することはできません。"
+      ],
+      "source": "Bernardo MA et al. Effect of Cinnamon Tea on Postprandial Glucose Concentration. (2015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26258147/"
+    },
+    {
+      "id": "cinnamon-weeks",
+      "plant": "cinnamon",
+      "name": "シナモン",
+      "category": "代謝の測定",
+      "title": "シナモンを12週間続けたら、インスリンの効き方は？",
+      "paragraphs": [
+        "食後の血糖値が一時的に変わることと、体がインスリンに反応しやすくなること。この違いを調べるため、血糖値を一定に保ちながら、必要なブドウ糖の量を測る方法があります。",
+        "耐糖能が低下した人を対象に、カシアと呼ばれるシナモンとプラセボを12週間比較した試験では、17人が最後まで参加しました。インスリンへの反応、空腹時血糖、HbA1cに明確な変化は認められませんでした。",
+        "小規模な試験なので、小さな差を見逃した可能性も残ります。食後のピークを測る試験とは、期間も評価方法も違います。"
+      ],
+      "source": "Wickenberg J et al. Cassia cinnamon does not change the insulin sensitivity or the liver enzymes in subjects with impaired glucose tolerance. (2014)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25249415/"
+    },
+    {
+      "id": "menthol-shape",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "分子と冷感",
+      "title": "同じ原子からできていても、涼しさが違う",
+      "paragraphs": [
+        "手のひらを重ねると、左右の親指は反対側にあります。メンソールにも、原子の種類と数は同じで、立体的な配置が違う「立体異性体」があります。",
+        "研究者は、冷たさに反応するセンサーTRPM8を異性体ごとにどのように活性化するかを比較しました。実験と計算モデルから、働かせる仕組みには共通点がありながら、分子が収まる向きには違いがあると提案しています。",
+        "計算で推定した位置は、結合の瞬間を直接撮影したものとは区別されます。小さな立体の違いが、冷感の強さにどうつながるのかを探る手がかりです。"
+      ],
+      "source": "Chen X et al. Differential Activation of TRPM8 by the Stereoisomers of Menthol. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35800442/"
+    },
+    {
+      "id": "menthol-school",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "鼻の感覚",
+      "title": "子どもが感じる鼻の通りと、測定した空気の流れ",
+      "paragraphs": [
+        "鼻が通ったように感じる現象は、子どもでも起きるのでしょうか。学校で行われた研究に、健康な10歳と11歳の子ども42人が参加しました。",
+        "メンソールと、比較用のユーカリ油を使う条件で、吸入の前後に鼻の通りを評価しました。メンソールでは鼻がよく通ると感じられた一方、実際の空気の流れを示す測定値には明確な影響がありませんでした。",
+        "対象は鼻炎のない特定の年齢の子どもです。より幼い子どもや鼻炎がある場合にも同じ結果になるか、安全に使えるかまでは、この試験ではわかりません。"
+      ],
+      "source": "Kenia P et al. Does inhaling menthol affect nasal patency or cough? (2008)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18435479/"
+    },
+    {
+      "id": "menthol-load",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "呼吸と感覚",
+      "title": "息を吸うのに力がいるとき、冷感はどう働く？",
+      "paragraphs": [
+        "細い管を通して息をするような負荷と、伸び縮みするものを押し広げるような負荷。息を吸う難しさには、違う種類があります。",
+        "健康な11人が装置を使って二つの負荷を体験し、呼吸のつらさを線上の位置で答えました。鼻からL-メンソールを吸うと不快感が小さくなり、特に空気の流れに抵抗をかけたときに差が大きくなりました。",
+        "研究者は上気道で冷たさを感じる仕組みに注目しました。実験用の負荷で感じるつらさを調べたもので、病気による息苦しさを解消できるという意味ではありません。"
+      ],
+      "source": "Nishino T et al. Nasal inhalation of l-menthol reduces respiratory discomfort associated with loaded breathing. (1997)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9230767/"
+    },
+    {
+      "id": "menthol-cough",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "味覚と反射",
+      "title": "甘さと清涼感、せきの出やすさに共通点はある？",
+      "paragraphs": [
+        "のど飴で一緒に感じることの多い甘さと清涼感。研究者は二つを別々の実験に分けて、せきの反射との関係を調べました。",
+        "砂糖水と水で口をすすいだ場合の比較と、メンソールの蒸気を吸った場合の比較です。どちらも唐辛子の辛み成分カプサイシンを刺激に使い、甘味やメンソールがあると、せきが出るまでにより強い刺激が必要になりました。",
+        "せきは異物から気道を守る反射でもあります。刺激への反応が一時的に弱まることから、せきの原因自体がなくなったとは判断できません。"
+      ],
+      "source": "Wise PM et al. Sweet taste and menthol increase cough reflex thresholds. (2012)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22465565/"
+    },
+    {
+      "id": "menthol-gel",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "運動と補給",
+      "title": "清涼感のある補給ジェルで、暑い日の走りは変わる？",
+      "paragraphs": [
+        "ランニング中に使うエネルギージェル。補給と同時に口の中がひんやりしたら、暑さの中でも楽に走れるのでしょうか。",
+        "暑い環境でトレッドミルを走る試験で、メンソール入りのジェルと、入っていないジェルを比較しました。走行成績や本人が感じた負担について、メンソール入りが上回るという結果は得られず、認知課題の成績にも明確な差がありませんでした。",
+        "室内の走行試験と、日差しや風が変わる屋外のレースは条件が違います。口の涼しさを、体温や暑さの危険度を判断する目安にはできません。"
+      ],
+      "source": "Vogel RM et al. A Menthol-Enhanced \"Cooling\" Energy Gel Does Not Influence Laboratory Time Trial Performance in Trained Runners. (2023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37571316/"
+    },
+    {
+      "id": "menthol-referee",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "暑さと体温",
+      "title": "サッカーの審判が走る45分、涼しさと体温を追う",
+      "paragraphs": [
+        "気温約34度、湿度約63％。男性のサッカー審判9人が、走ったりペースを落としたりする45分間の運動を、別々の条件で体験しました。",
+        "運動前に口をすすぐ液を、メンソール入りと比較用に分けました。口への刺激で直後の感覚に変化があっても、体の深部の温度と心拍数はどちらの条件でも時間とともに上昇し、条件間に明確な差はありませんでした。",
+        "口の冷感と、体から熱が逃げているかどうかは別の情報です。涼しく感じている間にも、運動による熱は体にたまることがあります。"
+      ],
+      "source": "Roriz M et al. The effect of menthol rinsing before intermittent exercise on physiological, physical, and thermo-behavioral responses of male football referees in hot and humid environment. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38318484/"
+    },
+    {
+      "id": "menthol-ice",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "氷と冷感",
+      "title": "氷の飲み物とメンソール、どちらの効果？",
+      "paragraphs": [
+        "氷を細かく砕いた飲み物には、実際に体から熱を奪う働きがあります。そこにメンソールの冷感が加わった研究を、どう読めばよいでしょうか。",
+        "暑さに慣れた男性自転車選手7人が、高温多湿の中で1時間のタイムトライアルに参加しました。運動前に氷とメンソールを含む飲料を1時間かけて取った条件では、休憩中の直腸温が下がり、走行成績も向上しました。",
+        "比較には常温の飲料や、飲む時間を短くした条件が含まれます。飲料の温度と成分が一緒に変わるため、結果をメンソールだけの働きに帰すことはできません。"
+      ],
+      "source": "Rinaldi K et al. One hour of internal precooling with cold water/menthol enhances cycling performance in a heat/wet stress environment: A pilot study. (2023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37077787/"
+    },
+    {
+      "id": "menthol-review",
+      "plant": "menthol",
+      "name": "メンソール",
+      "category": "運動研究の比較",
+      "title": "口をすすぐ研究をまとめると、運動成績は上がる？",
+      "paragraphs": [
+        "持久走と短いダッシュでは、同じ清涼感でも役割が違うかもしれません。メンソールで口をすすぐ試験を集め、運動能力や成績への影響を統計的にまとめた研究があります。",
+        "全体を合わせると、運動能力や成績が明確に向上したとは言えませんでした。一方で、長く運動を続ける持久系の種目では、役立つ可能性が残ると著者らは述べています。",
+        "口をすすぐ試験の結果は、香りを鼻から吸う場合や皮膚に塗る場合にはそのまま当てはまりません。どこで刺激を受けたのかまで見ると、研究同士の違いがわかります。"
+      ],
+      "source": "Gavel EH et al. How Cool is That? The Effects of Menthol Mouth Rinsing on Exercise Capacity and Performance: A Systematic Review and Meta-analysis. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38381237/"
     }
   ],
   "sawwSchedule": [
@@ -808,6 +1355,34 @@
     ]
   },
   "photos": {
+    "carrot": {
+      "src": "assets/research/carrot.webp",
+      "alt": "市場に並ぶニンジンの根",
+      "width": 1200,
+      "height": 673,
+      "source": "https://commons.wikimedia.org/wiki/File:Carrots_at_Ljubljana_Central_Market.JPG",
+      "author": "domdomegg",
+      "license": "4.0",
+      "licenseType": "by"
+    },
+    "ginger": {
+      "src": "assets/research/ginger.webp",
+      "alt": "ショウガの根茎の断面",
+      "width": 1200,
+      "height": 800,
+      "source": "https://commons.wikimedia.org/wiki/File:Ginger_cross_section.jpg",
+      "author": "Sanjay Acharya",
+      "license": "3.0"
+    },
+    "cinnamon": {
+      "src": "assets/research/cinnamon.webp",
+      "alt": "乾燥したシナモンの樹皮",
+      "width": 1200,
+      "height": 949,
+      "source": "https://commons.wikimedia.org/wiki/File:Baton_de_cannelle.jpg",
+      "author": "Thiry",
+      "license": "3.0"
+    },
     "menthol": {
       "src": "assets/research/menthol.webp",
       "alt": "メンソールの結晶",

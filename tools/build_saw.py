@@ -113,7 +113,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=40">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=41">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -632,7 +632,7 @@ def build_space():
     c = f"""{crumbs([("Home", BASE), ("Space", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">saw — Scent Direction</span><h1 class="h-ja">空間の香りを演出する。</h1>
 <p class="lead" style="margin-top:12px">{e(S["spaceIntro"])}</p>
-<div class="hero-cta"><a class="btn small" href="{BASE}contact/?type=space#inquiry">空間演出を相談する</a><a class="btn ghost small" href="#cases">演出事例</a><a class="btn ghost small" href="{BASE}space/sound/">Sound</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
+<div class="hero-cta"><a class="btn small" href="{BASE}contact/?type=space#inquiry">空間演出を相談する</a><a class="btn ghost small" href="#cases">演出事例</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
 <section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(scent)}</div></section>
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
 <div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space#inquiry">空間の香りを相談する</a></div></section>
@@ -693,7 +693,18 @@ def plant_readings(notes):
     for note in notes:
         groups.setdefault(note.get("plant", note["id"]), []).append(note)
     categories = {key: group["name"] for group in S["plantGroups"] for key in group["plants"]}
-    notes = [n for group in S["plantGroups"] for key in group["plants"] for n in groups[key]]
+    # Present one article per plant before showing another on the same plant.
+    by_category = {}
+    for group in S["plantGroups"]:
+        plants = [groups[key] for key in group["plants"]]
+        by_category[group["name"]] = [entries[i] for i in range(max(map(len, plants)))
+                                      for entries in plants if i < len(entries)]
+    notes = [note for entries in by_category.values() for note in entries]
+
+    def anchor_id(item):
+        plant = item.get("plant", item["id"])
+        return f'plant-{plant}' if item is groups[plant][0] else f'story-{item["id"]}'
+
     def neighbor(item, rel, label):
         key = item.get("plant", item["id"])
         return (f'<a rel="{rel}" href="{reading_url(item)}">{research_photo(key)}'
@@ -706,14 +717,20 @@ def plant_readings(notes):
         if key == "menthol":
             sources.append(S["menthol"]["refs"][0])
         refs = "".join(f'<li><a href="{e(url)}">{e(title)} ↗</a></li>' for title, url in sources)
+        examples = ""
+        if key == "menthol":
+            activities = {item["id"]: item for item in S["activities"]}
+            examples = '<section><h2>関連する制作事例</h2>' + act_cards(
+                [activities["sonic-boom"], activities["nonplex"]]) + '</section>'
         previous = notes[index - 1]
         following = notes[(index + 1) % len(notes)]
         photo = S["photos"][plant]
-        credit = " · saw提供" if key == "menthol" else ""
+        credit = " · saw提供" if plant == "menthol" else ""
         if "author" in photo:
             version = photo["license"]
+            license_type = photo.get("licenseType", "by-sa")
             credit = (f' · <a href="{e(photo["source"])}">{e(photo["author"])}</a> · '
-                      f'<a href="https://creativecommons.org/licenses/by-sa/{version}/">CC BY-SA {version}</a>'
+                      f'<a href="https://creativecommons.org/licenses/{license_type}/{version}/">CC {license_type.upper()} {version}</a>'
                       '（Wikimedia Commons、WebP変換・縮小）')
         photos = f'<figure class="study-photo">{research_photo(plant)}<figcaption>{e(photo["alt"])}{credit}</figcaption></figure>'
         c = f"""{crumbs([("Home", BASE), ("研究", BASE + "research/"), (note["name"], None)])}
@@ -723,8 +740,9 @@ def plant_readings(notes):
 {prose(note["paragraphs"])}
 <h2>参考文献</h2><ul class="note">{refs}</ul>
 <p class="study-scope">この研究はsawの製品の効能や安全性を検証したものではありません。</p>
+{examples}
 <nav class="reading-turn" aria-label="コラムをめくる">
-<a class="back-library" href="{BASE}research/#plant-{e(plant)}">← {e(categories[plant])}のコラム一覧</a>
+<a class="back-library" href="{BASE}research/#{e(anchor_id(note))}">← {e(categories[plant])}のコラム一覧</a>
 {neighbor(following, "next", "次の記事 →")}
 {neighbor(previous, "prev", "← 前の記事")}
 </nav></article>"""
@@ -736,20 +754,21 @@ def plant_readings(notes):
     for group in S["plantGroups"]:
         category = e(group["name"])
         buttons.append(f'<button type="button" data-group="{category}" aria-pressed="false">{category}</button>')
-        for plant in group["plants"]:
-            for i, entry in enumerate(groups[plant]):
-                anchor = f'plant-{plant}' if not i else f'story-{entry["id"]}'
-                alias = f' id="{e(plant)}"' if not i and plant != "menthol" else ""
-                cards.append(f'<a class="reading" data-group="{category}" id="{e(anchor)}" href="{reading_url(entry)}">'
-                             f'{research_photo(plant)}<span><small{alias}>{e(entry["name"])} · {e(entry["category"])}</small>'
-                             f'<strong>{e(entry["title"])}</strong></span></a>')
+        for entry in by_category[group["name"]]:
+            plant = entry.get("plant", entry["id"])
+            anchor = anchor_id(entry)
+            alias = f' id="{e(plant)}"' if entry is groups[plant][0] and plant != "menthol" else ""
+            tags = ' data-tags="柑橘 かんきつ"' if plant in ("bergamot", "grapefruit") else ""
+            cards.append(f'<a class="reading" data-group="{category}"{tags} id="{e(anchor)}" href="{reading_url(entry)}">'
+                         f'{research_photo(plant)}<span><small{alias}>{e(entry["name"])} · {e(entry["category"])}</small>'
+                         f'<strong>{e(entry["title"])}</strong></span></a>')
     return (f'<div class="library"><div class="library-search" hidden>'
             '<input type="search" aria-label="全記事を検索" placeholder="植物名・研究テーマで検索">'
             '<span role="status"></span></div>'
             f'<div class="plant-tabs" role="group" aria-label="カテゴリ" hidden>{"".join(buttons)}</div>'
             f'<div class="readings">{"".join(cards)}</div>'
             '<button type="button" class="btn ghost more-stories" hidden>More ＋</button>'
-            f'</div><script src="{BASE}assets/library.js?v=36" defer></script>')
+            f'</div><script src="{BASE}assets/library.js?v=41" defer></script>')
 
 
 def build_research():
@@ -761,7 +780,7 @@ def build_research():
 <div class="study-photo">{research_photo("menthol")}</div>
 <div><span class="kicker">Research / Menthol</span><h1 class="h2">{e(first["title"])}</h1>
 <p class="lead">{e(first["paragraphs"][0])}</p><div class="hero-cta"><a class="btn" href="{reading_url(first)}">メンソールの研究を読む</a></div></div></div></section>
-<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">植物別の研究コラム</h2><p>論文から読む、約1分のコラム。</p>{readings}</div></section>
+<section class="sec feature" id="plants"><div class="wrap"><h2 class="h2">植物別の研究コラム</h2><p>論文で読む、約1分の全{len(notes)}本。</p>{readings}</div></section>
 <section class="sec" id="origin"><div class="wrap">
 <div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">原料の背景から、商品をつくる。</h2><p>伊予柑の果皮から精油をとり、Yadomにした過去の制作事例です。現在は原料がなく、製造は終了しています。</p><div class="links"><a href="{BASE}activities/#iyokan">伊予柑 Yadomの記録</a><a href="{plant_partner_url()}">原料・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap"><span class="kicker">ACADEMIC</span><h2 class="h2">分子生物学の研究</h2><p>{e(S["profile"]["research"])}</p><a class="more" href="{BASE}about/#profile">プロフィール</a></div></section>
@@ -1002,7 +1021,8 @@ def build_brand_roots():
 <div class="portfolio"><div class="portfolio-head"><h3 class="kicker">制作例</h3>
 <button type="button" aria-label="前の制作例">←</button><button type="button" aria-label="次の制作例">→</button></div>{design_examples()}</div>
 </div></section>
-<section class="sec feature soft" id="tour"><div class="wrap split rev">
+"""
+    play += f"""<section class="sec feature" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
 <div><h2 class="h2">観光</h2>
 <div class="region"><strong>{e(art["fujiTitle"])}</strong><div class="links"><a href="{e(art["fujiSite"])}">富士山ツアー公式サイト ↗</a><a href="{e(art["fuji"])}">@fujiprivatetour ↗</a></div></div>
@@ -1015,7 +1035,7 @@ def build_brand_roots():
 <section class="sec feature"><div class="wrap split top"><div><span class="kicker">Massage</span><h2 class="h2">場所と日程</h2></div>
 <div><h3>{e(touch["location"])}</h3><p>{e(touch["travel"])}</p><p>{e(touch["schedule"])}</p>
 <div class="hero-cta">{line_link("LINEで日程を相談する", "btn")}</div>
-<a href="/sawww/#tour" class="more">{e(art["izuTitle"])}（{e(art["izuStatus"])}） →</a></div></div></section>
+<a href="/yu/#tour" class="more">{e(art["izuTitle"])}（{e(art["izuStatus"])}） →</a></div></div></section>
 <section class="sec soft feature" id="yoga"><div class="wrap split top"><div><span class="kicker">Yoga</span><h2 class="h2">ヒロさんのヨガ</h2></div>
 <div><p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">レッスンの受講を相談する</a></div></div></div></section>"""
     for brand in S["brandSites"]:
@@ -1043,7 +1063,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=40">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=41">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

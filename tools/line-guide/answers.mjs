@@ -29,7 +29,7 @@ const topics = [
   ["香水", /香水|perfume|パフューム/, "香水（税込）\n"+prices("perfume"),"/saw/products/perfume/"],
   ["音楽・DJ", /音楽|dj|sae|ssa|daww|出演|出店/, "制作アプリ、DJ Mix、出演・出店情報をご覧いただけます。","/saww/"],
   ["伊寿・畑", /伊寿|野菜|カレー|畑/,site.food.box,"/saw/food/"],
-  ["観光・ツアー", /ツアー|富士山|観光/,site.visual.izuTitle+"は"+site.visual.izuStatus+"です。富士山のツアーはこちらからご覧いただけます。","/sawww/#tour"],
+  ["観光・ツアー", /ツアー|富士山|観光/,site.visual.izuTitle+"は"+site.visual.izuStatus+"です。富士山のツアーはこちらからご覧いただけます。","/yu/#tour"],
   ["植物研究", /研究|コラム|論文|原料/,"植物名や研究テーマから、写真と出典付きのコラムを探せます。","/saw/research/#plants"],
   ["商品を探す", /カート|購入|商品|買い|注文|価格|値段|おすすめ|香り/, "ヤードムと香水の香りを比較できます。複数の商品もカートにまとめられます。","/saw/products/"],
 ];
