@@ -4,10 +4,10 @@
   "tagline": "植物は使える",
   "taglineEn": "Plants are useful.",
   "description": "sawは植物から香りをつくるブランド。ヤードム、香水、空間の香りを、植物が育った土地や人の背景とともに届けます。",
-  "homeIntro": "植物から香りをつくる。持ち歩くヤードム、香水、その場所のための香り。",
   "featuredProducts": ["yadom-14", "perfume-03"],
   "brandSites": [
-    {"id": "saw", "name": "saw", "focus": "嗅覚", "path": "/saw/"},
+    {"id": "saw", "name": "saw", "focus": "嗅覚", "path": "/saw/",
+     "intro": "香りと向き合って6年。香りと記憶の関係を神経科学の視点から探り、植物の精油を調合してヤードムや香水、空間の香りをつくる。"},
     {"id": "saww", "name": "saww", "focus": "聴覚", "path": "/saww/",
      "intro": "選曲・即興演奏・音響生成。自然の音やリズム、音の質感と構造を手がかりに制作する。"},
     {"id": "sawww", "name": "sawww", "focus": "視覚", "path": "/sawww/",

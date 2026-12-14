@@ -389,7 +389,15 @@ def mix_artwork(mix):
             f'width="{art["width"]}" height="{art["height"]}" loading="lazy" decoding="async">')
 
 
+def brand_intro(brand):
+    key = brand["id"]
+    return f"""<h1{' id="home-title"' if key == "saw" else ""} class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
+<h2>{e(brand["focus"])}</h2>
+<p class="lead">{e(brand["intro"])}</p>"""
+
+
 def build_home():
+    brand = next(item for item in S["brandSites"] if item["id"] == "saw")
     series = {"yadom": ("Yadom Premium", "ヤードム"), "perfume": ("Perfume", "香水")}
     featured = []
     for product in PRODUCTS:
@@ -406,11 +414,9 @@ def build_home():
     org = {"@context": "https://schema.org", "@type": "Organization", "name": "saw", "url": CANONICAL, "slogan": S["tagline"],
            "email": S["contact"]["email"], "sameAs": [s["url"] for s in S["social"]]}
     site = {"@context": "https://schema.org", "@type": "WebSite", "name": "saw", "url": CANONICAL, "inLanguage": "ja"}
-    c = f"""<section class="hero" aria-labelledby="home-title"><div class="wrap hero-grid">
-<div class="hero-copy">
-<p class="hero-en">{e(S["taglineEn"])}</p>
-<h1 id="home-title" class="hero-tag">{e(S["tagline"])}</h1>
-<p class="lead">{e(S["homeIntro"])}</p>
+    c = f"""<section class="hero brand-intro" aria-labelledby="home-title"><div class="wrap hero-grid">
+<div>
+{brand_intro(brand)}
 <div class="hero-cta"><a class="btn" href="#explore">香りを選ぶ</a><a class="hero-secondary" href="{BASE}space/">空間の香り <span aria-hidden="true">↗</span></a></div>
 </div>
 <nav class="specimen" aria-label="香りのシリーズ">{"".join(featured)}</nav>
@@ -442,7 +448,7 @@ def build_home():
 <div class="sns"><a href="{e(official["url"])}" rel="noopener"><span><b>Instagram</b><br>{e(official["handle"])}</span><span aria-hidden="true">↗</span></a></div>
 </div></section>
 """
-    page("", "saw | 植物は使える", S["description"], "", c, jsonld=[org, site])
+    page("", "saw | 嗅覚", brand["intro"], "", c, jsonld=[org, site])
 
 
 def build_food():
@@ -1021,9 +1027,7 @@ def build_brand_roots():
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
         media = {"saww": featured_film(), "sawww": visual_demo}
         sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
-<h1 class="{'h-ja' if key in ('sou', 'yu') else 'h-en'}">{e(brand["name"])}</h1>
-<h2>{e(brand["focus"])}</h2>
-<p class="lead">{e(brand["intro"])}</p>
+{brand_intro(brand)}
 </div>
 {media[key] if key in media else sense_plate(key)}
 </div></section>"""
