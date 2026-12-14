@@ -7,15 +7,38 @@
   "homeIntro": "植物から香りをつくる。持ち歩くヤードム、香水、その場所のための香り。",
   "featuredProducts": ["yadom-14", "perfume-03"],
   "brandSites": [
-    {"id": "saw", "name": "saw", "focus": "香り", "path": "/saw/"},
-    {"id": "saww", "name": "saww", "focus": "音", "path": "/saww/",
-     "intro": "自然の音を録り、楽器として鳴らし、曲をつくる。フィールドレコーディング、DJ・ミックス、音楽制作のためのソフトウェア。"},
-    {"id": "sawww", "name": "sawww", "focus": "視覚と絵", "path": "/sawww/",
-     "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"}
+    {"id": "saw", "name": "saw", "focus": "嗅覚", "path": "/saw/"},
+    {"id": "saww", "name": "saww", "focus": "聴覚", "path": "/saww/",
+     "intro": "フィールドレコーディング、DJ、音楽制作。自然の録音と実録の楽器を重ね、演奏や曲にする。"},
+    {"id": "sawww", "name": "sawww", "focus": "視覚", "path": "/sawww/",
+     "intro": "絵画・ドローイング・映像。自然のかたちや色、現象の変化を手がかりに制作する。"},
+    {"id": "sou", "name": "颯", "focus": "触覚", "path": "/sou/",
+     "intro": "触覚や身体の感覚を手がかりに、人がどのように体を感じるかを考える取り組みです。"}
+  ],
+  "sawwSchedule": [
+    {
+      "title": "KICK ASS TOKYO — AFTER HOURS VOL.6",
+      "startsAt": "2026-12-17T19:30:00+09:00",
+      "endsAt": "2026-12-17T22:30:00+09:00",
+      "set": "saww DJ SET 19:30–20:15",
+      "popup": "sawの香りの出店",
+      "venue": "good tempo（池尻大橋）",
+      "address": "東京都世田谷区池尻2-4-5 HOME/WORK VILLAGE 118",
+      "admission": "入場 ¥1,000 ＋ 1ドリンク ¥800｜当日入場歓迎",
+      "description": "SAEで野外録音を重ね、アンビエントから輪郭のある低音へ。good tempoのスピーカーで聴くオープニングセット。",
+      "post": "https://www.instagram.com/p/Dg4YzXADJZv/"
+    }
+  ],
+  "sawwInstagram": [
+    {
+      "title": "いまのsaw / SAW NOW",
+      "description": "香り、植物研究、DJ Mix、音楽制作のアプリを紹介した投稿。",
+      "url": "https://www.instagram.com/p/Dg2157EjB05/"
+    }
   ],
   "plantCollaboration": {
     "title": "植物の原料・精油づくりの協業募集",
-    "text": "植物の香りを活かした商品を一緒につくる農家さん、植物原料を扱う方、精油をつくる方を募集しています。栽培している植物や、抽出に使える素材について、まずはお話を聞かせてください。",
+    "text": "伊予柑のときのように、土地で育った植物の香りを、育てた人と一緒に商品にしていきたいと考えています。農家さん、植物原料を扱う方、精油をつくる方から、栽培している植物や抽出に使える素材についてお話を聞かせてください。",
     "contactType": "plant / local"
   },
   "food": {

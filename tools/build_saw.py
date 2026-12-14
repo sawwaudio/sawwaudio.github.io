@@ -9,6 +9,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urljoin, urlsplit
 
@@ -697,12 +698,54 @@ def build_about():
     page("about/", "About", "saw について。植物は使える。代表 篠﨑颯太のプロフィールと経歴。", "about/", c, jsonld=[person])
 
 
-def build_brand_roots():
+def saww_appbar():
+    links = (
+        ("/saw/", "saw", "植物は使える"),
+        ("/", "SAE", "自然を楽器にする"),
+        (S["soundArcheology"]["url"], "SSA", "名曲を実録の楽器で鳴らす"),
+        ("/daww/", "DAWW", "素材を曲に仕上げる"),
+        ("/axiom-vision/", "AXIOM VISION", "音を形にする"),
+    )
+    items = "".join(f'<a href="{e(url)}"><b>{e(label)}</b><span>{e(detail)}</span></a>'
+                    for url, label, detail in links)
+    return f'<nav class="appbar saww-appbar" aria-label="sawと音楽アプリ"><div class="wrap">{items}</div></nav>'
+
+
+def saww_schedule():
+    events = []
+    for event in sorted(S["sawwSchedule"], key=lambda item: item["startsAt"]):
+        start = datetime.fromisoformat(event["startsAt"])
+        end = datetime.fromisoformat(event["endsAt"])
+        title = event["title"]
+        weekday = "月火水木金土日"[start.weekday()]
+        events.append(f"""<article class="saww-event" data-event-end="{e(event["endsAt"])}">
+<div class="saww-event-info">
+<p class="saww-event-date"><time datetime="{e(event["startsAt"])}">{start:%Y.%m.%d}（{weekday}）</time></p>
+<h3>{e(title)}</h3>
+<div class="saww-event-meta"><span>{e(event["set"])}</span><span>{e(event["popup"])}</span></div>
+<p>{e(event["description"])}</p>
+<dl class="dl"><dt>開催時間（日本時間）</dt><dd>{start:%H:%M}–{end:%H:%M}</dd>
+<dt>会場</dt><dd>{e(event["venue"])}<br>{e(event["address"])}</dd><dt>入場</dt><dd>{e(event["admission"])}</dd></dl>
+<div class="links"><a href="{e(event["post"])}">Instagramで告知・タイムテーブルを見る</a></div>
+</div>
+{ig_tile(event["post"], title, linked=True)}
+</article>""")
+    return f"""<section class="sec saww-section" id="schedule" data-saww-schedule><div class="wrap">
+<div class="sec-hd"><h2 class="h2">出店・DJスケジュール</h2></div>
+<p class="lead" data-saww-empty hidden>現在掲載している次回予定はありません。</p>
+<div class="saww-events" data-saww-upcoming>{"".join(events)}</div>
+<details class="saww-archive" data-saww-archive hidden><summary>終了したイベント</summary><div class="saww-events" data-saww-past></div></details>
+</div></section>"""
+
+
+def saww_sections(brand):
     ssa = S["soundArcheology"]
+    official = next(s for s in S["social"] if s["id"] == "saw")
     apps = (
-        ("saww-audio-ecosystem", "saww audio ecosystem", "自然を楽器にする。", "/assets/icon-site.svg", "/", "SAE公式サイト"),
+        ("saww-audio-ecosystem", "saww audio ecosystem", "自然の録音を、実録の楽器と重ねて曲をつくる。", "/assets/icon-site.svg", "/", "SAE公式サイト"),
         ("sound-archeology", ssa["name"], ssa["summary"], ssa["logo"], ssa["url"], "SSA公式サイト"),
         ("daww", "DAWW", "録音や演奏を並べ、編集して曲に仕上げる。", None, "/daww/", "DAWW公式サイト"),
+        ("axiom", "AXIOM VISION", "鳴らしている音を受け取り、動く形と映像にする。", None, "/axiom-vision/", "AXIOM VISION公式サイト"),
     )
     app_cards = "".join(
         f'<article class="card" id="{key}"><div class="body"><div class="sound-app-heading">'
@@ -713,29 +756,59 @@ def build_brand_roots():
         for key, title, text, logo, url, label in apps
     )
     mixes = "".join(
-        f'<li class="home-mix">{mix_artwork(m)}<div><h3>{e(m["title"])}</h3>'
+        f'<li class="saww-mix">{mix_artwork(m)}<div><h3>{e(m["title"])}</h3>'
         f'<p>{e(m["text"])}</p><div class="links"><a href="{e(m["soundcloud"])}">SoundCloudで聴く</a>'
         f'<a href="{BASE}space/sound/#{e(m["id"])}">合わせた香りを見る</a></div></div></li>'
         for m in S["mixes"]
     )
-    sections = {
-        "saww": f"""<section class="sec soft"><div class="wrap"><h2 class="h2">音をつくる</h2>
-<div class="sound-apps grid g3">{app_cards}</div></div></section>
-<section class="sec" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2><ul class="list">{mixes}</ul></div></section>""",
-        "sawww": f"""<section class="sec soft"><div class="wrap split top">
+    posts = "".join(
+        f'<article class="saww-post">{ig_tile(post["url"], post["title"], linked=True)}'
+        f'<div><h3>{e(post["title"])}</h3><p>{e(post["description"])}</p>'
+        f'<div class="links"><a href="{e(post["url"])}">Instagramで投稿を見る</a></div></div></article>'
+        for post in S["sawwInstagram"]
+    )
+    return f"""<section class="sec brand-intro saww-hero"><div class="wrap split">
+<div><h1 class="h-en">saww</h1><h2>自然の音を録り、曲にする。</h2>
+<p class="lead">{e(brand["intro"])}</p>
+<div class="hero-cta"><a class="btn" href="#schedule">出店・DJ予定</a><a class="btn ghost" href="#apps">音をつくるアプリ</a></div></div>
+<figure><img src="/assets/daw-wide.webp" alt="saww audio ecosystemのトラック編集画面" width="1440" height="900" decoding="async"><figcaption>saww audio ecosystem</figcaption></figure>
+</div></section>
+{saww_schedule()}
+<section class="sec soft saww-section" id="apps"><div class="wrap"><h2 class="h2">音をつくる</h2>
+<div class="sound-apps grid g2">{app_cards}</div></div></section>
+<section class="sec saww-section" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2>
+<ul class="saww-mixes">{mixes}</ul></div></section>
+<section class="sec soft saww-section" id="instagram"><div class="wrap"><div class="sec-hd">
+<h2 class="h2">Instagram</h2><a class="more" href="{e(official["url"])}">{e(official["handle"])}</a></div>
+{posts}</div></section>"""
+
+
+def build_brand_roots():
+    visual = f"""<section class="sec soft"><div class="wrap split top">
 <div><h2 class="h2">絵とドローイング</h2><p class="lead">形や色の変化を、絵画やドローイングで扱う。</p>
 <h2 class="h2 brand-work-title">AXIOM VISION</h2><p>鳴らしている音に反応して、動く形をつくる映像アプリ。</p>
 <div class="links"><a href="/axiom-vision/">AXIOM VISION公式サイト</a></div></div>
-{featured_film()}</div></section>""",
-    }
+{featured_film()}</div></section>"""
     for brand in S["brandSites"]:
         key = brand["id"]
-        if key not in sections:
+        if key == "saw":
             continue
         output = ROOT / brand["path"].strip("/") / "index.html"
         output.parent.mkdir(exist_ok=True)
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
+        if key == "saww":
+            sections = saww_sections(brand)
+            extra_nav = saww_appbar()
+            scripts = f'<script src="{BASE}assets/saww.js" defer></script>'
+        else:
+            sections = f"""<section class="sec brand-intro"><div class="wrap">
+<h1 class="{'h-ja' if key == 'sou' else 'h-en'}">{e(brand["name"])}</h1>
+<h2>{e(brand["focus"])}</h2>
+<p class="lead">{e(brand["intro"])}</p>
+</div></section>"""
+            sections += visual if key == "sawww" else f'<section class="sec soft"><div class="wrap"><h2 class="h2">{e(S["body"]["title"])}</h2><div class="links"><a href="{BASE}research/body/">研究の紹介を見る</a></div></div></section>'
+            extra_nav = scripts = ""
         output.write_text(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -746,15 +819,11 @@ def build_brand_roots():
 <link rel="stylesheet" href="{BASE}assets/saw.css">
 </head><body class="brand-root brand-root-{e(key)}">
 <a class="skip" href="#main">本文へ移動</a>
-<header>{appbar(key)}</header>
-<main id="main">
-<section class="sec brand-intro"><div class="wrap">
-<h1 class="h-en">{e(brand["name"])}</h1>
-<h2>{e(brand["focus"])}</h2>
-<p class="lead">{e(brand["intro"])}</p>
-</div></section>
-{sections[key]}
-</main></body></html>
+<header>{appbar(key)}{extra_nav}</header>
+<main id="main">{sections}</main>
+<footer class="brand-foot"><div class="wrap"><a href="{e(brand["path"])}">{e(brand["name"])}</a><a href="#main">ページの先頭へ ↑</a></div></footer>
+{scripts}
+</body></html>
 """, encoding="utf-8")
 
 
@@ -791,13 +860,25 @@ def build_business():
 """
     page("business/oem/", "OEM", "saw のOEM。最小ロット30個、個別見積もり。伊予柑 Yadom、Oh!yadom、NON PLEX。", "business/", c)
 
-    collab = [a for a in S["activities"] if a["id"] in ("bakuka", "ohyadom", "iyokan", "watermelon", "take")]
+    collab = [a for a in S["activities"] if a["id"] in ("bakuka", "ohyadom", "watermelon", "take")]
+    iyokan = next(a for a in S["activities"] if a["id"] == "iyokan")
+    iyokan_post = instagram_post_url(iyokan)
+    iyokan_media = (f'<div class="plant-partner-photo">{ig_tile(iyokan_post, iyokan["title"])}</div>'
+                    if iyokan_post else "")
+    iyokan_link = (f'<div class="links"><a href="{e(iyokan_post)}">生産者のInstagram投稿</a></div>'
+                   if iyokan_post else "")
     c = f"""{crumbs([("Home", BASE), ("Business", BASE + "business/"), ("Collaboration", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">BUSINESS / COLLABORATION</span><h1 class="h-en">COLLABORATION</h1><p class="lead" style="margin-top:12px">アーティストやブランドの世界観から香りと商品をつくる。地域で育った植物から商品をつくる。</p></div></section>
 <section class="sec"><div class="wrap"><h2 class="h2">これまでの共同制作</h2>{act_cards(collab)}<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=artist%20%2F%20brand">共同制作を相談する</a></div></div></section>
-<section class="sec soft" id="plant-partners"><div class="wrap split">
-<div><span class="kicker">PLANT / LOCAL</span><h2 class="h2">{e(partners["title"])}</h2></div>
-<div><p class="lead">{e(partners["text"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?{e(partner_query)}">原料・精油について相談する</a></div></div>
+<section class="sec soft" id="plant-partners"><div class="wrap">
+<h2 class="h2">{e(partners["title"])}</h2>
+<div class="plant-partner-case split top" id="iyokan">
+{iyokan_media}
+<div class="prose"><h3>伊予柑 Yadom</h3><p>{e(iyokan["text"])}</p>
+{iyokan_link}
+<h3>地域の植物から、次の香りを</h3><p>{e(partners["text"])}</p>
+<div class="hero-cta"><a class="btn" href="{BASE}contact/?{e(partner_query)}">原料・精油について相談する</a></div></div>
+</div>
 </div></section>
 """
     page("business/collaboration/", "Collaboration", "saw の共同制作。アーティスト・ブランド・地域との香りと商品づくり。", "business/", c)

@@ -468,3 +468,54 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
 @media (max-width:719px){
  .act-grid.instagram-track{grid-auto-columns:min(86%,360px)}
 }
+
+/* saww and the shared brand navigation */
+@media (max-width:480px){
+ .brand-switcher .wrap{gap:4px}
+ .brand-switcher a{padding-inline:6px;gap:5px}
+ .brand-switcher a span{white-space:nowrap}
+}
+@media (max-width:375px){
+ .brand-switcher .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .brand-switcher a{flex-direction:column;gap:2px;min-width:0;padding-inline:3px}
+}
+.brand-foot{border-top:1px solid var(--line)}
+.brand-foot .wrap{display:flex;justify-content:space-between;gap:16px;padding-block:20px}
+.brand-foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px}
+.brand-root-saww{--ink:#f6f0df;--sub:#c4bfb2;--dim:#a9a194;--line:#34352e;--line2:#545148;--bg:#0e1211;--bg2:#161b18;--g:#e9c581;--g2:#fbdfa5;--g-soft:#28231a;--g-line:#7c6943}
+.brand-root-saww .appbar{background:#101614}
+.brand-root-saww .brand-switcher a span{color:var(--sub)}
+.saww-appbar a{gap:3px;padding:6px 13px}
+.saww-appbar a span{font-size:11px;color:var(--sub)}
+.saww-hero .split{align-items:center}
+.saww-hero h2{font-size:clamp(25px,4vw,44px)}
+.saww-hero figure{margin:0;min-width:0}
+.saww-hero figure img{width:100%;aspect-ratio:8/5;object-fit:cover;border:1px solid var(--line2);border-radius:var(--r)}
+.saww-hero figcaption{color:var(--sub);font-size:13px;margin-top:8px}
+.brand-root-saww .btn{color:#13130f}
+.brand-root-saww .btn.ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
+.brand-root-saww .card{background:var(--bg);border-color:var(--line)}
+.saww-section{padding-block:clamp(44px,7vw,90px)}
+.saww-section .sec-hd .h2{margin:0}
+.saww-events{display:grid;gap:16px}
+.saww-event,.saww-post{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3.5vw,40px);padding:clamp(16px,3vw,34px);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);align-items:start}
+.saww-event h3{font-size:clamp(23px,3.3vw,38px)}
+.saww-event-date{font:400 clamp(25px,4vw,42px)/1.2 var(--en);color:var(--g);margin:0 0 10px}
+.saww-event-meta{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:12px;color:var(--g2);font-weight:700}
+.brand-root-saww .ig{overflow:hidden;border-radius:var(--r-s)}
+.brand-root-saww .ig-open{position:absolute;inset:0}
+.brand-root-saww .ig-open:focus-visible{outline-offset:-4px}
+.saww-event-info .dl{margin-block:18px}
+.saww-archive{margin-top:16px;border-top:1px solid var(--line)}
+.saww-archive summary{min-height:44px;padding:10px 0;cursor:pointer}
+.saww-events[hidden],.saww-archive[hidden]{display:none}
+.saww-mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;list-style:none}
+.saww-mix{padding:clamp(14px,2.4vw,22px);border:1px solid var(--line);border-radius:var(--r)}
+.saww-mix img{aspect-ratio:16/10;object-fit:cover}
+.saww-mix h3{margin-top:16px}
+.saww-post{background:var(--bg);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.plant-partner-case{margin-top:24px}
+.plant-partner-photo .ig{overflow:hidden;border:1px solid var(--line);border-radius:var(--r)}
+@media (max-width:719px){
+ .saww-event,.saww-post,.saww-mixes{grid-template-columns:minmax(0,1fr)}
+}
