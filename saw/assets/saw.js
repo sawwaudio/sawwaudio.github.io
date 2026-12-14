@@ -133,7 +133,14 @@ if(box){
 // 問い合わせフォーム（メールアプリで送る）
 var cf=document.querySelector("[data-contact]");
 if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(location.search).get("type");if(qt&&sel){var m={stockist:"WHOLESALE",product:"PRODUCT / OEM",general:"GENERAL"};var v=(m[qt]||qt).toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value.toUpperCase()===v)sel.value=o.value})}
- cf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(cf);var body=["お名前: "+f.get("name"),"メール: "+f.get("email"),"ご依頼種別: "+f.get("type"),"EARLY PARTNER: "+f.get("early"),"","内容:",f.get("message")].join("\n");location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【お問い合わせ】"+f.get("type"))+"&body="+encodeURIComponent(body)})}
+ function syncDesign(){
+   var design=sel.value==="DESIGN", early=cf.querySelector("fieldset");
+   early.hidden=early.disabled=design;
+   cf.elements.message.placeholder=design?"Webサイト・ロゴなどの制作内容、用途、ご希望の時期やご予算をお書きください。":"";
+ }
+ sel.addEventListener("change",syncDesign);
+ syncDesign();
+ cf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(cf);var body=["お名前: "+f.get("name"),"メール: "+f.get("email"),"ご依頼種別: "+f.get("type"),...(f.has("early")?["EARLY PARTNER: "+f.get("early")]:[]),"","内容:",f.get("message")].join("\n");location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【お問い合わせ】"+f.get("type"))+"&body="+encodeURIComponent(body)})}
 })();
 
 // 香りのガイド。JavaScript が使えない場合はすべての商品を順番に表示する。

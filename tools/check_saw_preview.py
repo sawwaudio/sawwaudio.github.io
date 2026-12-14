@@ -101,10 +101,15 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'href="{ssa["instagram"]["url"]}">Instagram', music)
         self.assertIn('src="/assets/icon-site.svg"', music)
         self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', music)
+        visual = pages["sawww"]
+        self.assertLess(visual.index('id="art"'), visual.index('id="design"'))
+        self.assertLess(visual.index('id="design"'), visual.index('id="tour"'))
+        self.assertIn('href="/saw/contact/?type=design#inquiry"', visual)
+        self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
             "saww": ["SAE", "SSA", "DAWW", "DJ"],
-            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "観光"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "デザイン", "観光"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
             "yu": ["Serena", "CBD"],
