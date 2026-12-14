@@ -707,3 +707,15 @@ a.region:hover strong{text-decoration:underline}
 .library-group .study-grid{margin:0 0 20px}
 .library [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* sawww — design portfolio */
+.design-examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px;margin-top:18px}
+.design-examples a{text-decoration:none;color:inherit}
+.design-examples img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
+.design-examples img[src$="kamon.svg"]{background:white;padding:7%}
+.design-examples img[src$="/icon.svg"]{background:#13201a}
+.design-examples img[src$="wordmark.webp"]{background:#f6f4ec;padding:12%}
+.design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
+.design-examples a span::after{content:"↗";color:var(--gold)}
+.design-examples a:is(:hover,:focus-visible) span{color:var(--gold)}
+@media(max-width:540px){.design-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}

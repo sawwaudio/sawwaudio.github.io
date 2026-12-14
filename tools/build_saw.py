@@ -929,6 +929,26 @@ def sense_plate(key):
 <label hidden>{label}<input type="range" min="0" max="100" value="50"></label></div>'''
 
 
+def design_examples():
+    works = [
+        ("篠崎颯太の家紋", "/saw/assets/kamon.svg", ""),
+        ("SAE", "/assets/icon.svg", "/"),
+        ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
+        ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
+        (S["press"]["name"], "/saw/assets/anomaly-press.jpg", "#press"),
+        ("saw", "/saw/assets/wordmark.webp", "/saw/"),
+    ]
+    items = []
+    for name, src, url in works:
+        mark = f'<img src="{e(src)}" width="240" height="240" alt="" loading="lazy">'
+        label = f'<span>{e(name)}</span>'
+        if url:
+            items.append(f'<a href="{e(url)}">{mark}{label}</a>')
+        else:
+            items.append(f'<div>{mark}{label}</div>')
+    return '<div class="design-examples">' + "".join(items) + '</div>'
+
+
 def build_brand_roots():
     art = S["visual"]
     press = S["press"]
@@ -955,6 +975,13 @@ def build_brand_roots():
 {ig_tile(art["art"], "sawwwの絵")}
 <div><h2 class="h2">絵</h2><p class="lead">自然の中で見つけた形や色の変化を、線と面で描きます。</p>
 <div class="links"><a href="{e(art["art"])}">投稿を開く ↗</a><a href="{e(art["highlight"])}">絵のハイライトを見る ↗</a></div></div></div></section>
+<section class="sec feature" id="design"><div class="wrap split">
+<div><span class="kicker">Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
+<p class="lead">{e(art["design"])}</p>
+<p class="lead">何をつくりたいか、誰に届けたいかをお聞かせください。ご予算や希望の納期があれば、あわせてお知らせください。</p>
+<div class="hero-cta"><a class="btn" href="{BASE}contact/?type=design#inquiry">デザインを依頼する</a>{line_link("LINEで相談する ↗", "hero-secondary")}</div></div>
+<div><h3 class="kicker">制作例</h3>{design_examples()}</div>
+</div></section>
 <section class="sec feature soft" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
 <div><h2 class="h2">観光</h2>
@@ -1089,7 +1116,7 @@ def build_business():
     page("business/web/", "Web / E-Commerce", "saw のWeb・ECサイト制作。Web Site ¥100,000〜、E-Commerce ¥150,000〜。", "business/", c)
 
 
-CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "WEB", "E-COMMERCE", "CUSTOM", "ARTIST / BRAND", "PLANT / LOCAL", "FOOD", "YOGA", "GENERAL"]
+CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "DESIGN", "WEB", "E-COMMERCE", "CUSTOM", "ARTIST / BRAND", "PLANT / LOCAL", "FOOD", "YOGA", "GENERAL"]
 
 
 def build_contact():
@@ -1098,7 +1125,7 @@ def build_contact():
     related = "".join(f'<a href="{e(link["url"])}" rel="noopener">{e(link["label"])} ↗</a>' for link in S["related"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
-<div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作のご相談はこちらから。</p>
+<div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作・デザインのご相談はこちらから。</p>
 <div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="#inquiry">メールで相談する ↓</a></div>
 
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
