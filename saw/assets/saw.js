@@ -146,7 +146,7 @@ if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(loca
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute("aria-controls")));
   let selected = 0;
 
-  function select(index, focus = false, reveal = true) {
+  function select(index, focus = false, updateUrl = true) {
     selected = index;
     tabs.forEach((tab, position) => {
       const active = index === position;
@@ -156,12 +156,11 @@ if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(loca
     });
     const tab = tabs[index];
     if (focus) tab.focus({preventScroll: true});
-    if (!reveal) return;
-    const bounds = tab.getBoundingClientRect();
-    const rail = tablist.getBoundingClientRect();
-    if (bounds.left < rail.left || bounds.right > rail.right) {
-      tablist.scrollLeft += bounds.left - rail.left - (rail.width - bounds.width) / 2;
-    }
+    if (!updateUrl) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("scent", panels[index].id.slice("scent-".length));
+    url.hash = "explore";
+    history.replaceState(history.state, "", url);
   }
 
   const requested = new URLSearchParams(window.location.search).get("scent");
@@ -173,10 +172,12 @@ if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(loca
     tabs[index].addEventListener("click", () => select(index));
   });
   tablist.hidden = false;
-  select(Math.max(initial, 0), false, initial > 0);
+  select(Math.max(initial, 0), false, false);
 
   tablist.addEventListener("keydown", event => {
     const destinations = {
+      ArrowDown: (selected + 1) % tabs.length,
+      ArrowUp: (selected + tabs.length - 1) % tabs.length,
       ArrowRight: (selected + 1) % tabs.length,
       ArrowLeft: (selected + tabs.length - 1) % tabs.length,
       Home: 0,

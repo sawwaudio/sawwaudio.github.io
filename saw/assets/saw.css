@@ -14,7 +14,7 @@
  --shadow:0 1px 2px rgba(15,20,16,.04),0 14px 34px -18px rgba(15,20,16,.22)
 }
 *{box-sizing:border-box}
-html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-padding-top:136px;scroll-behavior:smooth}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-padding-top:76px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--jp);font-size:15.5px;line-height:1.9;letter-spacing:.03em;-webkit-font-smoothing:antialiased}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-underline-offset:3px}
@@ -52,6 +52,18 @@ h1,h2,h3{font-weight:700;line-height:1.3;margin:0;letter-spacing:.02em;overflow-
 .drawer a small{font-family:var(--jp);font-size:12px;color:var(--sub)}
 @media (max-width:1100px){.nav{display:none}.menu{display:block}.cartlink span{display:none}.cartlink{padding:0 16px}.cartlink::before{content:"Cart"}}
 
+@media (max-width:420px){
+ .hd .wrap{gap:6px;padding-inline:12px}
+ .hd .logo{flex:none}
+ .menu summary{gap:7px;padding-inline:11px}
+ .cartlink{margin-left:0;gap:5px;padding-inline:11px}
+}
+@media (max-width:359px){
+ .hd .logo img{width:49px}
+ .menu summary{gap:5px;padding-inline:7px}
+ .cartlink{padding-inline:7px}
+ .hd .wrap{gap:4px;padding-inline:8px}
+}
 /* サイト群のバー（SAE・SSA・DAWW・AXIOM VISION と同じ形） */
 .appbar{border-bottom:1px solid var(--line);background:#fff}
 .appbar .wrap{display:flex;gap:6px;align-items:center;padding-top:8px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -185,7 +197,7 @@ a.card:hover .pr::after{opacity:1;transform:none}
 .ph img{width:100%;height:100%;object-fit:cover}
 .panel{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:clamp(20px,3vw,32px)}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.list>li{border-bottom:1px solid var(--line);padding:24px 0;scroll-margin-top:136px}
+.list>li{border-bottom:1px solid var(--line);padding:24px 0}
 .list>li:target{background:linear-gradient(90deg,var(--g-soft),transparent)}
 .item-hd{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .item-hd h3{font-family:var(--en);font-weight:400;font-size:clamp(26px,3vw,36px);letter-spacing:.015em;line-height:1}
@@ -229,19 +241,49 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 
 /* ───── 香りを選ぶ（タブ） ───── */
 .scent-explorer{background:var(--paper);border:1px solid var(--paper2);border-radius:30px;overflow:hidden}
-.scent-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px;border-bottom:1px solid var(--paper2);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.scent-group{display:none}
+.scent-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:10px;border-bottom:1px solid var(--paper2);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .scent-tabs[hidden],.scent-panel[hidden]{display:none}
-.scent-tabs button{flex:none;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 16px 0 12px;border:1px solid transparent;border-radius:99px;background:transparent;color:var(--sub);cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
+.scent-tabs button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:46px;padding:0 3px;border:1px solid transparent;border-radius:99px;background:transparent;color:var(--sub);cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
 .scent-tabs button:hover{background:rgba(255,255,255,.6)}
 .scent-tabs button[aria-selected="true"]{background:#fff;border-color:var(--line2);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.2)}
 .scent-swatch{width:14px;height:14px;border-radius:50%;background:var(--scent-color);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
 .scent-tabs small,.scent-tabs strong{font:400 14px/1 var(--en);letter-spacing:.04em}
-.scent-tabs small{color:var(--dim);margin-right:5px}
+.scent-tabs small{margin-right:5px}
+@media (min-width:1100px){
+ .scent-tabs button{border-radius:14px;min-height:64px}
+ .scent-tabs strong{display:block;margin-top:4px;font-size:12px}
+}
+@media (max-width:1099px){
+ .scent-tabs strong{display:none}
+ .scent-tabs small{margin:0}
+}
+@media (max-width:719px){
+ .scent-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:8px}
+ .scent-group{display:block;grid-column:1/-1;text-transform:uppercase;font:700 10px/1.2 var(--ui);letter-spacing:.14em;color:var(--sub);padding:6px 8px 2px}
+ .scent-tabs button{gap:4px;padding:0;min-height:44px}
+ .hero+.scent-section{padding-top:16px}
+}
+@media (max-width:330px){
+ .scent-tabs{padding-inline:4px}
+ .scent-swatch{width:10px;height:10px}
+}
+
 .scent-panel{display:grid;grid-template-columns:minmax(0,.28fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);padding:clamp(20px,4vw,48px);align-items:center}
 .scent-panel+.scent-panel{border-top:1px solid var(--paper2)}
 .scent-panel[role="tabpanel"]{border-top:0}
 @media (min-width:720px){.scent-panel{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);min-height:330px}}
-.scent-number{display:grid;place-items:center;aspect-ratio:1;align-self:start;width:min(100%,216px);border-top:3px solid var(--scent-color);border-radius:0 0 var(--r-s) var(--r-s);background:var(--paper);font:400 clamp(25px,8vw,118px)/1 var(--en)}
+.scent-art img{width:100%;height:auto;border-radius:var(--r-s)}
+@media (max-width:719px){
+ .scent-panel{display:block;padding:18px}
+ .scent-art{float:right;width:29%;margin:0 0 12px 12px}
+ .scent-copy .scent-series{line-height:1.5;letter-spacing:.12em}
+ .scent-copy .scent-action{gap:10px;justify-content:space-between;clear:both}
+ .scent-action .btn{padding-inline:14px}
+ .scent-action .scent-price{font-size:28px}
+ .scent-section .sec-hd{align-items:center;gap:4px;margin-bottom:14px}
+ .scent-section .lead{font-size:14px;line-height:1.6}
+}
 .scent-mixes{margin-top:12px}
 .scent-mixes a,.quiet-link{display:inline-flex;align-items:center;min-height:44px}
 .scent-categories{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}
@@ -369,7 +411,11 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 .cart-row .sw img{width:100%;height:100%;object-fit:cover}
 .cart-row div>a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}
 .cart-row .rm{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:12px;min-height:44px;cursor:pointer;padding:0}
-.cart-row .qty button{height:40px;width:40px}
+.cart-row .qty button{height:44px}
+@media (max-width:380px){
+ .cart-row{grid-template-columns:56px 1fr auto;gap:8px}
+ .cart-row .sw{width:56px;height:70px}
+}
 .totals{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:24px 0 0;max-width:440px;margin-left:auto}
 .totals dt{color:var(--sub)}
 .totals dd{margin:0;text-align:right;font-family:var(--en);font-size:19px}
@@ -419,6 +465,8 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 
 /* ── v3: 目次バー・Instagram タイル・活動カード ── */
 .page-hd{padding:clamp(40px,6vw,72px) 0 clamp(24px,3vw,36px)}
+html:has(.toc){scroll-padding-top:136px}
+html:has(.brand-root){scroll-padding-top:12px}
 .toc{position:sticky;top:66px;z-index:15;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid var(--line)}
 .toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
 .toc .wrap::-webkit-scrollbar{display:none}
@@ -508,7 +556,16 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
  .saww-appbar a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 .saww-hero .split{align-items:center}
-.saww-hero h2{font-size:clamp(25px,4vw,44px)}
+.saww-hero .hero-cta{gap:8px 16px}
+@media (max-width:420px){
+ .saww-hero .hero-cta .btn{padding-inline:14px}
+ .saww-hero .hero-secondary{font-size:13px}
+ .saww-hero .hero-cta{gap:6px 10px}
+}
+.brand-root-sawww .brand-intro{padding-block:clamp(36px,6vw,80px)}
+.brand-root-sawww .brand-intro+.sec{padding-top:32px}
+.saww-hero h2{font-size:clamp(21px,6.8vw,44px);text-wrap:balance}
+@media (max-width:359px){.saww-hero .hero-cta .btn{flex-basis:100%}}
 .saww-hero figure{margin:0;min-width:0}
 .saww-hero figure img{width:100%;aspect-ratio:8/5;object-fit:cover;border:1px solid var(--line2);border-radius:var(--r)}
 .saww-hero figcaption{color:var(--sub);font-size:13px;margin-top:8px}
