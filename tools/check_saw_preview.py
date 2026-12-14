@@ -47,7 +47,7 @@ class SawPreview(unittest.TestCase):
         self.assertNotIn("予約・相談する", body)
         self.assertIn('name="robots" content="noindex,nofollow"', body)
 
-    def test_github_pages_metadata_and_senses(self):
+    def test_github_pages_metadata(self):
         home = (SAW / "index.html").read_text()
         product = (SAW / "products/perfume/01/index.html").read_text()
         redirect = (SAW / "shop/perfume/night/index.html").read_text()
@@ -62,20 +62,36 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'property="og:url" content="{PUBLIC_URL}products/perfume/01/"', product)
         self.assertIn(f'rel="canonical" href="{PUBLIC_URL}products/perfume/01/"', redirect)
         self.assertIn('id="senses"', home)
-        for label in ("嗅覚", "聴覚", "視覚", "味覚", "触覚"):
-            self.assertIn(f'class="sense-name">{label}</span>', home)
-        self.assertIn('src="/assets/v/humpback.mp4"', home)
         for name in ("menthol", "mentha"):
             self.assertTrue((SAW / f"assets/research/{name}.webp").is_file())
             self.assertIn(f'src="/saw/assets/research/{name}.webp"', (SAW / "research/index.html").read_text())
         self.assertIn('class="ig-win"', (SAW / "activities/index.html").read_text())
         self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
         self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
+
+    def test_brand_roots_and_app_referrals(self):
+        site = "https://sawwaudio.github.io"
+        pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww")}
+        for brand, html in pages.items():
+            self.assertIn(f'rel="canonical" href="{site}/{brand}/"', html)
+            bar = html.split('class="appbar brand-switcher"', 1)[1].split("</nav>", 1)[0]
+            self.assertEqual(re.findall(r'href="([^"]+)"', bar), ["/saw/", "/saww/", "/sawww/"])
+            self.assertIn(f'href="/{brand}/" aria-current=true', bar)
+            self.assertNotIn("颯", bar)
         ssa = build_saw.S["soundArcheology"]
-        self.assertIn('href="/saw/space/sound/#sound-archeology">SSAについて', home)
-        sound = (SAW / "space/sound/index.html").read_text().split('id="sound-archeology"', 1)[1]
-        self.assertIn(f'href="{ssa["url"]}" rel="noopener">SSA公式サイト', sound)
-        self.assertIn(f'href="{ssa["instagram"]["url"]}" rel="noopener">Instagram', sound)
+        self.assertNotIn('class="sound-apps', pages["saw"])
+        self.assertNotIn('aria-label="トップページの目次"', pages["saw"])
+        music = pages["saww"]
+        self.assertIn('href="/">SAE公式サイト', music)
+        self.assertIn('href="/daww/">DAWW公式サイト', music)
+        self.assertIn(f'href="{ssa["url"]}">SSA公式サイト', music)
+        self.assertIn(f'href="{ssa["instagram"]["url"]}">Instagram', music)
+        self.assertIn('src="/assets/icon-site.svg"', music)
+        self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', music)
+        self.assertIn('href="/axiom-vision/">AXIOM VISION公式サイト', pages["sawww"])
+        self.assertIn('src="/assets/v/humpback.mp4"', pages["sawww"])
+        archive = (SAW / "space/sound/index.html").read_text()
+        self.assertIn('id="sound-archeology" href="/saww/#sound-archeology"', archive)
 
     def test_sae_homepage_referrals(self):
         for path in (ROOT / "index.html", ROOT / "en/index.html"):
@@ -90,10 +106,9 @@ class SawPreview(unittest.TestCase):
         drawer = home.split('class="drawer"', 1)[1].split("</nav>", 1)[0]
         self.assertEqual(re.findall(r'href="/saw/([^"]+)"', drawer),
                          ["products/", "activities/", "business/", "food/", "contact/"])
-        self.assertLess(home.index('id="explore"'), home.index('id="senses"'))
+        self.assertLess(home.index('id="explore"'), home.index('id="activities"'))
         about = (SAW / "about/index.html").read_text()
-        for brand in ("saw", "saww", "sawww", "sou"):
-            self.assertIn(f'id="brand-{brand}"', about)
+        self.assertIn('id="brands"', about)
         self.assertIn("現在は原料がなく、製造は終了", about)
         collab = (SAW / "business/collaboration/index.html").read_text()
         self.assertIn('id="plant-partners"', collab)
@@ -102,9 +117,6 @@ class SawPreview(unittest.TestCase):
         space = (SAW / "space/index.html").read_text()
         self.assertIn("店舗・サロン（sawの香り）</th><td>¥50,000〜／年", space)
         self.assertIn("店舗・サロン（オリジナルの香り）</th><td>¥80,000〜／年", space)
-        for page in (home, (SAW / "space/sound/index.html").read_text()):
-            self.assertIn('src="/assets/icon-site.svg"', page)
-            self.assertIn('src="/saw/assets/sound/ssa-logo.svg"', page)
 
     def test_home_instagram_rail_contains_all_confirmed_posts(self):
         home = (SAW / "index.html").read_text()
