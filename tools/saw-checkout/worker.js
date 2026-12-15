@@ -3,7 +3,7 @@
 import {sendDueOrderEmails} from "./order-email.mjs";
 
 const PRICES = {"yadom-13": 1200, "yadom-14": 1200, "yadom-15": 1200, "yadom-16": 1200, "yadom-17": 1200, "yadom-18": 1200, "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480};
-const NAMES = {"yadom-13": "YADOM PREMIUM 13 SLEEP", "yadom-14": "YADOM PREMIUM 14 FOCUS", "yadom-15": "YADOM PREMIUM 15 GROUND", "yadom-16": "YADOM PREMIUM 16 ELEGANCE", "yadom-17": "YADOM PREMIUM 17 ENERGIZE", "yadom-18": "YADOM PREMIUM 18 APPETITE", "perfume-01": "PERFUME 01 NIGHT", "perfume-02": "PERFUME 02 MORNING", "perfume-03": "PERFUME 03 PERFUME", "perfume-04": "PERFUME 04 DEEP FOREST"};
+const NAMES = {"yadom-13": "YADOM PREMIUM 13 SLEEP", "yadom-14": "YADOM PREMIUM 14 FOCUS", "yadom-15": "YADOM PREMIUM 15 GROUND", "yadom-16": "YADOM PREMIUM 16 ELEGANCE", "yadom-17": "YADOM PREMIUM 17 ENERGIZE", "yadom-18": "YADOM PREMIUM 18 APPETITE", "perfume-01": "PERFUME 01 NIGHT", "perfume-02": "PERFUME 02 MORNING", "perfume-03": "PERFUME 03 BOTANICAL LAYERS", "perfume-04": "PERFUME 04 FOREST"};
 const SHIPPING = 500;
 const TAX_INCLUDED = true;
 const API_VERSION = "2026-11-18.endive";
