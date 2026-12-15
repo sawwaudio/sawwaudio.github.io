@@ -8,7 +8,7 @@
       "width": 768, "height": 512,
       "variants": {"1536": "assets/products/yadom-forest-1536.webp"},
       "label": "森の中で",
-      "alt": "木漏れ日の下、苔むした石に並ぶヤードム 13〜18の6種（イメージ）"
+      "alt": "木漏れ日の下、苔むした石に並ぶ縦貼りラベルのヤードム 13〜18（イメージ）"
     },
     {
       "src": "assets/products/yadom-series.webp",
@@ -16,6 +16,22 @@
       "variants": {"1536": "assets/products/yadom-series-1536.webp"},
       "label": "6種の正面",
       "alt": "左から紫、緑、青、白、黄、ピンクの順に並ぶヤードム 13〜18の正面（CG）"
+    }
+  ],
+  "perfumeCollectionImages": [
+    {
+      "src": "assets/products/perfume-forest.webp",
+      "width": 768, "height": 512,
+      "variants": {"1536": "assets/products/perfume-forest-1536.webp"},
+      "label": "森の中で",
+      "alt": "森の中に並ぶ香水 01〜04の4種（イメージ）"
+    },
+    {
+      "src": "assets/products/perfume-series.webp",
+      "width": 768, "height": 384,
+      "variants": {"1536": "assets/products/perfume-series-1536.webp"},
+      "label": "4種の正面",
+      "alt": "左からNIGHT、MORNING、BOTANICAL LAYERS、FORESTの順に並ぶ香水 01〜04の正面（CG）"
     }
   ],
   "products": [
@@ -53,14 +69,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-13-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に13の番号を配したヤードム 13 SLEEPの正面（CG）"
+          "alt": "植物画に13の番号を配したヤードム 13 SLEEPの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-13-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-13-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 13 SLEEPのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 13 SLEEPのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -109,14 +125,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-14-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に14の番号を配したヤードム 14 FOCUSの正面（CG）"
+          "alt": "植物画に14の番号を配したヤードム 14 FOCUSの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-14-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-14-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 14 FOCUSのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 14 FOCUSのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -164,14 +180,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-15-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に15の番号を配したヤードム 15 GROUNDの正面（CG）"
+          "alt": "植物画に15の番号を配したヤードム 15 GROUNDの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-15-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-15-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 15 GROUNDのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 15 GROUNDのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -220,14 +236,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-16-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に16の番号を配したヤードム 16 ELEGANCEの正面（CG）"
+          "alt": "植物画に16の番号を配したヤードム 16 ELEGANCEの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-16-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-16-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 16 ELEGANCEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 16 ELEGANCEのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -275,14 +291,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-17-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に17の番号を配したヤードム 17 ENERGIZEの正面（CG）"
+          "alt": "植物画に17の番号を配したヤードム 17 ENERGIZEの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-17-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-17-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 17 ENERGIZEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 17 ENERGIZEのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -329,14 +345,14 @@
           "width": 540, "height": 675,
           "variants": {"1080": "assets/products/yadom-18-front-1080.webp"},
           "label": "正面",
-          "alt": "植物画に18の番号を配したヤードム 18 APPETITEの正面（CG）"
+          "alt": "植物画に18の番号を配したヤードム 18 APPETITEの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
         },
         {
           "src": "assets/products/yadom-18-views.webp",
           "width": 600, "height": 600,
           "variants": {"1200": "assets/products/yadom-18-views-1200.webp"},
           "label": "ロゴ・家紋",
-          "alt": "ヤードム 18 APPETITEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
+          "alt": "ヤードム 18 APPETITEのラベルを3方向から。左側、正面、右側の順。右側にsawロゴと家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -374,7 +390,22 @@
         {
           "src": "assets/products/perfume-01.webp",
           "variants": {"624": "assets/products/perfume-01-624.webp", "1248": "assets/products/perfume-01-1248.webp"},
-          "alt": "saw 香水 01 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "ラバンディンとイランイランを添えた香水 01 NIGHT（イメージ）"
+        },
+        {
+          "src": "assets/products/perfume-01-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/perfume-01-front-1080.webp"},
+          "label": "正面",
+          "alt": "紫の植物画に01の番号を配した香水 NIGHTの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
+        },
+        {
+          "src": "assets/products/perfume-01-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/perfume-01-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "香水 01 NIGHTのラベルを3方向から。左から香り名側、正面、sawロゴと家紋側（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -412,7 +443,22 @@
         {
           "src": "assets/products/perfume-02.webp",
           "variants": {"624": "assets/products/perfume-02-624.webp", "1248": "assets/products/perfume-02-1248.webp"},
-          "alt": "saw 香水 02 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "ハッカとユーカリを添えた香水 02 MORNING（イメージ）"
+        },
+        {
+          "src": "assets/products/perfume-02-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/perfume-02-front-1080.webp"},
+          "label": "正面",
+          "alt": "黄緑の植物画に02の番号を配した香水 MORNINGの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
+        },
+        {
+          "src": "assets/products/perfume-02-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/perfume-02-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "香水 02 MORNINGのラベルを3方向から。左から香り名側、正面、sawロゴと家紋側（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -430,7 +476,7 @@
       "sku": "03",
       "category": "perfume",
       "series": "Perfume",
-      "name": "PERFUME",
+      "name": "BOTANICAL LAYERS",
       "theme": "Personal Perfume",
       "themeJa": "香りを楽しむ用",
       "color": null,
@@ -473,7 +519,22 @@
         {
           "src": "assets/products/perfume-03.webp",
           "variants": {"624": "assets/products/perfume-03-624.webp", "1248": "assets/products/perfume-03-1248.webp"},
-          "alt": "saw 香水 03 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "バラとラベンダーを添えた香水 03 BOTANICAL LAYERS（イメージ）"
+        },
+        {
+          "src": "assets/products/perfume-03-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/perfume-03-front-1080.webp"},
+          "label": "正面",
+          "alt": "えんじ色の植物画に03の番号を配した香水 BOTANICAL LAYERSの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
+        },
+        {
+          "src": "assets/products/perfume-03-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/perfume-03-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "香水 03 BOTANICAL LAYERSのラベルを3方向から。左から香り名側、正面、sawロゴと家紋側（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -491,8 +552,8 @@
       "sku": "04",
       "category": "perfume",
       "series": "Perfume",
-      "name": "Deep Forest",
-      "theme": "Deep Forest",
+      "name": "FOREST",
+      "theme": "FOREST",
       "themeJa": "森の香り",
       "color": null,
       "colorHex": "#0E4A2A",
@@ -511,7 +572,22 @@
         {
           "src": "assets/products/perfume-04.webp",
           "variants": {"624": "assets/products/perfume-04-624.webp", "1248": "assets/products/perfume-04-1248.webp"},
-          "alt": "saw 香水 04 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "アトラスシダーとクローブを添えた香水 04 FOREST（イメージ）"
+        },
+        {
+          "src": "assets/products/perfume-04-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/perfume-04-front-1080.webp"},
+          "label": "正面",
+          "alt": "赤茶色の植物画に04の番号を配した香水 FORESTの正面。縦長のラベルの上部にsawロゴ、下部に家紋（CG）"
+        },
+        {
+          "src": "assets/products/perfume-04-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/perfume-04-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "香水 04 FORESTのラベルを3方向から。左から香り名側、正面、sawロゴと家紋側（CG）"
         }
       ],
       "purchaseUrl": null,
