@@ -1,4 +1,11 @@
 (() => {
+  const works = document.querySelectorAll('.sense-film video');
+  for (const current of works) {
+    current.addEventListener('play', () => {
+      for (const other of works) if (other !== current) other.pause();
+    });
+  }
+
   const rail = document.querySelector('.design-examples');
   const [prev, next] = document.querySelectorAll('.portfolio-head button');
   function update() {

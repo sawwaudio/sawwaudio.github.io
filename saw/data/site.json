@@ -44,10 +44,27 @@
   ],
   "axiom": {
     "app": "https://sawwwvision.github.io/axiom-vision/",
-    "video": "/assets/p/axv.mp4",
-    "poster": "/assets/p/axv-poster.webp",
-    "description": "SAEやSSAで鳴らした音も、マイクで拾った声や楽器の音も、リアルタイムで線や色の動きに変わります。冒頭の映像は、ヒグラシの声を使った一例です。",
-    "caption": "ヒグラシの声をAXIOM VISIONで描く。"
+    "description": "SAEやSSAで鳴らした音、マイクで拾った声や楽器の音を、リアルタイムで映像に変えます。",
+    "opening": {
+      "title": "ヒグラシの声",
+      "description": "鳴き声に合わせて、光の渦が幾何学模様に変わる。",
+      "src": "/assets/p/axv-higurashi.mp4",
+      "poster": "/assets/p/axv-higurashi.webp",
+      "credit": "Σ64",
+      "source": "https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "work": {
+      "title": "ザトウクジラの歌",
+      "description": "海中に響く歌を、AXIOM VISIONで光の波紋に。",
+      "src": "/assets/p/axv-humpback.mp4",
+      "poster": "/assets/p/axv-humpback.webp",
+      "credit": "MBARI_MARS",
+      "source": "https://freesound.org/people/MBARI_MARS/sounds/496870/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
   },
   "spaceIntro": "イベントやクラブ、展示会、店舗、サロンから個人宅まで、香りの空間演出を承ります。場所の広さ、過ごす時間、どんな印象を残したいかをお聞かせください。",
   "visual": {

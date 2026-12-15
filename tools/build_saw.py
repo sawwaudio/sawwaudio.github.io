@@ -332,12 +332,12 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
                 "terms": "Terms", "tokushoho": "特定商取引法に基づく表記"}
 
 
-def featured_film():
-    film = S["visualFilm"]
+def featured_film(film, width=720, height=720, *, player_id="saw-film", excerpt=False):
+    recording = "録音・抜粋" if excerpt else "録音"
     return f"""<figure class="sense-film">
-<video id="saw-film" controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<video id="{e(player_id)}" controls playsinline preload="none" width="{width}" height="{height}" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
 <figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
-<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
+<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（{recording}）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
 </figure>"""
 
 
@@ -1099,13 +1099,14 @@ def build_brand_roots():
 <div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
 <section class="sec feature" id="policy"><div class="wrap split top"><h2 data-nosnippet>CBD</h2>
 <div data-nosnippet><p class="lead">{e(yu["policy"])}</p><div class="links">{line_link("sawにLINEで問い合わせる")}</div></div></div></section>"""
-    visual_demo = f'''<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>'''
+    visual_demo = featured_film(axiom["opening"], 1280, 720, player_id="axiom-opening", excerpt=True)
+    visual_work = featured_film(axiom["work"], 960, 960, excerpt=True)
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/axiom-mark.svg" width="88" height="88" alt="" loading="lazy">AXIOM VISION</h2>
 <div><p class="lead">{e(axiom["description"])}</p>
 <div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
 </div></section>
-<section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
+<section class="sec feature" id="films"><div class="wrap split"><h2 class="h2">映像作品</h2>{visual_work}</div></section>
 <section class="sec feature" id="press"><div class="wrap split rev">
 {ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
@@ -1149,7 +1150,7 @@ def build_brand_roots():
         output.parent.mkdir(exist_ok=True)
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
-        media = {"saww": featured_film(), "sawww": visual_demo}
+        media = {"saww": featured_film(S["visualFilm"]), "sawww": visual_demo}
         sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 {brand_intro(brand)}
 </div>
@@ -1162,7 +1163,7 @@ def build_brand_roots():
         metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
                     "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
-        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=3"}.get(key, "plate.js")
+        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=4"}.get(key, "plate.js")
         scripts = f'<script src="{BASE}assets/{script}" defer></script>'
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -1172,7 +1173,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=48">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v={50 if key == 'sawww' else 48}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
