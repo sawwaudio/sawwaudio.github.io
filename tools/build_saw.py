@@ -124,7 +124,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css?v={47 if path in ("", "food/") else 43}">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v={49 if path in ("", "food/") else 43}">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -1020,14 +1020,15 @@ def sense_plate(key):
 
 
 def more_senses(key):
-    # Lead with a related pair, then let visitors explore the remaining senses.
+    # Keep the related pair first, with a direct link to every other sense.
+    brands = {brand["id"]: brand for brand in S["brandSites"]}
     routes = {
-        "saw": ("嗅覚", "/saw/#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-03.webp"),
-        "saww": ("聴覚", "/saww/#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
-        "sawww": ("視覚", "/sawww/#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
-        "taste": ("味覚", "/saw/food/#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
-        "sou": ("触覚", "/sou/#massage", "身体の柔らかさを探る", ""),
-        "yu": ("第六感", "/yu/#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
+        "saw": ("#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-03.webp"),
+        "saww": ("#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
+        "sawww": ("#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
+        "taste": ("#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
+        "sou": ("#massage", "身体の柔らかさを探る", ""),
+        "yu": ("#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
     }
     first = {
         "saw": ("saww", "taste"), "saww": ("saw", "sawww"), "sawww": ("saww", "yu"),
@@ -1036,16 +1037,20 @@ def more_senses(key):
     order = [*first, *(k for k in routes if k != key and k not in first)]
     cards = []
     for k in order:
-        sense, url, title, image = routes[k]
+        brand = brands[k]
+        anchor, title, image = routes[k]
+        url = brand["path"] + anchor
         if image:
             art = f'<img src="{image}" alt="" loading="lazy" width="96" height="96">'
         else:
             art = plate_svg(k)
-        cards.append(f'<a href="{url}">{art}<span><small>{sense}　→</small>{title}</span></a>')
-    return f"""<nav class="sense-trail wrap" aria-label="ほかの感覚を巡る">
-<div><h2>次は、どの感覚へ？</h2><button type="button" hidden>ほかの組み合わせ ↻</button></div>
-<div class="trail-pair" aria-live="polite">{"".join(cards)}</div></nav>
-<script src="/saw/assets/sense-trail.js" defer></script>"""
+        cards.append(f'<a href="{e(url)}">{art}<small>{e(brand["focus"])}<span translate="no">{e(brand["name"])}</span></small>{e(title)}</a>')
+    return f"""<nav class="sense-trail wrap" aria-labelledby="trail-title">
+<div class="trail-head"><h2 id="trail-title">次は、どの感覚へ？</h2>
+<button type="button" aria-label="前の感覚" aria-controls="sense-links" hidden>←</button>
+<button type="button" aria-label="次の感覚" aria-controls="sense-links" hidden>→</button></div>
+<div class="trail-cards" id="sense-links">{"".join(cards)}</div></nav>
+<script src="/saw/assets/sense-trail.js?v=2" defer></script>"""
 
 
 def ipad_drawings():
@@ -1172,7 +1177,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=48">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=49">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

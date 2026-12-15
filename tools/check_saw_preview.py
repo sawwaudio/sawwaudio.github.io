@@ -219,10 +219,13 @@ class SawPreview(unittest.TestCase):
                     self.assertIn(f'href="{path}"', card)
                     product_html = (ROOT / path.strip("/") / "index.html").read_text()
                     self.assertIn(f'href="/saww/#{mix["id"]}"', product_html)
-        for page in pages.values():
+        for origin, page in pages.items():
             self.assertNotIn('href="/saw/space/sound/', page)
-            trail = page.split('class="trail-pair"', 1)[1].split("</div>", 1)[0]
-            self.assertEqual(len(set(re.findall(r'href="([^"]+)"', trail))), 5)
+            trail = page.split('id="sense-links">', 1)[1].split("</div>", 1)[0]
+            links = re.findall(r'href="/([^#]+)/#([^"]+)"', trail)
+            self.assertCountEqual([brand for brand, _ in links], set(pages) - {origin})
+            for brand, anchor in links:
+                self.assertIn(f'id="{anchor}"', pages[brand])
 
     def test_public_updates(self):
         visual = (ROOT / "sawww/index.html").read_text()
