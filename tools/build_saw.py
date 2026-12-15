@@ -1027,7 +1027,7 @@ def more_senses(key):
         "sawww": ("視覚", "/sawww/#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
         "taste": ("味覚", "/saw/food/#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
         "sou": ("触覚", "/sou/#massage", "身体の柔らかさを探る", ""),
-        "yu": ("第六感", "/yu/#tour", "富士山周辺を旅する", ""),
+        "yu": ("第六感", "/yu/#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
     }
     first = {
         "saw": ("saww", "taste"), "saww": ("saw", "sawww"), "sawww": ("saww", "yu"),
