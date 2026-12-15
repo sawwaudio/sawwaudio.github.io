@@ -1042,31 +1042,31 @@ def ipad_drawings():
     tiles = []
     for i, description in enumerate(descriptions, 1):
         src = f"/assets/art/ipad-{i:02}"
-        tiles.append(f'<a href="{src}.jpg"><img src="{src}.webp" width="720" height="720" loading="lazy" alt="{e(description)}"><span>{i:02}　拡大 ↗</span></a>')
+        tiles.append(f'<a href="{src}.jpg"><img src="{src}.webp" width="720" height="720" loading="lazy" alt="{e(description)}"><span>{i:02}　拡大 ＋</span></a>')
     return '<div class="ipad-drawings" role="region" aria-label="iPadの線画" tabindex="0">' + "".join(tiles) + '</div>'
 
 
 def design_examples():
     works = [
-        ("saw", "/saw/assets/logo.webp", "/saw/"),
         ("篠崎颯太の家紋", "/saw/assets/kamon.svg", ""),
         ("SAE", "/assets/icon.svg", "/"),
         ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
         ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
         (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
+        ("saw", "/saw/assets/logo.webp", "/saw/"),
     ]
     items = ['''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
 src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-square-saw.webp"
 aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーション">
 <a href="/assets/v/bloom-square-saw.mp4">Kamon Bloom を再生</a></video>
-<span>Kamon Bloom · 6.6秒<button type="button" hidden>▶ 再生</button></span></div>''']
+<span>Kamon Bloom<button type="button" hidden>▶ 再生</button><button class="expand-film" type="button" hidden aria-label="Kamon Bloomを拡大">拡大 ＋</button></span></div>''']
     for name, src, url in works:
         mark = f'<img src="{e(src)}" width="240" height="240" alt="" loading="lazy">'
         label = f'<span>{e(name)}</span>'
         if url:
             items.append(f'<a href="{e(url)}">{mark}{label}</a>')
         else:
-            items.append(f'<div>{mark}{label}</div>')
+            items.append(f'<a class="view-mark" href="{e(src)}">{mark}{label}</a>')
     return '<div class="design-examples" tabindex="0" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
 
 
@@ -1144,7 +1144,7 @@ def build_brand_roots():
         metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
                     "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
-        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=2"}.get(key, "plate.js")
+        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=3"}.get(key, "plate.js")
         scripts = f'<script src="{BASE}assets/{script}" defer></script>'
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -1154,7 +1154,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v={45 if key == "sawww" else 43}">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v={46 if key == "sawww" else 43}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

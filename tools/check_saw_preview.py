@@ -143,6 +143,9 @@ class SawPreview(unittest.TestCase):
         self.assertLess(visual.index('id="design"'), visual.index('id="art"'))
         design = visual.split('id="design"', 1)[1].split('id="art"', 1)[0]
         self.assertLess(design.index('src="/assets/v/bloom-square-saw.mp4"'), design.index('src="/saw/assets/logo.webp"'))
+        self.assertLess(design.index('anomaly-press-print.jpg'), design.index('src="/saw/assets/logo.webp"'))
+        self.assertIn('class="view-mark"', design)
+        self.assertIn('class="expand-film"', design)
         for ext in ("mp4", "webp"):
             self.assertTrue((ROOT / f"assets/v/bloom-square-saw.{ext}").is_file())
         self.assertNotIn('id="tour"', visual)

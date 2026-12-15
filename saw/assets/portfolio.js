@@ -41,3 +41,103 @@
   }
   update();
 })();
+
+(() => {
+  if (!window.HTMLDialogElement) return;
+  const viewer = document.createElement('dialog');
+  viewer.className = 'art-view';
+  viewer.setAttribute('aria-label', '作品の拡大表示');
+  viewer.innerHTML = `
+    <div class="view-bar"><strong></strong><button aria-label="閉じる" autofocus>×</button></div>
+    <div class="view-stage"></div>
+    <div class="view-bar">
+      <button aria-label="前の作品">←</button>
+      <output aria-live="polite"></output>
+      <button aria-label="拡大">＋</button>
+      <button aria-label="次の作品">→</button>
+    </div>`;
+  document.body.append(viewer);
+  const [close, prev, zoom, next] = viewer.querySelectorAll('button');
+  const stage = viewer.querySelector('.view-stage');
+  const film = document.querySelector('.bloom video');
+  const expand = document.querySelector('.expand-film');
+  const drawings = [...document.querySelectorAll('.ipad-drawings a')];
+  const designs = [expand, ...document.querySelectorAll('.view-mark')];
+  let group, index, start;
+  const number = n => String(n).padStart(2, '0');
+  function magnify(on, x = .5, y = .5) {
+    stage.classList.toggle('detail', on);
+    zoom.textContent = on ? '−' : '＋';
+    zoom.setAttribute('aria-label', on ? '全体を表示' : '拡大');
+    stage.scrollLeft = on ? stage.scrollWidth * x - stage.clientWidth / 2 : 0;
+    stage.scrollTop = on ? stage.scrollHeight * y - stage.clientHeight / 2 : 0;
+  }
+  function show(i) {
+    index = (i + group.length) % group.length;
+    const item = group[index];
+    const movie = item === expand;
+    const drawing = group === drawings;
+    stage.replaceChildren();
+    viewer.querySelector('strong').textContent = drawing ? 'iPad Drawings' :
+      movie ? 'Kamon Bloom' : item.textContent.trim();
+    viewer.querySelector('output').textContent = number(index + 1) + '  /  ' + number(group.length);
+    zoom.hidden = movie;
+    if (movie) {
+      film.pause();
+      const player = film.cloneNode(false);
+      player.controls = true;
+      player.muted = true;
+      player.currentTime = film.ended ? 0 : film.currentTime;
+      stage.append(player);
+      player.play().catch(() => {});
+    } else {
+      const image = new Image();
+      image.alt = drawing ? item.querySelector('img').alt : item.textContent.trim();
+      image.classList.toggle('mark', !drawing);
+      image.src = item.href;
+      image.onclick = e => {
+        const rect = image.getBoundingClientRect();
+        magnify(!stage.classList.contains('detail'), (e.clientX-rect.left)/rect.width, (e.clientY-rect.top)/rect.height);
+      };
+      stage.append(image);
+    }
+    magnify(false);
+  }
+  expand.hidden = false;
+  for (const items of [drawings, designs]) {
+    items.forEach((item, i) => {
+      item.setAttribute('aria-haspopup', 'dialog');
+      item.onclick = e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        group = items;
+        viewer.showModal();
+        show(i);
+      };
+    });
+  }
+  close.onclick = () => viewer.close();
+  viewer.onclose = () => stage.replaceChildren();
+  stage.onclick = e => { if (e.target === stage) viewer.close(); };
+  prev.onclick = () => show(index - 1);
+  next.onclick = () => show(index + 1);
+  zoom.onclick = () => magnify(!stage.classList.contains('detail'));
+  viewer.onkeydown = e => {
+    if (e.target.tagName === 'VIDEO') return;
+    if (e.key === 'ArrowLeft') prev.click();
+    if (e.key === 'ArrowRight') next.click();
+  };
+  stage.ontouchstart = e => {
+    start = e.touches.length === 1 && e.target.tagName === 'IMG' && !stage.classList.contains('detail') ? e.touches[0] : null;
+  };
+  stage.ontouchend = e => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy)*1.5)) {
+      if (e.cancelable) e.preventDefault();
+      show(index + (dx < 0 ? 1 : -1));
+    }
+    start = null;
+  };
+})();
