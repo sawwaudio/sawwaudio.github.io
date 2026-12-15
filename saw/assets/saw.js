@@ -132,14 +132,30 @@ if(box){
 }
 // 問い合わせフォーム（メールアプリで送る）
 var cf=document.querySelector("[data-contact]");
-if(cf){var sel=cf.querySelector("select[name=type]"),qt=new URLSearchParams(location.search).get("type");if(qt&&sel){var m={stockist:"WHOLESALE",product:"PRODUCT / OEM",general:"GENERAL"};var v=(m[qt]||qt).toUpperCase();Array.prototype.forEach.call(sel.options,function(o){if(o.value.toUpperCase()===v)sel.value=o.value})}
- function syncDesign(){
-   var design=sel.value==="DESIGN", early=cf.querySelector("fieldset");
-   early.hidden=early.disabled=design;
-   cf.elements.message.placeholder=design?"Webサイト・ロゴなどの制作内容、用途、ご希望の時期やご予算をお書きください。":"";
+if(cf){
+ const sel=cf.querySelector("select[name=type]");
+ const qt=new URLSearchParams(location.search).get("type");
+ if(qt){
+   const aliases=new Map([["stockist","WHOLESALE"],["product","PRODUCT / OEM"]]);
+   const choice=aliases.get(qt)||qt.toUpperCase();
+   if([...sel.options].some(o=>o.value===choice)) sel.value=choice;
  }
- sel.addEventListener("change",syncDesign);
- syncDesign();
+ const types={
+   YOGA:["ヨガの受講を相談する","ご希望の曜日や時間帯、ヨガの経験をお書きください。"],
+   FOOD:["野菜BOXについて聞く","季節の野菜BOXについて気になることをお書きください。"],
+   DESIGN:["デザインを相談する","Webサイト・ロゴなどの制作内容、用途、ご希望の時期やご予算をお書きください。"]
+ };
+ const title=cf.querySelector("h2"), defaultTitle=title.textContent;
+ const early=cf.querySelector("fieldset");
+ function syncInquiry(){
+   const type=types[sel.value];
+   early.hidden=early.disabled=!!type;
+   title.textContent=type?type[0]:defaultTitle;
+   cf.elements.message.placeholder=type?type[1]:"";
+ }
+ sel.addEventListener("change",syncInquiry);
+ window.addEventListener("pageshow",syncInquiry);
+ syncInquiry();
  cf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(cf);var body=["お名前: "+f.get("name"),"メール: "+f.get("email"),"ご依頼種別: "+f.get("type"),...(f.has("early")?["EARLY PARTNER: "+f.get("early")]:[]),"","内容:",f.get("message")].join("\n");location.href="mailto:"+C.email+"?subject="+encodeURIComponent("【お問い合わせ】"+f.get("type"))+"&body="+encodeURIComponent(body)})}
 })();
 

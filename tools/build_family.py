@@ -9,6 +9,7 @@ python3 tools/build_products.py && python3 tools/build_family.py   ← この順
 - CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
 """
 import os, re, html
+from asset_version import versioned
 from site_policy import protect
 from senses import strip_nav
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,7 +65,7 @@ def family(lang, cur, sid='family'):
         if k == cur or k == 'saw':
             continue
         cards += ('<a class="fam-card fam-%s" href="%s"><span class="fam-img"><img src="%s" alt="" width="640" height="360" loading="lazy" decoding="async"></span>'
-                  '<span class="fam-txt"><span class="fam-name">%s</span><span class="fam-tag">%s</span><span class="fam-d">%s</span><span class="fam-more">%s →</span></span></a>') % (k, e(u), e(img), e(name), e(tag), e(d), e(t['open']))
+                  '<span class="fam-txt"><span class="fam-name">%s</span><span class="fam-tag">%s</span><span class="fam-d">%s</span><span class="fam-more">%s →</span></span></a>') % (k, e(u), e(versioned(img) if img.startswith('/assets/') else img), e(name), e(tag), e(d), e(t['open']))
     flow = ''.join('<li>%s</li>' % e(x) for x in t['flow'])
     return ('<section id="%s" class="family tight" aria-labelledby="%s-h"><div class="wrap"><p class="kicker">%s</p><h2 id="%s-h">%s</h2>'
             '<ol class="fam-flow">%s</ol><div class="fam-grid">%s</div></div></section>\n') % (sid, sid, e(t['fam_k']), sid, e(t['fam_h']), flow, cards)
@@ -74,20 +75,20 @@ def sound_library(lang):
     if lang == 'ja':
         title = '好きな音を探して、重ねる。'
         search = 'ヒグラシを鳴らしたまま、クロウタドリのさえずりを重ねてみる。音の名前、録音地、録音者から、次の音を探せます。'
-        save = '写真の ☆ で、このブラウザーにお気に入りを保存。検索欄の横にある ★ を押すと、選んだ音だけが並びます。'
-        caption = '検索とお気に入りの操作例（無音）'
+        save = '写真の☆でお気に入りに追加。検索欄の★で絞り込めます。「再生中」に並ぶ音の名前を押すと、その音だけ止まります。'
+        caption = '音を探す・重ねる・ひとつだけ止める（無音）'
         action = 'ブラウザーで音を重ねる'
     else:
         title = 'Find a sound. Layer it with another.'
         search = 'Keep the evening cicada playing as you add a blackbird’s song. Search for the next sound by name, recording location or recordist.'
-        save = 'Tap ☆ on a photo to save a favorite in this browser. Tap ★ next to the search field to see just your favorites.'
-        caption = 'Search and favorites · Silent demo'
+        save = 'Tap ☆ on a photo to save it, then ★ by the search box to see your favorites. Tap a name in Playing to stop just that sound.'
+        caption = 'Search, layer and stop a single sound · Silent demo'
         action = 'Try it in your browser'
     media = f'/assets/p/sae-find-{lang}'
     return f"""<div class="feat reveal" id="sound-library">
 <div><h3>{e(title)}</h3><p>{e(search)}</p><p>{e(save)}</p>
 <a class="btn ghost" href="https://sawwaudio.github.io/audio-ecosystem/?lang={lang}">{e(action)}</a></div>
-<figure class="fm phone" style="margin:0"><video width="780" height="1360" style="width:344px;height:auto" controls muted playsinline preload="none" poster="{media}.webp" src="{media}.mp4" aria-label="{e(caption)}"></video>
+<figure class="fm phone" style="margin:0"><video width="780" height="1360" style="width:344px;height:auto" controls muted playsinline preload="none" poster="{versioned(media + '.webp')}" src="{versioned(media + '.mp4')}" aria-label="{e(caption)}"></video>
 <figcaption class="note" style="margin:0;max-width:344px;padding:12px 16px;color:var(--sub)">{e(caption)}</figcaption></figure></div><!-- /sound-library -->
 """
 

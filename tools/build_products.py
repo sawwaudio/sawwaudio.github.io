@@ -8,6 +8,7 @@ python3 tools/build_products.py → daww/index.html・en/daww/index.html・axiom
 - 書いてあることは、アプリに実装済みのことだけ。効能はうたわない。
 """
 import os, re, html
+from asset_version import versioned
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://sawwaudio.github.io/'
@@ -24,8 +25,8 @@ T = {
    desc='DAWW は saww audio ecosystem（SAE）と sound archeology（SSA）の DAWW。自然の録音・実録音の楽器・サンプラー・ルーパーで作った素材をトラックに並べ、エフェクト・オートメーション・ワープで仕上げて WAV に書き出します。',
    eyebrow='DAWW', h1='素材を、曲に仕上げる。',
    lead='SAE と SSA で作った音を、トラックに並べて、重ねて、仕上げる場所です。ブラウザーで開けて、iPhone でもそのまま操作できます。',
-   ctas=[('SAE で DAWW を開く', SAE + '?open=daw', 'primary'), ('SSA で開く（スタジオの欄）', SSA + '#rack', 'ghost')],
-   note='DAWW と音声ファイルの書き出しは PRO プランで使えます。プランは SAE と SSA で共通です。',
+   ctas=[('SAE で DAWW を開く', SAE + '?open=daw&lang=ja', 'primary'), ('SSA で開く（スタジオの欄）', SSA + '?lang=ja#rack', 'ghost')],
+   note='DAWWと音声ファイルの書き出しは共通のPROプランで使えます。セッションビューとワープはSAE版の機能です。',
    k='できること', h='素材を集めて、並べて、仕上げる。',
    cards=[
     ('素材をそのままトラックへ', '自然の録音、実録音の楽器、サンプラーのパッド、ルーパーの録音、SSA の録音を、一覧から押して置くだけ。最大 16 トラック。'),
@@ -33,12 +34,12 @@ T = {
     ('トラックごとのエフェクト', 'SAE のペダルを、トラックごとに 6 個まで好きな順でつなげます。書き出しにも、聴いた通りの音で入ります。'),
     ('オートメーション', '音量とパンを、線で時間に沿って動かせます。点を押して足し、ドラッグで動かします。'),
     ('ピアノロール', '実録音の楽器で旋律を打ち込めます。音符は、その楽器のいちばん近い実際の録音から鳴ります。'),
-    ('セッションビュー', 'マスを押して、次の小節の頭から繰り返し鳴らすライブ用の画面。シーンでまとめて切り替え、演奏をそのままアレンジに録れます。'),
-    ('ワープ', '音の高さを変えずに、素材のテンポを BPM に合わせます。「小節に合わせる」で、ループ素材がちょうど 1・2・4・8 小節に。'),
+    ('セッションビュー（SAE版）', 'マスを押して、次の小節の頭から繰り返し鳴らすライブ用の画面。シーンでまとめて切り替え、演奏をそのままアレンジに録れます。'),
+    ('ワープ（SAE版）', '音の高さを変えずに、素材のテンポを BPM に合わせます。「小節に合わせる」で、ループ素材がちょうど 1・2・4・8 小節に。'),
     ('出どころつきの書き出し', 'WAV に書き出すと、BS.1770 の音量（LUFS）とトゥルーピークを表示し、使った録音のクレジットをファイルに添えます。'),
    ],
-   flow_h='SAE・SSA と DAWW', flow_p='SAE と SSA が素材を作る楽器、DAWW がそれを曲にする場所です。サンプラーのパッドとクリップは行き来でき、DAWW で切った区間をサンプラーに戻すこともできます。',
-   media=('/assets/p/daww-ja.mp4', '/assets/p/daww-poster-ja.webp', 'DAWW を使っているところ', '7トラックの中から1小節を選んでループ。セッションビューで3つのシーンを順に切り替えます。動画は無音です。'),
+   flow_h='SAE・SSA と DAWW', flow_p='SAEとSSAでは、DAWWのプロジェクトをそれぞれのアプリで保存します。続きを編集するときは、曲を作り始めたアプリから開いてください。',
+   media=('/assets/p/daww-ja.mp4', '/assets/p/daww-poster-ja.webp', 'DAWW を使っているところ', 'SAE版の操作例（無音）。7トラックの中から1小節を選んでループし、セッションビューで3つのシーンを切り替えます。'),
    gallery=[('/assets/p/daww-arrange-ja.webp', 'アレンジ', 'クリップを選び、「選択をループ」を押すと、その区間を繰り返し聴けます。キーボードでは Shift＋L。', 0),
             ('/assets/p/daww-session-ja.webp', 'セッションビュー', 'マスを押すと次の小節の頭から繰り返し鳴ります。左の ▶ で行（シーン）をまとめて。「● アレンジに録る」で演奏がそのままクリップに。', 0),
             ('/assets/p/daww-pianoroll-ja.webp', 'ピアノロール', '実録音のハープで旋律を打ち込み。音符を押して置き、ドラッグで動かします。', 0),
@@ -68,7 +69,7 @@ T = {
     ('SAVE / SCENES', 'シーンに名前をつけて呼び出す', 'SAVE で形や色の設定をこのブラウザに保存。SCENES で「名前」を押すと、その場面に好きな名前をつけられます。',
      '名前や形で検索して、画像をタップ。音源と画面比率を保ったまま、次の小節に合わせて切り替えられます。', 'シーン名や形を探せる検索欄と、名前をつけたシーンの一覧'),
     ('REC / REWIND', '直前の映像を残す', '縦動画を撮るなら、9:16 を選んで ● REC。マイクや音声ファイルを使うときは、REEL であらかじめ REWIND をオンにしておくと、直前の映像と音を最大10秒まで残せます。',
-     '「直前を保存」を押すと動画になります。REWIND は対応ブラウザ限定の試験機能です。', 'スマホの縦画面。映像の下に「直前を保存」と HOLD・SAVE・NEXT・REC の操作バー'),
+     'REELで録画の長さと音声の有無を確認できます。「直前を保存」は対応ブラウザ限定の試験機能です。', 'スマホの縦画面。下部のNEXTとRECの間に、保存できる秒数を示す「直前を保存」'),
    ],
   ),
   sec_k='SAE と SSA をつなぐ', sec_h='音を仕上げる DAWW、音を形にする AXIOM VISION。',
@@ -82,20 +83,20 @@ T = {
    eyebrow='DAWW', h1='Turn your material into a track.',
    lead='The place to arrange, layer and finish the sounds you make in SAE and SSA. It opens in your browser and works on iPhone too.',
    ctas=[('Open DAWW in SAE', SAE + '?open=daw&lang=en', 'primary'), ('Open in SSA (Studio)', SSA + '?lang=en#rack', 'ghost')],
-   note='DAWW and audio file export are part of the PRO plan. Plans are shared between SAE and SSA.',
+   note='DAWW and audio export are included in the shared PRO plan. Session view and Warp are available in SAE.',
    k='What it does', h='Gather, arrange, finish.',
    cards=[
     ('Piano roll', 'Write melodies for the real recorded instruments. Each note plays from the closest actual recording of that instrument.'),
-    ('Session view', 'A live screen: tap a slot and it loops from the next bar. Switch whole scenes at once and record the performance straight into the arrangement.'),
+    ('Session view in SAE', 'A live screen: tap a slot and it loops from the next bar. Switch whole scenes at once and record the performance straight into the arrangement.'),
     ('Material straight onto tracks', 'Field recordings, real recorded instruments, sampler pads, looper takes and SSA takes: tap one and place it. Up to 16 tracks.'),
     ('Record what is playing', 'Press ● to capture the nature, instruments and pedals playing in SAE as a clip.'),
     ('Effects per track', 'Chain up to six of SAE’s pedals on each track, in any order. Exports sound exactly as you heard them.'),
     ('Automation', 'Draw volume and pan over time. Tap to add a point, drag to move it.'),
-    ('Warp', 'Fit material to the BPM without changing its pitch. “Fit to bars” makes a loop exactly 1, 2, 4 or 8 bars.'),
+    ('Warp in SAE', 'Fit material to the BPM without changing its pitch. “Fit to bars” makes a loop exactly 1, 2, 4 or 8 bars.'),
     ('Export with provenance', 'WAV export shows BS.1770 loudness (LUFS) and true peak, and adds credits for the recordings you used to the file.'),
    ],
-   flow_h='SAE, SSA and DAWW', flow_p='SAE and SSA are the instruments that make the material; DAWW is where it becomes a track. Sampler pads and clips go both ways: a section cut in DAWW can go back to a sampler pad.',
-   media=('/assets/p/daww-en.mp4', '/assets/p/daww-poster-en.webp', 'DAWW in use', 'Loop one bar in a seven-track arrangement, then switch between three scenes in Session view. This demo is silent.'),
+   flow_h='SAE, SSA and DAWW', flow_p='SAE and SSA store DAWW projects separately. To keep working on a track, open DAWW in the app where you started it.',
+   media=('/assets/p/daww-en.mp4', '/assets/p/daww-poster-en.webp', 'DAWW in use', 'In SAE, loop one bar in a seven-track arrangement, then switch between three scenes in Session view. Silent demo.'),
    gallery=[('/assets/p/daww-arrange-en.webp', 'Arrangement', 'Select one or more clips, then tap “Loop selection” or press Shift+L to hear just that section on repeat.', 0),
             ('/assets/p/daww-session-en.webp', 'Session view', 'Tap a slot and it loops from the next bar. ▶ on the left launches a whole row (scene). “● Record to arrangement” turns the performance into clips.', 0),
             ('/assets/p/daww-pianoroll-en.webp', 'Piano roll', 'A melody on the real recorded harp. Tap to add notes, drag to move them.', 0),
@@ -125,7 +126,7 @@ T = {
     ('SAVE / SCENES', 'Name and find a scene', 'SAVE stores the current shape and colors in this browser. Open SCENES to give the scene a name.',
      'Search by name or form and tap a thumbnail to switch looks without changing the audio source or aspect ratio. With a steady beat, you can cue the change for the next bar.', 'Named scenes with a search field for names and forms'),
     ('REC / REWIND', 'Catch the last few seconds', 'Choose 9:16 and press ● REC for a vertical video. With a microphone or audio file, turn on REWIND in REEL ahead of time to capture up to the last 10 seconds of video and sound.',
-     'Tap 直前を保存 to save the clip. REWIND is experimental and requires a supported browser.', 'Portrait view with the REWIND shortcut above the HOLD, SAVE, NEXT and REC controls'),
+     'Check the recording length and audio status in REEL. Tap 直前を保存 to save the clip. REWIND is experimental and requires a supported browser.', 'The mobile REWIND button shows available seconds between NEXT and REC.'),
    ],
   ),
   sec_k='Connecting SAE and SSA', sec_h='DAWW finishes the sound. AXIOM VISION gives it form.',
@@ -164,7 +165,7 @@ def axv_screens(t, wh):
         src = f'/assets/p/axv-{view}.webp'
         views.append(
             f'<article id="{view}" aria-labelledby="{view}-title">'
-            f'<img src="{src}" alt="{e(alt)}" {wh(src)} loading="lazy" decoding="async">'
+            f'<img src="{versioned(src)}" alt="{e(alt)}" {wh(src)} loading="lazy" decoding="async">'
             f'<div><p class="av-label">{e(label)}</p><h2 id="{view}-title">{e(title)}</h2>'
             f'<p>{e(text)}</p><p>{e(note)}</p></div></article>'
         )
@@ -214,12 +215,13 @@ def page(lang, key, slug):
             source = f'<a class="av-source" href="{e(href)}">{e(label)}</a>'
         cards += f'<article class="role"><h3>{e(name)}</h3><p>{e(text)}</p>{source}</article>'
     mv = t['media']
-    autoplay = ' muted controls'
     caption = e(mv[3])
     if key == 'axv':
+        more = 'もう一つの映像作品を見る' if lang == 'ja' else 'Watch the humpback whale film'
+        caption += f' <a href="/sawww/#films">{more} →</a>'
         caption = caption.replace('Wikimedia Commons', '<a href="https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg">Wikimedia Commons</a>')
         caption = caption.replace('CC BY 4.0', '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
-    media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s"%s loop playsinline preload="metadata" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(mv[0]), e(mv[1]), autoplay, e(mv[2]), caption)
+    media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s" muted controls playsinline preload="none" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(versioned(mv[0])), e(versioned(mv[1])), e(mv[2]), caption)
     def wh(img):
         with Image.open(os.path.join(ROOT, img.lstrip('/'))) as image:
             w, h = image.size
@@ -228,8 +230,8 @@ def page(lang, key, slug):
     if key == 'axv':
         screens = axv_screens(t, wh)
     else:
-        figs = ''.join('<figure%s><img src="%s" alt="%s" %s loading="lazy" decoding="async"><figcaption><b>%s</b>%s</figcaption></figure>' % (' class="g-phone"' if ph else '', e(img), e(ti), wh(img), e(ti), e(tx)) for img, ti, tx, ph in t['gallery'])
-        gk = {'ja': '使っているところ', 'en': 'In use'}[lang]
+        figs = ''.join('<figure%s><img src="%s" alt="%s" %s loading="lazy" decoding="async"><figcaption><b>%s</b>%s</figcaption></figure>' % (' class="g-phone"' if ph else '', e(versioned(img)), e(ti), wh(img), e(ti), e(tx)) for img, ti, tx, ph in t['gallery'])
+        gk = {'ja': 'SAE版の操作画面', 'en': 'DAWW in SAE'}[lang]
         gallery = '<section class="tight" aria-labelledby="gh2"><div class="wrap"><p class="kicker">%s</p><h2 id="gh2">%s</h2><div class="gallery">%s</div></div></section>\n' % (e(gk), e(t['eyebrow']), figs)
     main = f'''<main id="main">
 <section class="hero" aria-labelledby="h1" style="padding-bottom:56px"><div class="wrap pm-hero"><div>

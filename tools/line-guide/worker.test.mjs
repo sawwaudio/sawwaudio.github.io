@@ -51,3 +51,28 @@ test("only reply to active direct chats",async t=>{
   assert.match(calls[1].messages[0].text,/¥500/);
   assert.equal((await send([event])).status,502);
 });
+
+test("one reply per menu, shipping, yoga or staff request",async t=>{
+  const calls = [];
+  t.mock.method(globalThis,"fetch",async (url,{body})=>{
+    assert.equal(url,"https://api.line.me/v2/bot/message/reply");
+    calls.push(JSON.parse(body));
+    return new Response(null,{status:200});
+  });
+  for (const [text,match] of [
+    ["メニュー",/何をしたい/],
+    ["香水の送料",/国内送料は¥500/],
+    ["ヨガ予約",/type=yoga#inquiry/],
+    ["注文が届かない",/注文番号/],
+  ]) {
+    const replyToken = "token-" + calls.length;
+    const event = {source:{type:"user"},type:"message",replyToken,message:{type:"text",text}};
+    const before = calls.length;
+    assert.equal((await send([event])).status,200);
+    assert.equal(calls.length,before+1);
+    const reply = calls.at(-1);
+    assert.equal(reply.replyToken,replyToken);
+    assert.equal(reply.messages.length,1);
+    assert.match(reply.messages[0].text,match);
+  }
+});
