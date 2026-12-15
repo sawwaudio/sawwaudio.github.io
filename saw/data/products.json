@@ -2,6 +2,22 @@
   "_note": "商品マスター。公開サイトの商品・価格・カート・構造化データ・サイトマップはすべてこのファイルから生成される（tools/build_saw.py）。published=false の商品は公開サイトに出ない。価格は税込・円。verified=false の項目は製品ラベル・製造記録との照合が済んでいない。",
   "currency": "JPY",
   "yadomUsagePeriod": "約半年〜1年",
+  "yadomCollectionImages": [
+    {
+      "src": "assets/products/yadom-forest.webp",
+      "width": 768, "height": 512,
+      "variants": {"1536": "assets/products/yadom-forest-1536.webp"},
+      "label": "森の中で",
+      "alt": "木漏れ日の下、苔むした石に並ぶヤードム 13〜18の6種（イメージ）"
+    },
+    {
+      "src": "assets/products/yadom-series.webp",
+      "width": 768, "height": 384,
+      "variants": {"1536": "assets/products/yadom-series-1536.webp"},
+      "label": "6種の正面",
+      "alt": "左から紫、緑、青、白、黄、ピンクの順に並ぶヤードム 13〜18の正面（CG）"
+    }
+  ],
   "products": [
     {
       "sku": "13",
@@ -29,7 +45,22 @@
         {
           "src": "assets/products/yadom-13.webp",
           "variants": {"624": "assets/products/yadom-13-624.webp", "1248": "assets/products/yadom-13-1248.webp"},
-          "alt": "saw ヤードム 13 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "ラベンダーとイランイランを添えた紫のヤードム 13 SLEEP（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-13-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-13-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に13の番号を配したヤードム 13 SLEEPの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-13-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-13-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 13 SLEEPのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -70,7 +101,22 @@
         {
           "src": "assets/products/yadom-14.webp",
           "variants": {"624": "assets/products/yadom-14-624.webp", "1248": "assets/products/yadom-14-1248.webp"},
-          "alt": "saw ヤードム 14 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "和種ハッカとローズマリーを添えた緑のヤードム 14 FOCUS（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-14-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-14-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に14の番号を配したヤードム 14 FOCUSの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-14-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-14-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 14 FOCUSのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -110,7 +156,22 @@
         {
           "src": "assets/products/yadom-15.webp",
           "variants": {"624": "assets/products/yadom-15-624.webp", "1248": "assets/products/yadom-15-1248.webp"},
-          "alt": "saw ヤードム 15 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "ヒバとジュニパーベリーを添えた青のヤードム 15 GROUND（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-15-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-15-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に15の番号を配したヤードム 15 GROUNDの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-15-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-15-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 15 GROUNDのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -151,7 +212,22 @@
         {
           "src": "assets/products/yadom-16.webp",
           "variants": {"624": "assets/products/yadom-16-624.webp", "1248": "assets/products/yadom-16-1248.webp"},
-          "alt": "saw ヤードム 16 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "プルメリアとゼラニウムを添えた白のヤードム 16 ELEGANCE（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-16-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-16-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に16の番号を配したヤードム 16 ELEGANCEの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-16-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-16-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 16 ELEGANCEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -191,7 +267,22 @@
         {
           "src": "assets/products/yadom-17.webp",
           "variants": {"624": "assets/products/yadom-17-624.webp", "1248": "assets/products/yadom-17-1248.webp"},
-          "alt": "saw ヤードム 17 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "ベルガモットとレモングラスを添えた黄色のヤードム 17 ENERGIZE（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-17-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-17-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に17の番号を配したヤードム 17 ENERGIZEの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-17-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-17-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 17 ENERGIZEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,
@@ -230,7 +321,22 @@
         {
           "src": "assets/products/yadom-18.webp",
           "variants": {"624": "assets/products/yadom-18-624.webp", "1248": "assets/products/yadom-18-1248.webp"},
-          "alt": "saw ヤードム 18 のボトルと植物画（イメージ）"
+          "label": "植物と香り",
+          "alt": "グレープフルーツとキンモクセイを添えたピンクのヤードム 18 APPETITE（イメージ）"
+        },
+        {
+          "src": "assets/products/yadom-18-front.webp",
+          "width": 540, "height": 675,
+          "variants": {"1080": "assets/products/yadom-18-front-1080.webp"},
+          "label": "正面",
+          "alt": "植物画に18の番号を配したヤードム 18 APPETITEの正面（CG）"
+        },
+        {
+          "src": "assets/products/yadom-18-views.webp",
+          "width": 600, "height": 600,
+          "variants": {"1200": "assets/products/yadom-18-views-1200.webp"},
+          "label": "ロゴ・家紋",
+          "alt": "ヤードム 18 APPETITEのラベルを3方向から。左からsawロゴ、番号、家紋（CG）"
         }
       ],
       "purchaseUrl": null,

@@ -229,6 +229,9 @@ def write(path, body, sitemap=True):
 
 def page(path, title, desc, active, content, **kw):
     metadata = head(title, desc, path, **kw)
+    if 'class="yadom-gallery"' in content:
+        sheet = versioned('/saw/assets/yadom.css')
+        metadata = metadata.replace("</head>", f'<link rel="stylesheet" href="{sheet}"></head>')
     if 'class="ig-win"' in content:
         metadata = metadata.replace("</head>", '<script src="/assets/instagram-size.js"></script></head>')
     write(path, metadata + header(active, path) + content + footer(), sitemap=not kw.get("noindex"))
@@ -237,15 +240,36 @@ def page(path, title, desc, active, content, **kw):
 # ───────── 商品カード ─────────
 def product_image_markup(image, sizes, *, decorative=False, eager=False):
     variants = image.get("variants", {})
+    width, height = image.get("width", 312), image.get("height", 390)
     responsive = ""
     if variants:
-        sources = {"312": image["src"], **variants}
-        srcset = ", ".join(f"{urljoin(BASE, path)} {width}w" for width, path in sources.items())
+        sources = {str(width): image["src"], **variants}
+        srcset = ", ".join(f"{urljoin(BASE, path)} {w}w" for w, path in sources.items())
         responsive = f' srcset="{e(srcset)}" sizes="{e(sizes)}"'
     loading = "" if eager else ' loading="lazy"'
     alt = "" if decorative else image["alt"]
     return (f'<img src="{e(urljoin(BASE, image["src"]))}"{responsive} alt="{e(alt)}"'
-            f'{loading} decoding="async" width="312" height="390">')
+            f'{loading} decoding="async" width="{width}" height="{height}">')
+
+
+def large_image(image):
+    variants = image.get("variants", {})
+    return variants[max(variants, key=int)] if variants else image["src"]
+
+
+def yadom_gallery(images, sizes):
+    slides = []
+    for index, image in enumerate(images):
+        key = f"yadom-shot-{index}"
+        src = urljoin(BASE, large_image(image))
+        picture = product_image_markup(image, sizes, eager=index == 0)
+        slides.append(f"""<input class="vh" type="radio" id="{key}" name="yadom-shot"{" checked" if index == 0 else ""}>
+<label for="{key}">{e(image["label"])}</label>
+<a href="{e(src)}" target="_blank" rel="noopener">{picture}<span class="vh">拡大画像を新しいタブで開く</span></a>""")
+    return f"""<div class="yadom-gallery" role="group" aria-label="商品画像">
+{"".join(slides)}
+<p class="note">CG・AIによる画像です。実物と異なる場合があります。</p>
+</div>"""
 
 
 def visual(p, big=False):
@@ -327,7 +351,9 @@ def product_ld(p):
         d["offers"] = {"@type": "Offer", "price": str(p["price"]), "priceCurrency": "JPY", "url": d["url"],
                        "seller": {"@type": "Organization", "name": "saw"}}
     image_url = product_image_url(p, CANONICAL)
-    if image_url:
+    if p["category"] == "yadom" and image_url:
+        d["image"] = [urljoin(CANONICAL, large_image(im)) for im in p["images"]]
+    elif image_url:
         d["image"] = [image_url]
     return d
 
@@ -554,17 +580,21 @@ def build_products():
         ("yadom", "YADOM PREMIUM", "ヤードムは、香りを嗅覚へ効率よく届けるための道具です。鼻に近づけて3秒、ゆっくり吸い込む。持ち歩いて、場所を選ばず香りを切り替えられます。", "saw Yadom Premium 13〜18。香りを嗅覚へ効率よく届ける、手のひらサイズの吸入アロマ。"),
         ("perfume", "PERFUME", "香水は、香りで空間や雰囲気を変えるための道具です。衣服や寝具、部屋の空気に。", "saw Perfume 01〜04。空間と雰囲気を変える香り。")):
         usage = "".join(f"<li>{e(u)}</li>" for u in P["usage"][cat])
-        extra = ""
+        gallery, intro_class, social = "", "", {}
         if cat == "yadom":
             lead += f"使用目安は{P['yadomUsagePeriod']}です。"
-            extra = f'<section class="sec"><div class="wrap"><div><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></div></section>'
-        else:
-            extra = f'<section class="sec"><div class="wrap"><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></section>'
+            collection = P["yadomCollectionImages"]
+            gallery = yadom_gallery(collection, "(min-width: 1200px) 612px, (min-width: 900px) 51vw, 92vw")
+            intro_class = " yadom-intro"
+            social = dict(og_image=urljoin(CANONICAL, large_image(collection[0])), og_alt=collection[0]["alt"])
+        intro = f'<span class="kicker">PRODUCTS / {title}</span><h1 class="h-en">{title}</h1><p class="lead" style="margin-top:12px">{e(lead)}</p>'
+        if gallery:
+            intro = f"<div>{intro}</div>{gallery}"
         c = f"""{crumbs([("Home", BASE), ("Products", BASE + "products/"), (title.title(), None)])}
-<section class="sec"><div class="wrap"><span class="kicker">PRODUCTS / {title}</span><h1 class="h-en">{title}</h1><p class="lead" style="margin-top:12px">{e(lead)}</p></div></section>
+<section class="sec{intro_class}"><div class="wrap">{intro}</div></section>
 <section class="sec"><div class="wrap">{grid(cat)}</div></section>
-{extra}"""
-        page(f"products/{cat}/", ("ヤードム" if cat == "yadom" else "香水") + "一覧・" + title.title(), desc, "products/", c)
+<section class="sec"><div class="wrap"><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></section>"""
+        page(f"products/{cat}/", ("ヤードム" if cat == "yadom" else "香水") + "一覧・" + title.title(), desc, "products/", c, **social)
 
     for p in PRODUCTS:
         build_product(p)
@@ -635,9 +665,15 @@ def build_product(p):
     related = [(f'{BASE}?scent={pid(p)}#explore', "香りを見比べる", "この香りから、ほかの商品へ切り替える。")]
     related += [(f'/saww/#{m["id"]}', f'{m["no"]} {m["title"]}', "この香りに合わせた DJ Mix。") for m in mixes]
     cr = [("Home", BASE), ("Products", BASE + "products/"), (series.title(), f"{BASE}products/{cat}/"), (f"{p['sku']} {heading}", None)]
+    if cat == "yadom" and len(p.get("images", [])) > 1:
+        media = yadom_gallery(p["images"], "(min-width: 1200px) 538px, (min-width: 900px) 45vw, (min-width: 580px) 500px, 92vw")
+        social = dict(og_image=urljoin(CANONICAL, large_image(img_of(p))), og_alt=img_of(p)["alt"])
+    else:
+        media = f'<div class="vis">{visual(p, True)}</div>'
+        social = dict(og_image=product_image_url(p, CANONICAL))
     c = f"""{crumbs(cr)}
 <div class="wrap"><article class="pd">
-<div class="vis">{visual(p, True)}</div>
+{media}
 <div>
 <span class="kicker">{series} {p["sku"]}</span>
 <h1>{e(heading)}</h1>
@@ -660,8 +696,7 @@ def build_product(p):
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
 """
     desc = f"saw {label}（{p['themeJa']}）{yen(p['price'])}。{product_description(p)}"
-    og = product_image_url(p, CANONICAL)
-    page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], og_image=og)
+    page(purl(p).replace(BASE, "", 1), f"{label}", desc, "products/", c, og_type="product", jsonld=[product_ld(p), crumbs_ld(cr)], **social)
 
 
 def act_card(a, id_prefix="", post=None):
