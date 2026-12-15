@@ -1039,14 +1039,10 @@ def ipad_drawings():
         "放射状に広がる線の先にある小さな赤いハート",
         "斜めに並ぶ波線の間に浮かぶ赤い模様",
     ]
-    folder = ROOT / "assets/art"
-    images = sorted(p for p in folder.glob("ipad-*") if p.suffix in {".jpg", ".png", ".webp"})
-    if not images:
-        return ig_tile(S["visual"]["art"], "sawwwの絵")
     tiles = []
-    for i, (image, description) in enumerate(zip(images, descriptions, strict=True), 1):
-        src = "/assets/art/" + e(image.name)
-        tiles.append(f'<a href="{src}"><img src="{src}" width="1280" height="1280" loading="lazy" alt="{description}"><span>{i:02}　拡大 ↗</span></a>')
+    for i, description in enumerate(descriptions, 1):
+        src = f"/assets/art/ipad-{i:02}"
+        tiles.append(f'<a href="{src}.jpg"><img src="{src}.webp" width="720" height="720" loading="lazy" alt="{e(description)}"><span>{i:02}　拡大 ↗</span></a>')
     return '<div class="ipad-drawings" role="region" aria-label="iPadの線画" tabindex="0">' + "".join(tiles) + '</div>'
 
 

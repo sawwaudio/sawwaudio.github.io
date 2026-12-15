@@ -171,8 +171,12 @@ class SawPreview(unittest.TestCase):
         self.assertIn(f'src="{visual["fuji"]}embed/"', pages["yu"])
         self.assertIn(visual["art"], pages["sawww"])
         self.assertIn("筆ペンシリーズ", pages["sawww"])
-        if 'class="ipad-drawings"' in pages["sawww"]:
-            self.assertEqual(pages["sawww"].count('src="/assets/art/ipad-'), 6)
+        self.assertIn('class="ipad-drawings"', pages["sawww"])
+        for i in range(1, 7):
+            for attr, ext in (("href", "jpg"), ("src", "webp")):
+                file = f"assets/art/ipad-{i:02}.{ext}"
+                self.assertIn(f'{attr}="/{file}"', pages["sawww"])
+                self.assertTrue((ROOT / file).is_file())
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
         self.assertIn(visual["izuStatus"], pages["yu"])
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
