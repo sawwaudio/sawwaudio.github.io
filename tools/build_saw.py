@@ -9,6 +9,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
+from site_policy import protect
 from senses import strip_nav, categories, CATEGORIES
 from datetime import datetime
 from pathlib import Path
@@ -123,7 +124,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=41">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=43">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -217,7 +218,7 @@ PAGES = []  # (path, include_in_sitemap)
 def write(path, body, sitemap=True):
     f = OUT / path / "index.html" if (path == "" or path.endswith("/")) else OUT / path
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(body, encoding="utf-8")
+    f.write_text(protect(body, checkout_endpoint()), encoding="utf-8")
     PAGES.append((path, sitemap))
 
 
@@ -552,6 +553,32 @@ def build_products():
         build_product(p)
 
 
+def product_readings(product):
+    if not product["verified"]["ingredients"]:
+        return ""
+    cards = []
+    for ingredient in product["ingredients"]:
+        if ingredient == "Plant-derived Ethanol":
+            continue  # No source plant specified.
+        plant = S["ingredientResearch"][ingredient]
+        notes = [n for n in S["plantNotes"] if n.get("plant", n["id"]) == plant]
+        first, *others = notes
+        extra = ""
+        if others:
+            links = "".join(f'<a href="{reading_url(n)}">{e(n["title"])} →</a>' for n in others)
+            extra = f'<details><summary>{e(first["name"])}をもっと読む（{len(others)}）</summary>{links}</details>'
+        cards.append(f"""<div class="ingredient-study">
+<a class="reading" href="{reading_url(first)}">{research_photo(plant)}
+<span><small>{e(first["name"])} · {e(ingredient)}</small><strong>{e(first["title"])} ↗</strong></span></a>
+{extra}</div>""")
+    return f"""<section class="sec soft feature"><div class="wrap">
+<span class="kicker">Plant Notes</span><h2 class="h2">この香りの植物を読む</h2>
+<p class="note">原料にゆかりのある植物や香り成分の研究です。品種や使用部位は論文ごとに異なり、本製品の効能を示すものではありません。</p>
+<div class="readings ingredient-studies">{"".join(cards)}</div>
+<a class="more" href="{BASE}research/#plants">研究コラム一覧へ →</a>
+</div></section>"""
+
+
 def build_product(p):
     cat = p["category"]
     label = plabel(p)
@@ -581,7 +608,6 @@ def build_product(p):
     mixes = [m for m in S["mixes"] if pid(p) in m["pairs"]]
     related = [(f'{BASE}?scent={pid(p)}#explore', "香りを見比べる", "この香りから、ほかの商品へ切り替える。")]
     related += [(f'{BASE}space/sound/#{m["id"]}', f'{m["no"]} {m["title"]}', "この香りに合わせた DJ Mix。") for m in mixes]
-    related.append((f"{BASE}research/", "植物と香りの研究", "メンソール、伊予柑、からだの観察。"))
     cr = [("Home", BASE), ("Products", BASE + "products/"), (series.title(), f"{BASE}products/{cat}/"), (f"{p['sku']} {heading}", None)]
     c = f"""{crumbs(cr)}
 <div class="wrap"><article class="pd">
@@ -602,6 +628,7 @@ def build_product(p):
 <h2>CAUTION</h2><ul class="note" style="padding-left:1.2em;margin:0">{caut}</ul>
 </div>
 </article></div>
+{product_readings(p)}
 {next_pages(related)}
 <section class="sec"><div class="wrap"><div class="sec-hd"><h2 class="h2">ほかの{series.title()}</h2><a class="more" href="{BASE}products/{cat}/">All</a></div>
 <div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(q) for q in others)}</div></div></section>
@@ -740,8 +767,13 @@ def plant_readings(notes):
         if "author" in photo:
             version = photo["license"]
             license_type = photo.get("licenseType", "by-sa")
-            credit = (f' · <a href="{e(photo["source"])}">{e(photo["author"])}</a> · '
-                      f'<a href="https://creativecommons.org/licenses/{license_type}/{version}/">CC {license_type.upper()} {version}</a>'
+            if license_type == "pd":
+                rights = "パブリックドメイン"
+            elif license_type == "cc0":
+                rights = '<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>'
+            else:
+                rights = f'<a href="https://creativecommons.org/licenses/{license_type}/{version}/">CC {license_type.upper()} {version}</a>'
+            credit = (f' · <a href="{e(photo["source"])}">{e(photo["author"])}</a> · {rights}'
                       '（Wikimedia Commons、WebP変換・縮小）')
         photos = f'<figure class="study-photo">{research_photo(plant)}<figcaption>{e(photo["alt"])}{credit}</figcaption></figure>'
         c = f"""{crumbs([("Home", BASE), ("研究", BASE + "research/"), (note["name"], None)])}
@@ -781,7 +813,10 @@ def plant_readings(notes):
             plant = entry.get("plant", entry["id"])
             anchor = anchor_id(entry)
             alias = f' id="{e(plant)}"' if entry is groups[plant][0] and plant != "menthol" else ""
-            tags = ' data-tags="柑橘 かんきつ"' if plant in ("bergamot", "grapefruit") else ""
+            aliases = [name for name, key in S["ingredientResearch"].items() if key == plant]
+            if plant in ("bergamot", "grapefruit", "petitgrain"):
+                aliases.append("柑橘 かんきつ")
+            tags = f' data-tags="{e(" ".join(aliases))}"'
             cards.append(f'<a class="reading" data-group="{category}"{tags} id="{e(anchor)}" href="{reading_url(entry)}">'
                          f'{research_photo(plant)}<span><small{alias}>{e(entry["name"])} · {e(entry["category"])}</small>'
                          f'<strong>{e(entry["title"])}</strong></span></a>')
@@ -1089,7 +1124,7 @@ def build_brand_roots():
         extra_nav = categories(key)
         script = {"saww": "saww.js?v=36", "sawww": "portfolio.js"}.get(key, "plate.js")
         scripts = f'<script src="{BASE}assets/{script}" defer></script>'
-        output.write_text(f"""<!doctype html>
+        output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
@@ -1097,7 +1132,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=41">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=43">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
@@ -1110,7 +1145,7 @@ def build_brand_roots():
 {strip_nav(key, bottom=True)}
 {scripts}
 </body></html>
-""", encoding="utf-8")
+"""), encoding="utf-8")
 
 
 def build_business():

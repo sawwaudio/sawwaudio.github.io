@@ -76,13 +76,47 @@
     "approach": "「柔」は、そうした日々の観察から生まれたテーマです。いま、どこに硬さを感じるか。身体を動かしたとき、その感覚はどう変わるか。手で触れながら、一つずつ確かめています。",
     "yoga": "ヨガのレッスンを担当するのはヒロさんです。受講を希望する方は、希望の曜日や時間帯、ヨガの経験を添えてご相談ください。日程や料金は個別にご案内します。"
   },
+  "ingredientResearch": {
+    "Lavender": "lavender",
+    "Ylang Ylang 1st": "ylang",
+    "Ylang Ylang 3rd": "ylang",
+    "Rose": "rose",
+    "Rosemary": "rosemary",
+    "Tea Tree": "tea-tree",
+    "Lemongrass": "lemongrass",
+    "Bergamot": "bergamot",
+    "Grapefruit": "grapefruit",
+    "Clove Bud": "clove",
+    "Clove Buds": "clove",
+    "Menthol": "menthol",
+    "Frankincense": "frankincense",
+    "Patchouli": "patchouli",
+    "Caraway": "caraway",
+    "Japanese Mint": "japanese-mint",
+    "Sweet Basil": "basil",
+    "Eucalyptus Lemon": "lemon-eucalyptus",
+    "Eucalyptus Peppermint": "peppermint-eucalyptus",
+    "Sage": "sage",
+    "Hiba": "hiba",
+    "Juniper Berry": "juniper",
+    "Carrot Seed": "carrot-seed",
+    "Plumeria": "plumeria",
+    "Geranium": "geranium",
+    "White Thyme": "thyme",
+    "Ho Wood": "ho-wood",
+    "Petitgrain": "petitgrain",
+    "Osmanthus": "osmanthus",
+    "Lavandin Super": "lavandin",
+    "Vanilla": "vanilla",
+    "Cedarwood Atlas": "atlas-cedar"
+  },
   "plantGroups": [
-    {"name":"花", "plants":["lavender","rose","ylang"]},
-    {"name":"葉", "plants":["rosemary","lemongrass","tea-tree"]},
-    {"name":"根", "plants":["carrot","ginger"]},
-    {"name":"実", "plants":["bergamot","grapefruit"]},
-    {"name":"スパイス", "plants":["clove","cinnamon"]},
-    {"name":"成分", "plants":["menthol"]}
+    {"name":"花","plants":["lavender","rose","ylang","plumeria","osmanthus","lavandin"]},
+    {"name":"葉","plants":["rosemary","lemongrass","tea-tree","patchouli","japanese-mint","basil","lemon-eucalyptus","peppermint-eucalyptus","sage","geranium","thyme","petitgrain"]},
+    {"name":"根","plants":["carrot","ginger"]},
+    {"name":"実","plants":["bergamot","grapefruit","juniper","carrot-seed"]},
+    {"name":"スパイス","plants":["clove","cinnamon","caraway","vanilla"]},
+    {"name":"成分","plants":["menthol","frankincense","hiba","ho-wood","atlas-cedar"]}
   ],
   "plantNotes": [
     {
@@ -775,6 +809,706 @@
       ],
       "source": "Gavel EH et al. How Cool is That? The Effects of Menthol Mouth Rinsing on Exercise Capacity and Performance: A Systematic Review and Meta-analysis. (2024)",
       "url": "https://pubmed.ncbi.nlm.nih.gov/38381237/"
+    },
+    {
+      "id": "frankincense-citrus",
+      "plant": "frankincense",
+      "name": "フランキンセンス",
+      "category": "乳香の香り",
+      "title": "樹脂の中に、柑橘の香りを探す",
+      "paragraphs": [
+        "フランキンセンスは木からにじみ出た樹脂です。粒を嗅いだときに感じる明るい柑橘の印象は、どこから来るのでしょう。",
+        "世界各地の市販品21種類を、人の鼻とセンサー、成分分析の三つで比べた研究があります。香りの特徴に関わる候補を絞ると、柑橘を思わせる印象には、p-シメノールという物質の寄与が大きいと推定されました。",
+        "柑橘の皮を加えていなくても、樹脂だけで果物を連想する。原料の名前と嗅いだときに浮かぶ言葉がずれる面白さがあります。"
+      ],
+      "source": "Chen X et al. Comparison and identification of aroma components in 21 kinds of frankincense with variety and region based on the odor intensity characteristic spectrum constructed by HS-SPME-GC-MS combined with E-nose. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39277220/"
+    },
+    {
+      "id": "frankincense-nose",
+      "plant": "frankincense",
+      "name": "フランキンセンス",
+      "category": "香りの分析",
+      "title": "人の鼻が見つけた、名前のわからない二つの匂い",
+      "paragraphs": [
+        "香りの成分を一つずつ分け、分析装置の出口で人が匂いを嗅ぐ。乳香の一種、ボスウェリア・サクラでこの方法を使った研究があります。",
+        "匂いのある成分が23種類検出され、αピネンやリナロールなどが重要な候補に挙がりました。中には、セスキテルペンの仲間とわかっても、詳しい構造を特定できなかったものが二つありました。",
+        "分子の名前を知る前に、鼻はすでにその存在を捉えていました。成分の一覧だけでは、原料が持つ匂いの全体を描ききれない理由です。"
+      ],
+      "source": "Niebler J et al. Identification of odorants in frankincense (Boswellia sacra Flueck.) by aroma extract dilution analysis and two-dimensional gas chromatography-mass spectrometry/olfactometry. (2015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25468535/"
+    },
+    {
+      "id": "frankincense-origin",
+      "plant": "frankincense",
+      "name": "フランキンセンス",
+      "category": "産地と品質",
+      "title": "乳香の種類は、一つの成分で見分けられる？",
+      "paragraphs": [
+        "よく似た樹脂の粒から、どの木に由来するのかを見分ける。乳香の品質を確かめる研究では、香りのほかに、揮発しにくい成分にも目を向けます。",
+        "乳香の鑑別法を整理した総説では、特定の物質一つや成分の総量だけでは判断が難しいと指摘しています。複数の成分の比率や、分子の立体的な違いを合わせて比べる方法が有用でした。",
+        "比較の基準になるのは、由来を確かめた樹脂の記録です。産地や加工の履歴が残っていることも、分析の精度を支えています。"
+      ],
+      "source": "Nastić N et al. Chemical Profiling and Authentication of Boswellia Species and Frankincense Products: Advances in Metabolomics and Quality Markers. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42884781/"
+    },
+    {
+      "id": "patchouli-drying",
+      "plant": "patchouli",
+      "name": "パチュリ",
+      "category": "乾燥と蒸留",
+      "title": "パチュリの乾いた葉と精油は、同じ匂い？",
+      "paragraphs": [
+        "パチュリの土を思わせる独特の香りは、葉を乾かす過程で生まれます。そこから精油を取ると、乾いた葉の匂いがそのまま濃くなるのでしょうか。",
+        "生葉と乾燥葉の抽出物を比べた研究で、乾燥葉の匂いに関わる14成分が検出されました。さらに乾燥葉から採った精油を調べると、葉そのものとは香りの構成がはっきり違っていました。",
+        "パチュリアルコールなど両方に現れる物質があっても、周囲の成分が変わります。乾燥と蒸留は、香りを二度変える工程です。"
+      ],
+      "source": "Hasegawa T et al. Characteristic Changes in the Aroma Profile of Patchouli Depending on Manufacturing Process. (2017)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28701650/"
+    },
+    {
+      "id": "patchouli-glands",
+      "plant": "patchouli",
+      "name": "パチュリ",
+      "category": "葉の構造",
+      "title": "葉の表面に並ぶ、小さな精油の貯蔵庫",
+      "paragraphs": [
+        "パチュリの葉を拡大すると、表面に小さな毛のような構造が並んでいます。その一部は「腺毛」と呼ばれ、植物が作った香り成分を蓄える場所です。",
+        "葉の表面を調べた研究では、腺毛の密度が下がった葉で、パチュリアルコールやポゴストンといった主要成分も減っていました。葉の形を決める仕組みと香り成分の生産が結びついていたのです。",
+        "同じ面積の葉でも、表面にどれだけ貯蔵場所があるかで、中に抱える香りの量が違ってきます。"
+      ],
+      "source": "Peng X et al. PcCD2, PcGL2, and PcML1 Promote Patchouli Essential Oil Production by Regulating Glandular Trichome Development in Pogostemon cablin. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40842187/"
+    },
+    {
+      "id": "caraway-steam",
+      "plant": "caraway",
+      "name": "キャラウェイ",
+      "category": "蒸留とエネルギー",
+      "title": "同じキャラウェイでも、蒸留法の評価が分かれる理由",
+      "paragraphs": [
+        "キャラウェイの精油を取り出す方法を選ぶなら、どんな数字を比べますか。収量、時間、消費電力のほかに、得られた成分の性質も比べられます。",
+        "水と一緒に加熱する方法と、マイクロ波を利用する方法を比較した研究があります。抗酸化能を二通りの反応で測ると、それぞれで最も高い値を示した蒸留条件は違いました。",
+        "二つの測定法は異なる物質との反応を見ています。測定値を読むときは、何を指標に選んだかまで知ると、結果の違いが理解しやすくなります。"
+      ],
+      "source": "Vojvodić S et al. Innovative Extraction of Caraway (Carum carvi) Essential Oil: Comparing Hydrodistillation and Microwave-Assisted Techniques for Chemical Profiling, Kinetic Modeling, Enhanced Yield, Antioxidant, and Antimicrobial Properties. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40245342/"
+    },
+    {
+      "id": "caraway-wrap",
+      "plant": "caraway",
+      "name": "キャラウェイ",
+      "category": "食品と香り",
+      "title": "逃げやすい香りを、小さな脂質の粒に包む",
+      "paragraphs": [
+        "キャラウェイの精油を食品の中で使うときの課題に、水との混ざりにくさがあります。フィンランド産の精油を脂質の粒に包んで調べた研究があります。",
+        "精油をそのまま使った場合と、乳化剤の違う二種類の粒に入れた場合を比較。魚の保存中に、鮮度が落ちると増える揮発性の窒素化合物を測ると、精油を含む試料では比較用の試料より増加が抑えられました。",
+        "食品を対象にした保存試験です。香りの強弱だけで魚の安全性を判断したり、家庭で精油を食品に添加したりする根拠にはなりません。"
+      ],
+      "source": "Shad E et al. Application of Finnish caraway (Carum carvi) essential oil in gelled lipid-based nanoparticles to enhance the shelf-life of freshwater fish. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42259123/"
+    },
+    {
+      "id": "japanese-mint-pair",
+      "plant": "japanese-mint",
+      "name": "ニホンハッカ",
+      "category": "葉と清涼感",
+      "title": "ハッカの精油の中で、メンソールは何割？",
+      "paragraphs": [
+        "白いメンソールの結晶と、ハッカの葉から採った精油。どちらも涼しげな香りですが、中身の構成には違いがあります。",
+        "ハッカの仲間、Mentha canadensisの精油を分析した一例では、メンソールが41.2％、メントンが20.4％でした。この二つを合わせても全体のおよそ6割。残りには別の成分が含まれています。",
+        "一つの試料の値なので、すべてのハッカ油に共通する比率ではありません。結晶のすっきりした印象と、葉の青さを含む精油の違いを考える手がかりです。"
+      ],
+      "source": "Jirovetz L et al. Chemical composition, olfactory evaluation and antioxidant effects of essential oil from Mentha canadensis. (2009)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19731614/"
+    },
+    {
+      "id": "japanese-mint-blue",
+      "plant": "japanese-mint",
+      "name": "ニホンハッカ",
+      "category": "光と香り",
+      "title": "青い光を浴びたハッカの葉に何が起きた？",
+      "paragraphs": [
+        "水耕栽培のニホンハッカに、青、赤、遠赤の光を追加して、葉の香りを追った研究があります。光の色はメンソールの量にも関係するのでしょうか。",
+        "青い光を2週間補った葉では、メンソール、メントンなど調べた4種類の成分がいずれも増えました。ところが精油を蓄える腺毛の密度は増えず、光合成の促進も確認されませんでした。",
+        "葉の表面に貯蔵場所が増えたから、という説明だけでは足りません。研究者は、香りの分子を作る過程そのものに光が影響した可能性を挙げています。"
+      ],
+      "source": "Ueda T et al. Single Wavelengths of LED Light Supplement Promote the Biosynthesis of Major Cyclic Monoterpenes in Japanese Mint. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34371623/"
+    },
+    {
+      "id": "japanese-mint-nutrients",
+      "plant": "japanese-mint",
+      "name": "ニホンハッカ",
+      "category": "植物の栄養",
+      "title": "ハッカが栄養不足になったとき、葉はどう応える？",
+      "paragraphs": [
+        "葉の色が変わる、伸びが止まる。植物に必要な栄養が足りないとき、外から見える変化と葉の内部の反応は同じように進むのでしょうか。",
+        "水耕栽培のニホンハッカで、窒素やリン、カリウム、鉄など6種類の栄養素がそれぞれ不足した状態を調べた研究があります。どの条件でも生理的な変化が現れましたが、抗酸化反応が見られたのはリンとカリウムが不足したときでした。",
+        "葉が弱って見えても、内部で起きている反応は一様ではありません。植物自身のストレスへの応答を見た実験です。"
+      ],
+      "source": "Janpen C et al. Physiological responses of hydroponically-grown Japanese mint under nutrient deficiency. (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31579618/"
+    },
+    {
+      "id": "basil-chill",
+      "plant": "basil",
+      "name": "スイートバジル",
+      "category": "保存と香り",
+      "title": "バジルを冷やすと、なぜ香りが変わる？",
+      "paragraphs": [
+        "摘みたてのバジルを冷蔵庫に入れると、葉が黒ずみ、香りまで弱く感じることがあります。寒さに弱い葉の「低温障害」です。",
+        "研究者はジェノベーゼとレモンバジルを5、10、15℃で6日間保存し、周囲の二酸化炭素濃度も変えました。葉から出る香り成分の構成には、気体の濃度よりも温度の影響が大きく現れました。",
+        "二酸化炭素の調整で低温障害が和らいだ品種もありましたが、もう一方では同じ結果になりませんでした。保存に対する反応にも品種の個性があります。"
+      ],
+      "source": "Rodeo AJD et al. Chilling temperatures and controlled atmospheres alter key volatile compounds implicated in basil aroma and flavor. (2023)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37465380/"
+    },
+    {
+      "id": "basil-words",
+      "plant": "basil",
+      "name": "スイートバジル",
+      "category": "香りの言葉",
+      "title": "同じバジルにレモンとアニスが隠れている",
+      "paragraphs": [
+        "ちぎったバジルを嗅いで、レモンに似ていると感じる人もいれば、甘いスパイスを思い浮かべる人もいます。品種を変えて、鼻で感じた特徴と成分を照らし合わせた研究があります。",
+        "レモンを思わせると評価された試料はシトラールと、アニスを連想させる試料はメチルチャビコールと関係していました。人が選んだ言葉の違いに、揮発成分の違いがよく対応していました。",
+        "料理でバジルを選ぶとき、香りの強さに加えて、どんな果物やスパイスを思わせるかも選択の目安になります。"
+      ],
+      "source": "Patel M et al. Descriptive aroma profiles of fresh sweet basil cultivars (Ocimum spp.): Relationship to volatile chemical composition. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34160060/"
+    },
+    {
+      "id": "basil-pesto",
+      "plant": "basil",
+      "name": "スイートバジル",
+      "category": "収穫と料理",
+      "title": "二度目に摘んだバジルでペストを作ると？",
+      "paragraphs": [
+        "バジルは一度摘んだ後、また伸びてきた葉を収穫できます。同じ畑の同じ株なら、二度目も同じ香りになるのでしょうか。",
+        "ペスト用のジェノベーゼ系バジル3品種を畑で育て、収穫ごとに分析した研究があります。二度目には収穫量やフェノール酸の総量が増え、香りをつくる揮発成分にも変化がありました。その動き方は品種によって異なりました。",
+        "同じレシピで仕上がりをそろえるには、葉の重量だけでなく、品種と何度目の収穫かも手がかりになりそうです。"
+      ],
+      "source": "Ciriello M et al. Genotype and Successive Harvests Interaction Affects Phenolic Acids and Aroma Profile of Genovese Basil for Pesto Sauce Production. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33573127/"
+    },
+    {
+      "id": "lemon-eucalyptus-oil",
+      "plant": "lemon-eucalyptus",
+      "name": "レモンユーカリ",
+      "category": "蒸留と香り",
+      "title": "レモンユーカリの爽やかさ、蒸留で比率が変わる",
+      "paragraphs": [
+        "レモンユーカリの葉から採れる精油には、柑橘を思わせるシトロネラールが含まれています。この成分の割合を、二つの蒸留法で比べた研究があります。",
+        "通常の水蒸気蒸留とマイクロ波を併用した水蒸気蒸留で、合わせて63成分を確認しました。シトロネラールの割合は、前者では38.24％、後者では48.41％でした。",
+        "これは得られた精油の中での割合です。同じ重さの葉から回収できたシトロネラールの量を知るには、精油そのものがどれだけ採れたかも必要です。"
+      ],
+      "source": "Koribeche S et al. Extraction, Phytochemical Profiling, and Computational Evaluation of Corymbia citriodora Essential Oil as a COX-2 Inhibitor: Steam vs. Microwave-Assisted Distillation, GC-MS/MS, Docking, DFT, and MD Simulations. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42797428/"
+    },
+    {
+      "id": "lemon-eucalyptus-film",
+      "plant": "lemon-eucalyptus",
+      "name": "レモンユーカリ",
+      "category": "香りと素材",
+      "title": "熱をかける包装材に、揮発する精油を残せるか",
+      "paragraphs": [
+        "熱を加えて薄く伸ばすフィルムと、熱で飛びやすい香り。レモンユーカリの精油を使った包装材の研究では、この相性の難しさに向き合っています。",
+        "研究者はデンプンを含むフィルムに、精油を直接混ぜた場合と、微小なカプセルに包んで加えた場合を比べました。カプセルで加工中の精油が保護され、食品を模した液体を使う試験でも抗酸化活性が残りました。",
+        "香りを入れる素材を考えるとき、使う瞬間だけでなく、製造中にどれだけ残るかも設計の一部になります。"
+      ],
+      "source": "Zanela J et al. Active Biodegradable Starch/PBAT-poly(butylene adipate-co-terephthalate) Film with Eucalyptus citriodora Essential Oil Incorporation. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38998610/"
+    },
+    {
+      "id": "peppermint-eucalyptus-names",
+      "plant": "peppermint-eucalyptus",
+      "name": "ユーカリ・ペパーミント",
+      "category": "ユーカリの種類",
+      "title": "ペパーミントと名のつくユーカリの葉を調べる",
+      "paragraphs": [
+        "ペパーミントという呼び名は、ハッカの仲間以外にも登場します。オーストラリアのユーカリの一種、Eucalyptus divesもその例です。",
+        "葉から得た精油を調べた研究では、3-カルボメンテノンという成分を取り出し、質量分析と核磁気共鳴という異なる方法で分子の構造を確かめました。研究の対象は貯蔵食品に付く昆虫への作用です。",
+        "名前からミントを連想しても、調べた物質はメンソールとは別の分子です。流通名だけでは原料の樹種や成分までは特定できません。"
+      ],
+      "source": "Park JH et al. Toxicities of Eucalyptus dives Oil, 3-Carvomenthenone, and Its Analogues against Stored-Product Insects. (2018)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29543527/"
+    },
+    {
+      "id": "sage-mood",
+      "plant": "sage",
+      "name": "セージ",
+      "category": "気分と集中",
+      "title": "気持ちが落ち着くことと、課題がはかどること",
+      "paragraphs": [
+        "いくつもの作業を同時に進める場面で、落ち着いている人ほど成績が良いのでしょうか。セージの乾燥葉を使った研究で、気分と成績を別々に追っています。",
+        "同じ参加者が別の日に、量の異なる二つの条件とプラセボを試しました。課題前の気分にはどちらの量でも改善が報告されましたが、少ない量の条件では、後の測定で課題の成績が下がりました。",
+        "気分が良くなったという回答だけでは作業の正確さはわかりません。また、乾燥葉を摂取した試験であり、香りを嗅いだときの結果とは区別が必要です。"
+      ],
+      "source": "Kennedy DO et al. Effects of cholinesterase inhibiting sage (Salvia officinalis) on mood, anxiety and performance on a psychological stressor battery. (2006)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16205785/"
+    },
+    {
+      "id": "sage-diversity",
+      "plant": "sage",
+      "name": "セージ",
+      "category": "葉の個性",
+      "title": "セージの葉、精油の違いは四つのグループに",
+      "paragraphs": [
+        "同じ学名のセージを集めても、香りの中心になる分子が同じとは限りません。遺伝的な背景の異なるセージの葉を比べた研究があります。",
+        "精油成分の組み合わせで分類すると、四つのグループが見えてきました。酢酸ボルニルとボルネオールが多い群もあれば、αツヨンとビリジフロロールが目立つ群もありました。葉に含まれるロスマリン酸の量にも幅がありました。",
+        "精油に移る物質と、葉の中に残る物質。セージの違いを語るには、どちらを分析したのかも大切です。"
+      ],
+      "source": "Yaman C et al. Variability in essential oil and valuable phenolic compounds in cultivated sage (Salvia officinalis) genotypes. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42531641/"
+    },
+    {
+      "id": "sage-blends",
+      "plant": "sage",
+      "name": "セージ",
+      "category": "記憶と試験",
+      "title": "三つのハーブと、時間をおいて思い出す言葉",
+      "paragraphs": [
+        "セージ、ローズマリー、メリッサを組み合わせた抽出物を使い、単語を聞いた直後と、時間をおいた後の記憶を調べた小規模な試験があります。",
+        "参加者全体で比較すると、直後も時間をおいた後も、プラセボとの差は明確ではありませんでした。一方、63歳未満の参加者に絞った分析では、時間をおいて思い出した単語の成績に差が見られました。",
+        "全体を小さな集団に分けるほど、偶然の差も出やすくなります。さらに三つの植物を合わせた試験なので、セージ単独の影響も切り分けられません。"
+      ],
+      "source": "Perry NSL et al. A randomised double-blind placebo-controlled pilot trial of a combined extract of sage, rosemary and melissa, traditional herbal medicines, on the enhancement of memory in normal healthy subjects, including influence of age. (2018)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29433682/"
+    },
+    {
+      "id": "hiba-wood",
+      "plant": "hiba",
+      "name": "ヒバ",
+      "category": "木と蒸留",
+      "title": "ヒバの木から、香りを取った後に残るもの",
+      "paragraphs": [
+        "建材として使われるヒバの木には、ツヨプセンなどの香り成分が含まれています。香りを取り出しながら、木のほかの部分も生かせるでしょうか。",
+        "研究者は、イオン液体と呼ばれる特殊な液体を利用して、従来より穏やかな条件で精油を抽出する方法を調べました。抽出後には、木を支えるセルロースに富む材料とリグニンを分けて回収できました。",
+        "香りの収量だけでなく、使った液体や木材がどんな形で戻ってくるかも評価しています。木を複数の素材として捉えた研究です。"
+      ],
+      "source": "Syahmina A et al. Ionic Liquid-Assisted Extraction of Essential Oils from Thujopsis dolobrata (Hiba). (2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33225194/"
+    },
+    {
+      "id": "hiba-stress",
+      "plant": "hiba",
+      "name": "ヒバ",
+      "category": "動物と香り",
+      "title": "ヒバの香りと、ラットが歩いた場所",
+      "paragraphs": [
+        "高い場所に設けた十字形の通路。壁のある道と、両側が開いた道があります。ラットがどちらへ進むかを観察し、警戒の程度を推定するための装置です。",
+        "ストレスを受けたラットは、比較群よりも開いた道に入る回数が減りました。ヒバ精油の香りを吸った条件では、その回数の減少が和らいだと報告されています。",
+        "ラットが選んだ道は、研究者が観察できる行動の一つです。人がヒバの部屋で落ち着くかどうかを確かめるには、人の感覚を直接調べる研究が必要です。"
+      ],
+      "source": "Matsuura T et al. Reduction of the chronic stress response by inhalation of hiba (Thujopsis dolabrata) essential oil in rats. (2014)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25229847/"
+    },
+    {
+      "id": "juniper-needles",
+      "plant": "juniper",
+      "name": "ジュニパーベリー",
+      "category": "球果と葉",
+      "title": "ジュニパーの青い粒と針のような葉、どちらが森の香り？",
+      "paragraphs": [
+        "ジュニパーベリーは、針葉樹にできる肉厚な球果です。葉と球果の精油を分析すると、どちらにも針葉樹らしい印象を持つαピネンが多く含まれていました。",
+        "調べた試料の中で、αピネンの割合は葉の精油で33〜46％ほど、球果で54〜62％ほどでした。一方、生の葉には青葉の匂いに関わるヘキセナールも目立ちました。",
+        "森を歩いたときの青さと、乾いたスパイスのような印象。同じ木に由来する二つの香りを比べると、共通する部分と、採る場所による違いが見えます。"
+      ],
+      "source": "Orav A et al. Chemical investigation of the essential oil from berries and needles of common juniper (Juniperus communis L.) growing wild in Estonia. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21104523/"
+    },
+    {
+      "id": "juniper-variation",
+      "plant": "juniper",
+      "name": "ジュニパーベリー",
+      "category": "植物の個体差",
+      "title": "同じ種類のジュニパーを六つの系統で比べる",
+      "paragraphs": [
+        "似た姿をしたジュニパーを見分ける手がかりは、葉や球果の形だけでしょうか。セイヨウネズの六つの栽培系統を、内部にある小さな分子から比べた研究があります。",
+        "研究者は核磁気共鳴やクロマトグラフィーなどを組み合わせ、成分の分布と試験液での抗酸化反応を調べました。強い反応を示したのは二系統で、一方ではフェノール類の多さも目立ちました。",
+        "同じ学名でも、成分の組み合わせには幅があります。ここで比べたのは分析用の試料で、香りを吸い込んだ人の反応ではありません。"
+      ],
+      "source": "Maurya AK et al. Metabolic diversity and antioxidant activities: A comparative analysis of cultivated Juniperus communis clones. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42520600/"
+    },
+    {
+      "id": "carrot-seed-fruit",
+      "plant": "carrot-seed",
+      "name": "キャロットシード",
+      "category": "果実と種子",
+      "title": "キャロットシードの香りは、食卓のニンジンとどう違う？",
+      "paragraphs": [
+        "食卓でおなじみのオレンジ色の部分は根です。一方、ニンジンの花の後にできる小さな粒は、種子を包んだ果実です。精油の研究ではこの区別が役に立ちます。",
+        "イタリアのパスティノチェッロと呼ばれるニンジンと、市販の栽培品種9種類の果実を調べた研究があります。精油の成分を比べると、近縁でもパスティノチェッロの構成には大きな違いがありました。",
+        "根を食べたときの甘さだけから、キャロットシードの香りを予想するのは難しいものです。さらに同じ部位でも品種による違いがあります。"
+      ],
+      "source": "Flamini G et al. Essential-oil composition of Daucus carota ssp. major (Pastinocello Carrot) and nine different commercial varieties of Daucus carota ssp. sativus fruits. (2014)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25044588/"
+    },
+    {
+      "id": "carrot-seed-droplets",
+      "plant": "carrot-seed",
+      "name": "キャロットシード",
+      "category": "油と乳化",
+      "title": "キャロットシードオイルを水の中に散らすと？",
+      "paragraphs": [
+        "手のひらに広げる乳液を拡大すると、小さな油の粒が散らばっています。キャロットシードオイルを使った製剤の研究では、その粒がどれくらいそろっているかを測りました。",
+        "油の割合を変えた乳化物を比べたところ、粒の大きさのばらつきを示す指標は0.353から0.816まで開きました。粒の表面の電気的な性質からは、互いに反発して集まりにくい状態が示されました。",
+        "同じ油を使っても、混ぜ方や処方で液体の性質は変わります。ここでの測定は乳化物についてのもので、芳香用精油の肌への作用とは別です。"
+      ],
+      "source": "Singh S et al. Formulation and evaluation of carrot seed oil-based cosmetic emulsions. (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29737890/"
+    },
+    {
+      "id": "plumeria-leaves",
+      "plant": "plumeria",
+      "name": "プルメリア",
+      "category": "花と葉",
+      "title": "プルメリアの花と葉、同じ成分はどれくらい？",
+      "paragraphs": [
+        "南国の花として親しまれるプルメリア。ナイジェリアで育った白花の一種、プルメリア・アルバで、花と葉を分けて精油を採った研究があります。",
+        "葉の精油ではリナロールが13.2％と目立ちました。花の精油にも同じ成分が7.9％あり、ほかにリモネンが9.1％、αセドレンが8.0％含まれていました。",
+        "花だけに特別な分子があると考えがちですが、葉と共有する成分もあります。周りにどの成分がどんな割合で並ぶかが、部位ごとの香りを読み解く鍵です。"
+      ],
+      "source": "Lawal OA et al. Constituents of essential oils from the leaf and flower of Plumeria alba grown in Nigeria. (2014)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25532294/"
+    },
+    {
+      "id": "plumeria-path",
+      "plant": "plumeria",
+      "name": "プルメリア",
+      "category": "花の代謝",
+      "title": "花の中で、アミノ酸がバラのような香りに変わる",
+      "paragraphs": [
+        "プルメリア・ルブラの花から漂う成分の一つに、バラを思わせる2-フェニルエタノールがあります。花の中で、この分子は何から作られるのでしょう。",
+        "研究者は、目印を付けたアミノ酸のフェニルアラニンがどの物質に移っていくかを追いました。その結果、途中でフェニルアセトアルドキシムという物質を経て、香りの分子に至る経路が見つかりました。",
+        "この中間地点からは、窒素を含む別の香り成分にも道が分かれます。一つの材料から、花の複雑な匂いの一部が組み立てられています。"
+      ],
+      "source": "Dhandapani S et al. CYP79D73 Participates in Biosynthesis of Floral Scent Compound 2-Phenylethanol in Plumeria rubra. (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30804010/"
+    },
+    {
+      "id": "plumeria-air",
+      "plant": "plumeria",
+      "name": "プルメリア",
+      "category": "花の周りの空気",
+      "title": "花を蒸留せずに、プルメリアの匂いを集める",
+      "paragraphs": [
+        "咲いている花の匂いを調べるには、花の周りに漂う分子を捕まえる方法があります。プルメリア・ツベルクラータを対象にした研究では、細い繊維に香りを集めました。",
+        "空気中から見つかった成分は25種類。ゲラニオールが34.9％、シトロネロールが21.5％を占め、二つで半分を超えました。どちらもバラのような印象を持つ香り成分です。",
+        "この数字は花の外に放たれ、繊維に捕まった分子の比率です。蒸留した精油の成分表と比べるときは、集め方と花の種類の両方に注目してください。"
+      ],
+      "source": "Báez D et al. Floral scent composition of Plumeria tuberculata analyzed by HS-SPME. (2012)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22428259/"
+    },
+    {
+      "id": "geranium-leaves",
+      "plant": "geranium",
+      "name": "ゼラニウム",
+      "category": "葉の成長",
+      "title": "ゼラニウムの若葉と大きな葉、バラの香りはどこへ？",
+      "paragraphs": [
+        "ローズゼラニウムの葉に触れると、バラを思わせる匂いが指に移ります。葉が育つにつれ、その匂いを支える二つの成分の比率が変わります。",
+        "研究者は、葉から溶剤で取り出した香料を調べ、ゲラニオールとシトロネロールの割合を追いました。ゲラニオールが最も多かったのは若い葉で、成長とともにシトロネロールが増えていきました。",
+        "どちらも花を連想させる分子ですが、香調は少しずつ違います。同じ株の葉でも、どの時期に摘んだかが香料の個性につながります。"
+      ],
+      "source": "Fekri N et al. Studies on essential oil from rose-scented geranium, Pelargonium graveolens L'Hérit. (Geraniaceae). (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31679416/"
+    },
+    {
+      "id": "geranium-music",
+      "plant": "geranium",
+      "name": "ゼラニウム",
+      "category": "香りと音楽",
+      "title": "手術前の待ち時間、音楽とゼラニウムを比べた試験",
+      "paragraphs": [
+        "手術を控えた人の緊張に、耳から届く音と鼻から届く香りはどう関わるのでしょうか。イランの病院で、鼠径ヘルニアの手術を受ける150人が参加しました。",
+        "ゼラニウム精油の香りを嗅ぐ群、歌のない器楽曲を聴く群、どちらも使わない群に分かれました。実施後に質問票で測った不安の平均点は、香りの群と音楽の群で対照群より低くなりました。",
+        "音と香りを同時に使った群はありません。両方を重ねたとき、片方だけの場合より変化が大きくなるかは、次の研究の問いです。"
+      ],
+      "source": "Goli R et al. Comparing the effects of geranium aromatherapy and music therapy on the anxiety level of patients undergoing inguinal hernia surgery: A clinical trial. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32888828/"
+    },
+    {
+      "id": "geranium-touch",
+      "plant": "geranium",
+      "name": "ゼラニウム",
+      "category": "香りと触覚",
+      "title": "マッサージの時間から、香りの影響を切り分ける",
+      "paragraphs": [
+        "香りのあるオイルでマッサージを受けるとき、皮膚への刺激と匂いが同時に届きます。二つの影響を調べるため、オイルを変えて比較した研究があります。",
+        "月経前の症状を対象に、ゼラニウム精油を加えたマッサージと、アーモンド油だけのマッサージ、対照群を設けて8週間追いました。心身の症状の軽減は、マッサージを行った両方の群で報告されています。",
+        "香り付きの群だけを見ていたら、変化をすべて香りの働きだと考えたかもしれません。触れる条件をそろえた比較に意味があります。"
+      ],
+      "source": "Lotfipur-Rafsanjani SM et al. Effects of Geranium Aromatherapy Massage on Premenstrual Syndrome: A Clinical Trial. (2018)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30533209/"
+    },
+    {
+      "id": "thyme-stew",
+      "plant": "thyme",
+      "name": "ホワイトタイム",
+      "category": "調理の香り",
+      "title": "タイムとヤギ肉の煮込み、鍋を変えると香りも変わる？",
+      "paragraphs": [
+        "タイムを加えたヤギ肉の煮込みを、4種類の調理器具で作る。出来上がった料理の香りに、器具の違いがどこまで表れるかを調べた研究があります。",
+        "人が匂いに気づく濃度を超えた成分は20種類。その構成に、器具の間で明確な差はありませんでした。さらに香りを組み直し、一成分ずつ抜く実験では、ノナナールなど三つの分子の寄与が特に大きいとわかりました。",
+        "タイムの精油の分析とは違い、調べたのは肉と一緒に煮込んだ後の香りです。完成した料理から逆にたどる方法です。"
+      ],
+      "source": "Qi S et al. Characterization of key aroma compounds in stewed mutton (goat meat) added with thyme (Thymus vulgaris L.) based on the combination of instrumental analysis and sensory verification. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34543928/"
+    },
+    {
+      "id": "thyme-air",
+      "plant": "thyme",
+      "name": "ホワイトタイム",
+      "category": "葉と蒸留",
+      "title": "タイムの鉢から漂う香りと、瓶に集めた精油",
+      "paragraphs": [
+        "観賞用のタイムの周りに漂う空気と、同じ植物を水とともに蒸留した精油。二つを比べると、どちらから多くの種類の香りが見つかるのでしょうか。",
+        "イタリアの研究では、植物の周りの空気からおよそ70成分、精油からおよそ50成分を確認しました。タイムに特徴的な成分は各精油に共通していましたが、品種によって種類や量に差がありました。",
+        "検出された成分数は香りの強さを表すものではありません。植物から自然に放たれた分子と、蒸留で集まる分子の違いが読み取れます。"
+      ],
+      "source": "Bertoli A et al. Characterization of some Italian ornamental thyme by their aroma. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20334146/"
+    },
+    {
+      "id": "thyme-quality",
+      "plant": "thyme",
+      "name": "ホワイトタイム",
+      "category": "精油の規格",
+      "title": "タイム油の品質を調べるとき、何を測る？",
+      "paragraphs": [
+        "精油を光にかざしたときの色、光の曲がり方、同じ体積での重さ。タイムの精油を調べる研究では、成分の名前を調べる前に、こうした特徴も測っています。",
+        "トルコで薬局などから集めたタイム油を、欧州薬局方の規格と照らし合わせた報告があります。複数の分析を重ねると、この調査の試料にはすべての項目を満たすものがありませんでした。",
+        "対象は調査した市場の試料に限られます。規格に合うかという問いと、好きな匂いかという問いには、別の物差しが必要です。"
+      ],
+      "source": "Kavi N et al. Quality Evaluation of Commercial Products Marketed as Thymus vulgaris L. Essential Oil According to European Pharmacopoeia 10.0 Criteria. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42883276/"
+    },
+    {
+      "id": "ho-wood-linalool",
+      "plant": "ho-wood",
+      "name": "ホーウッド",
+      "category": "木と香り",
+      "title": "ホーウッドの香りを考える、クスノキとリナロール",
+      "paragraphs": [
+        "ホーウッドの香りを知る手がかりの一つが、花を思わせるリナロールです。クスノキの仲間には、葉にこの成分を多く含む系統があります。",
+        "リナロールの多い葉と少ない葉、採取時期の異なる葉を比べた研究で、細胞内の情報の読み出しを調節する小さなRNAに違いが見つかりました。研究者は、香りを作る過程に関わりそうな組み合わせを絞り込んでいます。",
+        "今回調べた部位は葉です。木部から採ったホーウッド精油の配合を示すデータとは区別して、木が香りを作る仕組みとして読めます。"
+      ],
+      "source": "Rong H et al. Integrative analysis of small RNA and degradome sequencing reveals the role of miRNAs in monoterpene biosynthesis in linalool-type Cinnamomum camphora. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41219833/"
+    },
+    {
+      "id": "ho-wood-heat",
+      "plant": "ho-wood",
+      "name": "ホーウッド",
+      "category": "暑さと植物",
+      "title": "クスノキの香りは、真夏の葉に何をしている？",
+      "paragraphs": [
+        "人に届く香りの分子は、木自身にとってどんな意味を持っているのでしょう。夏の暑さの中で、香り成分の異なる4タイプのクスノキを比べた研究があります。",
+        "リナロールやカンファーなどのモノテルペンを作りにくくしたとき、光合成の働きに変化が現れました。葉の空気の通り道である気孔や、光を受け取る仕組みの反応は、タイプごとに異なりました。",
+        "同じ種類の木でも、暑さの中で光合成を維持する仕組みには違いがあるようです。香りを植物の側から捉えた研究です。"
+      ],
+      "source": "Huang T et al. Effects of Monoterpenes on Stomatal and Photosynthetic Responses to High Temperature Among Four Chemotypes of Cinnamomum camphora. (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43092250/"
+    },
+    {
+      "id": "petitgrain-peel",
+      "plant": "petitgrain",
+      "name": "プチグレン",
+      "category": "葉と果皮",
+      "title": "同じ柑橘の木で、葉と皮の精油を比べる",
+      "paragraphs": [
+        "プチグレンは柑橘の葉や小枝から採る精油です。実の皮を搾った香りとどのくらい似ているのか、柑橘の一種シトロンで調べた研究があります。",
+        "17品種の果皮油とプチグレンを分析すると、果皮油で37成分、プチグレンで42成分が見つかりました。リモネンやゲラニオールなど七つの成分の量を使うと、品種を四つのタイプに分けられました。",
+        "同じ名前の果物でも、香りには品種の違いと部位の違いが重なります。柑橘の葉を使う理由を考える材料です。"
+      ],
+      "source": "Venturini N et al. Chemotaxonomic investigations of peel and petitgrain essential oils from 17 citron cultivars. (2010)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20232339/"
+    },
+    {
+      "id": "petitgrain-isotope",
+      "plant": "petitgrain",
+      "name": "プチグレン",
+      "category": "成分の由来",
+      "title": "レモンの葉と皮に残る、炭素の目印",
+      "paragraphs": [
+        "香りの分子を作る炭素には、重さの違う種類があります。どの種類がどれだけ混じっているかという小さな差が、香料の由来を調べる手がかりになります。",
+        "イタリア産のレモンとマンダリンのプチグレンを調べた研究では、精油に含まれる複数の香り成分について炭素の同位体比を測りました。過去に調べられたそれぞれの果皮油の値と、とても近い結果でした。",
+        "葉と皮で香りの印象が異なっても、同じ分子の炭素に注目すると共通点が見えるのです。"
+      ],
+      "source": "Schipilliti L et al. Determination of petitgrain oils landmark parameters by using gas chromatography-combustion-isotope ratio mass spectrometry and enantioselective multidimensional gas chromatography. (2013)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22552788/"
+    },
+    {
+      "id": "osmanthus-air",
+      "plant": "osmanthus",
+      "name": "キンモクセイ",
+      "category": "気温と花",
+      "title": "キンモクセイの花から漂う香り、気温でどう変わる？",
+      "paragraphs": [
+        "キンモクセイの木の近くで、昨日よりもはっきり香ると感じたことはありませんか。風の運び方に加え、花が空気中に放つ分子にも温度が関係します。",
+        "4品種の花を異なる温度に置き、漂う成分を集めた研究では、多くの品種で19℃のときに最も多くの種類が検出されました。それより高温でも低温でも、検出される種類が減る傾向がありました。",
+        "分子の種類が多いことと、鼻に強く届くことは別です。放たれる量の変化も、品種や分子ごとに違っていました。"
+      ],
+      "source": "Fu J et al. The Emission of the Floral Scent of Four Osmanthus fragrans Cultivars in Response to Different Temperatures. (2017)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28282901/"
+    },
+    {
+      "id": "osmanthus-sweet",
+      "plant": "osmanthus",
+      "name": "キンモクセイ",
+      "category": "香りと甘さ",
+      "title": "キンモクセイを移した緑茶が、甘く香る理由",
+      "paragraphs": [
+        "砂糖を入れる前から甘さを予感させるお茶があります。キンモクセイの花で香りを移した緑茶を使って、複数の匂いの重なりを調べた研究があります。",
+        "研究者はお茶に含まれる濃度に合わせて、イオノン、ゲラニオール、リナロール、デカラクトンなどの香りを二つずつ組み合わせました。甘い香りを強める作用が足し合わさる組み合わせが見つかりました。",
+        "ここでいう甘さは鼻で評価した香りの印象です。舌に届く糖分の量を変えなくても、甘いと感じる手がかりは増えるのです。"
+      ],
+      "source": "Deng G et al. Mechanism of key volatiles in osmanthus scented green tea on the improvement of its aroma and taste quality. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39047484/"
+    },
+    {
+      "id": "osmanthus-tea",
+      "plant": "osmanthus",
+      "name": "キンモクセイ",
+      "category": "花と茶葉",
+      "title": "夏の緑茶に、花の香りを移す時間",
+      "paragraphs": [
+        "収穫した花の香りを茶葉に吸わせる「着香」。長く一緒に置くほど、花の香りがきれいに移るのでしょうか。夏摘みの緑茶とキンモクセイで時間を変えて調べた報告です。",
+        "研究者は人の鼻による評価と成分の分析を組み合わせ、花やココナッツを思わせる香りに関わる分子を絞りました。その量の変化を追うと、この試験では6〜12時間が適していると判断されました。",
+        "茶葉の状態や花の種類が変われば、香りが移る速さも変わります。時間を延ばす以外に、どの香りを残したいかが大切です。"
+      ],
+      "source": "Wang Y et al. Sensory-directed flavor analysis reveals the improvement in aroma quality of summer green tea by osmanthus scenting. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39007121/"
+    },
+    {
+      "id": "lavandin-vapor",
+      "plant": "lavandin",
+      "name": "ラバンジン",
+      "category": "液体と気体",
+      "title": "ラバンジンの瓶を開けたときの香りを調べる",
+      "paragraphs": [
+        "ラバンジンはラベンダーの仲間同士の交雑から生まれた植物です。イタリアで育った品種「グロッソ」で、瓶の中の精油と、その上に漂う気体を分析した研究があります。",
+        "中心になった成分はリナロールと酢酸リナリル。続いて1,8-シネオールやテルピネン-4-オールが見つかりました。少量成分の中には、液体と気体で比率がほぼ変わらないものもありました。",
+        "sawの原料名にある「スーパー」とは別品種の例です。瓶を開けて届く香りを、成分ごとに見ていく方法がわかります。"
+      ],
+      "source": "Garzoli S et al. Liquid and Vapour Phase of Lavandin (Lavandula × intermedia) Essential Oil: Chemical Composition and Antimicrobial Activity. (2019)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31349556/"
+    },
+    {
+      "id": "lavandin-field",
+      "plant": "lavandin",
+      "name": "ラバンジン",
+      "category": "畑と収量",
+      "title": "一株から採れる精油が増えたら、香りも変わる？",
+      "paragraphs": [
+        "ラバンジンの畑で、植物の生育を助ける資材を使うと、精油の収量と中身にどんな影響があるのでしょう。複数の農場で比較した研究があります。",
+        "一株あたりの精油の収量は、農場と処理の組み合わせによって11〜49％増えました。一方、処理による精油や芳香蒸留水の成分構成の変化は明確ではありませんでした。",
+        "むしろ成分の割合には栽培場所による違いがありました。畑でどれだけ採れたかと、瓶の中で何が何割を占めるかは、分けて考える必要があります。"
+      ],
+      "source": "Truzzi E et al. Effects of Biostimulants on the Chemical Composition of Essential Oil and Hydrosol of Lavandin (Lavandula x intermedia Emeric ex Loisel.) Cultivated in Tuscan-Emilian Apennines. (2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34684738/"
+    },
+    {
+      "id": "lavandin-water",
+      "plant": "lavandin",
+      "name": "ラバンジン",
+      "category": "蒸留水と植物",
+      "title": "ラバンジンを蒸留した水は、種にどう働く？",
+      "paragraphs": [
+        "花を蒸留すると、精油のほかに香りの残る水と、蒸し終えた茎や葉が残ります。これらの副産物が、別の植物の育ち方に与える影響を調べた研究です。",
+        "ラバンジンの芳香蒸留水を使った室内試験で、対象とした雑草4種では発芽や成長が抑えられました。作物の中にも影響を受けるものがありましたが、レンズマメなどでは影響が小さくなりました。",
+        "同じ蒸留水でも、相手の植物で反応が違います。畑での利用を考えるには、育てたい作物や土壌の条件まで含めた検証が必要です。"
+      ],
+      "source": "Poveda J et al. Use of by-products from the industrial distillation of lavandin (Lavandula x intermedia) essential oil as effective bioherbicides. (2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39689529/"
+    },
+    {
+      "id": "vanilla-beans",
+      "plant": "vanilla",
+      "name": "バニラ",
+      "category": "香りの強さ",
+      "title": "バニラの主役は、本当にバニリン？",
+      "paragraphs": [
+        "バニラのさやには多くの香り成分が含まれています。その中でどれが鼻に届きやすいかを考えるには、含まれる量と、人が気づける最低濃度の両方が必要です。",
+        "種類や産地の異なるバニラを集めた研究では、それぞれの成分の濃度を、匂いに気づく濃度で割って比べました。バニリンの値が最も高く、とくにプラニフォリア種の試料で目立ちました。",
+        "量が少なくても人が敏感に感じる分子は無視できません。主役のほかにどんな匂いが重なるかが、産地の違いを考える手がかりになります。"
+      ],
+      "source": "Tran TKL et al. Molecular Aroma Composition of Vanilla Beans from Different Origins. (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39141612/"
+    },
+    {
+      "id": "vanilla-pod",
+      "plant": "vanilla",
+      "name": "バニラ",
+      "category": "分析と抽出",
+      "title": "バニラのさやから84種類、どうやって数えた？",
+      "paragraphs": [
+        "バニラの香りを調べるとき、さやの周囲の空気を集める方法と、蒸留して取り出す方法では、見つかる分子が変わります。",
+        "抽出方法を比べた研究で、全体では84種類の揮発成分が見つかりました。蒸留と抽出を同時に行う方法では51種類、空気中の分子を繊維に集める方法では28種類が検出されました。",
+        "同じ成分が両方に現れることも、片方だけに現れることもあります。研究者は二つの方法を組み合わせ、さやの香りを広く捉えることを提案しています。"
+      ],
+      "source": "Yeh CH et al. Effects of Different Extraction Methods on Vanilla Aroma. (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35889468/"
+    },
+    {
+      "id": "peppermint-eucalyptus-forest",
+      "plant": "peppermint-eucalyptus",
+      "name": "ユーカリ・ペパーミント",
+      "category": "森と葉",
+      "title": "山火事の後、最初に戻ってくる葉のつくり",
+      "paragraphs": [
+        "ユーカリの森で火災により樹冠が失われた後、同じ木から再び芽が伸びます。戻ってくる葉は、年を追ってどんな姿に変わっていくのでしょうか。",
+        "オーストラリアでユーカリの一種Eucalyptus divesとラディアータの回復を追った研究があります。早い時期にできた葉は後の葉よりも厚く、細胞の間には空気の通る空間が多くありました。一方、光合成の能力は後の年に作られた葉のほうが高くなりました。",
+        "葉が茂って見えるようになっても、内部の構造や炭素を取り込む働きは変わり続けています。森の回復を一枚の葉から追った記録です。"
+      ],
+      "source": "Turnbull TL et al. Anatomical and physiological regulation of post-fire carbon and water exchange in canopies of two resprouting Eucalyptus species. (2014)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25108550/"
+    },
+    {
+      "id": "atlas-cedar-scent",
+      "plant": "atlas-cedar",
+      "name": "アトラスシダー",
+      "category": "木の香り",
+      "title": "シダーウッドの奥にある、薄めても残る匂い",
+      "paragraphs": [
+        "木の精油を少しずつ薄めたら、最後まで残る匂いはどれでしょう。アトラスシダーの木部から採った精油を、12人の評価者の鼻で調べた研究があります。",
+        "成分を分けて嗅ぎ、どこまで薄めても検出できるかを比較すると、ベスチテノンと4-アセチル-1-メチルシクロヘキセンという二つの物質がとくに強く匂いました。",
+        "木の精油を重量順に並べた表だけでは、わずかな量で印象を決める分子を見落とすことがあります。人の鼻を分析に加える意味がここにあります。"
+      ],
+      "source": "Uehara A et al. Odor-active constituents of Cedrus atlantica wood essential oil. (2017)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28968531/"
+    },
+    {
+      "id": "atlas-cedar-trees",
+      "plant": "atlas-cedar",
+      "name": "アトラスシダー",
+      "category": "同じ樹種の違い",
+      "title": "48試料を比べて見えた、二つの木の香り",
+      "paragraphs": [
+        "同じ島で育った同じ種類の木から精油を採っても、成分の比率には違いがあります。コルシカ島のアトラスシダーの木部から得た48試料の分析です。",
+        "研究者が成分の組み合わせの似た試料を集めると、二つのグループに分かれました。全体の44％を占める群はαピネンが中心で、残りの56％の群ではヒマカロールが中心でした。",
+        "一つの試料の分析値を、その樹種全体の標準とするのは難しいことがわかります。産地の名前が同じでも、香りの違いを知るにはロットごとの記録が役に立ちます。"
+      ],
+      "source": "Paoli M et al. Chemical variability of the wood essential oil of Cedrus atlantica Manetti from Corsica. (2011)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21337506/"
+    },
+    {
+      "id": "atlas-cedar-mice",
+      "plant": "atlas-cedar",
+      "name": "アトラスシダー",
+      "category": "動物と感覚",
+      "title": "シダーウッドと痛みの研究、マウスで何を測った？",
+      "paragraphs": [
+        "動物に痛みの強さを言葉で尋ねることはできません。研究では、触れたときに足を引くといった観察できる動作を、刺激への敏感さの手がかりにします。",
+        "手術後のマウスを対象にした実験で、アトラスシダー精油の香りを吸った条件では、機械的な刺激に対する過敏な反応が小さくなりました。研究者は、神経系が痛みの伝わり方を調節する仕組みに注目しています。",
+        "ここで測ったのはマウスの行動です。人の術後の痛みや、香水として身に着けたときの体験にそのまま置き換えることはできません。"
+      ],
+      "source": "Martins DF et al. Inhalation of Cedrus atlantica essential oil alleviates pain behavior through activation of descending pain modulation pathways in a mouse model of postoperative pain. (2015)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26344850/"
     }
   ],
   "sawwSchedule": [
@@ -1355,6 +2089,206 @@
     ]
   },
   "photos": {
+    "frankincense": {
+      "src": "assets/research/frankincense.webp",
+      "width": 1120,
+      "height": 840,
+      "alt": "乳香の樹脂",
+      "source": "https://commons.wikimedia.org/wiki/File:Frankincense_2005-12-31.jpg",
+      "author": "snotch",
+      "licenseType": "pd",
+      "license": "1.0"
+    },
+    "patchouli": {
+      "src": "assets/research/patchouli.webp",
+      "width": 1120,
+      "height": 840,
+      "alt": "パチュリの花と葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Pogostemon_cablin_001.jpg",
+      "author": "Valérie75（推定）",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "caraway": {
+      "src": "assets/research/caraway.webp",
+      "width": 1120,
+      "height": 746,
+      "alt": "乾燥したキャラウェイの果実",
+      "source": "https://commons.wikimedia.org/wiki/File:K%C3%BCmmel_2012-07-08-9523.jpg",
+      "author": "Slick",
+      "licenseType": "cc0",
+      "license": "1.0"
+    },
+    "japanese-mint": {
+      "src": "assets/research/japanese-mint.webp",
+      "width": 747,
+      "height": 1120,
+      "alt": "ハッカの仲間、Mentha canadensisの花と葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Mentha_canadensis.jpg",
+      "author": "Mjhuft",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "basil": {
+      "src": "assets/research/basil.webp",
+      "width": 1120,
+      "height": 747,
+      "alt": "スイートバジルの葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Ocimum_basilicum_8zz.jpg",
+      "author": "David J. Stang",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "lemon-eucalyptus": {
+      "src": "assets/research/lemon-eucalyptus.webp",
+      "width": 733,
+      "height": 1120,
+      "alt": "レモンユーカリの木",
+      "source": "https://commons.wikimedia.org/wiki/File:Corymbia_citriodora.jpg",
+      "author": "Bidgee",
+      "licenseType": "by",
+      "license": "3.0"
+    },
+    "peppermint-eucalyptus": {
+      "src": "assets/research/peppermint-eucalyptus.webp",
+      "width": 1120,
+      "height": 840,
+      "alt": "Eucalyptus divesの葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Eucalyptus_dives_leaf1.JPG",
+      "author": "John Moss",
+      "licenseType": "pd",
+      "license": "1.0"
+    },
+    "sage": {
+      "src": "assets/research/sage.webp",
+      "width": 1120,
+      "height": 973,
+      "alt": "セージの花と葉",
+      "source": "https://commons.wikimedia.org/wiki/File:%28MHNT%29_Salvia_officinalis_flowers.jpg",
+      "author": "Didier Descouens",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "hiba": {
+      "src": "assets/research/hiba.webp",
+      "width": 840,
+      "height": 1120,
+      "alt": "ヒバの木",
+      "source": "https://commons.wikimedia.org/wiki/File:Thujopsis_dolabrata4.jpg",
+      "author": "KENPEI",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "juniper": {
+      "src": "assets/research/juniper.webp",
+      "width": 896,
+      "height": 1120,
+      "alt": "セイヨウネズの球果",
+      "source": "https://commons.wikimedia.org/wiki/File:Juniperus_communis_fruits_-_Keila.jpg",
+      "author": "Ivar Leidus",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "carrot-seed": {
+      "src": "assets/research/carrot-seed.webp",
+      "width": 1120,
+      "height": 840,
+      "alt": "野生ニンジンの花と草姿",
+      "source": "https://commons.wikimedia.org/wiki/File:Daucus_carota_Aberystwyth_2024_Far.jpg",
+      "author": "Kieran Roy Powell",
+      "licenseType": "by",
+      "license": "4.0"
+    },
+    "plumeria": {
+      "src": "assets/research/plumeria.webp",
+      "width": 960,
+      "height": 720,
+      "alt": "プルメリア・ルブラの花",
+      "source": "https://commons.wikimedia.org/wiki/File:Plumeria_rubra-4.JPG",
+      "author": "Varun Pabrai",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "geranium": {
+      "src": "assets/research/geranium.webp",
+      "width": 960,
+      "height": 642,
+      "alt": "ローズゼラニウムの花と葉",
+      "source": "https://commons.wikimedia.org/wiki/File:Rose_Geranium_-_cluster.jpg",
+      "author": "Laitche",
+      "licenseType": "pd",
+      "license": "1.0"
+    },
+    "thyme": {
+      "src": "assets/research/thyme.webp",
+      "width": 250,
+      "height": 200,
+      "alt": "タイムの一種、Thymus vulgaris",
+      "source": "https://commons.wikimedia.org/wiki/File:Thymus_vulgaris1.JPG",
+      "author": "Henry Brisse",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "ho-wood": {
+      "src": "assets/research/ho-wood.webp",
+      "width": 475,
+      "height": 375,
+      "alt": "大山祇神社のクスノキ",
+      "source": "https://commons.wikimedia.org/wiki/File:Cinnamomum_camphora20050314.jpg",
+      "author": "139",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "petitgrain": {
+      "src": "assets/research/petitgrain.webp",
+      "width": 960,
+      "height": 640,
+      "alt": "ビターオレンジの葉と果実",
+      "source": "https://commons.wikimedia.org/wiki/File:Citrus_aurantium.jpg",
+      "author": "A. Barra",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "osmanthus": {
+      "src": "assets/research/osmanthus.webp",
+      "width": 1120,
+      "height": 747,
+      "alt": "キンモクセイの花",
+      "source": "https://commons.wikimedia.org/wiki/File:Osmanthus_fragrans_%28orange_flowers%29.jpg",
+      "author": "Laitr Keiows",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "lavandin": {
+      "src": "assets/research/lavandin.webp",
+      "width": 960,
+      "height": 638,
+      "alt": "ラバンジンの一品種、グロッソ",
+      "source": "https://commons.wikimedia.org/wiki/File:Lavandula_intermedia_Grosso_1zz.jpg",
+      "author": "David J. Stang",
+      "licenseType": "by-sa",
+      "license": "4.0"
+    },
+    "vanilla": {
+      "src": "assets/research/vanilla.webp",
+      "width": 545,
+      "height": 1120,
+      "alt": "バニラのさや",
+      "source": "https://commons.wikimedia.org/wiki/File:Vanilla_6beans.JPG",
+      "author": "B.navez",
+      "licenseType": "by-sa",
+      "license": "3.0"
+    },
+    "atlas-cedar": {
+      "src": "assets/research/atlas-cedar.webp",
+      "width": 747,
+      "height": 1120,
+      "alt": "アトラスシダーの木",
+      "source": "https://commons.wikimedia.org/wiki/File:Moroccan_Atlantic_cedar.jpg",
+      "author": "Nikos D. Karabelas",
+      "licenseType": "by",
+      "license": "4.0"
+    },
     "carrot": {
       "src": "assets/research/carrot.webp",
       "alt": "市場に並ぶニンジンの根",

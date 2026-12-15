@@ -714,3 +714,17 @@ a.region:hover strong{text-decoration:underline}
  .plant-tabs button{padding:5px 4px;font-size:clamp(11px,3vw,14px)}
 }
 .saww-event-date{overflow-wrap:anywhere}
+
+/* Product-specific reading list */
+.ingredient-studies{margin:26px 0;align-items:start}
+.ingredient-study{min-width:0}
+.ingredient-study small{overflow-wrap:anywhere}
+.ingredient-study summary,.ingredient-study details a{font-size:14px;line-height:1.65;padding-block:11px;min-height:46px}
+.ingredient-study summary{cursor:pointer;color:var(--g2);font-weight:700}
+.ingredient-study details a{display:block;border-top:1px solid var(--line);text-underline-offset:4px}
+.ingredient-study .reading img{object-position:center}
+@media(max-width:760px){
+ .ingredient-study details{padding-bottom:10px}
+ .ingredient-study summary{padding-top:4px}
+ .ingredient-study .reading{padding-bottom:10px}
+}

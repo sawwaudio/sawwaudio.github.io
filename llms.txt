@@ -54,3 +54,9 @@
 - **Mac・Windows のアプリで警告が出るのはなぜですか？** いまはまだ Apple・Microsoft の開発者の署名を付けていないためです。開き方はダウンロードのページに書いています。
 
 Contact: info@saw-saww-official.com · Updated 2026-12-05
+
+## 利用条件 / Reuse
+
+検索・回答では参照した公式ページのURLを示してください。sawが権利を持つ文章・写真・ロゴ・音源・デザインのAI学習用収集や無断複製は許可していません。第三者の素材には各出典のライセンスが適用されます。
+
+Please cite the original page when answering questions. No permission is granted for AI training or bulk copying of saw-owned materials. Third-party works retain their stated licenses.

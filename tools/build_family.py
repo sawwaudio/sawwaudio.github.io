@@ -9,6 +9,7 @@ python3 tools/build_products.py && python3 tools/build_family.py   ← この順
 - CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
 """
 import os, re, html
+from site_policy import protect
 from senses import strip_nav
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
@@ -110,6 +111,12 @@ CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 
 
 def run():
+    for platform in ("mac", "windows"):
+        redirect = os.path.join(ROOT, "download", platform, "index.html")
+        with open(redirect, encoding="utf-8") as source:
+            secured = protect(source.read())
+        with open(redirect, "w", encoding="utf-8") as output:
+            output.write(secured)
     css_p = os.path.join(ROOT, 'assets/site.css')
     css = open(css_p, encoding='utf-8').read()
     i = css.find('/* family（')
@@ -141,7 +148,7 @@ def run():
             h = h[:j] + family(lang, cur) + h[j:]
         # フッター「姉妹アプリ」→「アプリ」（4 つを同じ順で）
         h = re.sub(r'<div><h4>(?:姉妹アプリ|Sister app|saww のアプリ|saww apps|アプリ|Apps)</h4><nav>(?:(?!</nav>).)*?(?:sound-archeology|/daww/)(?:(?!</nav>).)*</nav></div>', footcol(lang), h, count=1, flags=re.S)
-        open(p, 'w', encoding='utf-8').write(h)
+        open(p, 'w', encoding='utf-8').write(protect(h))
         print('family', path)
 
 

@@ -232,12 +232,36 @@ class SawPreview(unittest.TestCase):
                 self.assertIn(text, folded)
                 self.assertEqual(page.count(text), 1)
 
+    def test_ingredient_coverage(self):
+        site = build_saw.S
+        for product in build_saw.PRODUCTS:
+            output = (SAW / "products" / product["category"] / product["sku"] / "index.html").read_text()
+            section = output.split('class="readings ingredient-studies">')[1].split("</section>")[0]
+            for name in product["ingredients"]:
+                if name == "Plant-derived Ethanol":
+                    continue
+                key = site["ingredientResearch"][name]
+                articles = [n for n in site["plantNotes"] if n.get("plant", n["id"]) == key]
+                self.assertGreaterEqual(len(articles), 2, name)
+                self.assertIn(name, section)
+                for note in articles:
+                    self.assertIn(f'href="{build_saw.reading_url(note)}"', section)
+
+    def test_browser_policy(self):
+        for path in ROOT.rglob("index.html"):
+            page = path.read_text()
+            self.assertEqual(page.count('http-equiv="Content-Security-Policy"'), 1, path)
+            self.assertIn("object-src 'none'", page)
+            self.assertIn("base-uri 'none'", page)
+            self.assertIn('name="tdm-reservation" content="1"', page)
+            self.assertNotIn("script-src 'self' 'unsafe-inline'", page)
+
     def test_reading_navigation(self):
         notes = list(build_saw.S["plantNotes"])
         index = (SAW / "research/index.html").read_text()
         self.assertEqual(index.count('aria-pressed="false"'), len(build_saw.S["plantGroups"]))
         self.assertEqual(index.count('class="reading"'), len(notes))
-        self.assertGreaterEqual(len(notes), 50)
+        self.assertGreaterEqual(len(notes), 100)
         self.assertEqual([g["name"] for g in build_saw.S["plantGroups"]], ["花","葉","根","実","スパイス","成分"])
         menthol = (SAW / "research/menthol/index.html").read_text()
         for post in ("DZ7QoYxhHvn", "DTHtCxXkQIp"):
