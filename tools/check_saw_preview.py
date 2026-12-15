@@ -18,6 +18,23 @@ PUBLIC_URL = "https://sawwaudio.github.io/saw/"
 
 
 class SawPreview(unittest.TestCase):
+    def test_yadom_galleries(self):
+        pages = {"": build_saw.P["yadomCollectionImages"]}
+        pages.update({p["sku"]: p["images"] for p in build_saw.PRODUCTS if p["category"] == "yadom"})
+        for sku, images in pages.items():
+            with self.subTest(sku=sku):
+                html = (SAW / "products/yadom" / sku / "index.html").read_text()
+                self.assertEqual(len(images), 3 if sku else 2)
+                self.assertEqual(html.count('name="yadom-shot"'), len(images))
+                self.assertEqual(html.count('name="yadom-shot" checked'), 1)
+                self.assertIn(versioned("/saw/assets/yadom.css"), html)
+                self.assertIn(f'property="og:image" content="{PUBLIC_URL}{build_saw.large_image(images[0])}"', html)
+                for image in images:
+                    self.assertIn(f'alt="{build_saw.e(image["alt"])}"', html)
+                    for path in [image["src"], *image.get("variants", {}).values()]:
+                        self.assertTrue((SAW / path).is_file(), path)
+                        self.assertIn("/saw/" + path, html)
+
     def test_saww_order(self):
         entries = build_saw.S["sawwSchedule"]
         expected = sorted(e["startsAt"] for e in entries)
