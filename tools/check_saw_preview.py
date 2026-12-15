@@ -140,7 +140,11 @@ class SawPreview(unittest.TestCase):
         self.assertIn('src="/assets/icon.svg"', music)
         self.assertIn('src="/saw/assets/sound/ssa-icon.svg"', music)
         visual = pages["sawww"]
-        self.assertLess(visual.index('id="art"'), visual.index('id="design"'))
+        self.assertLess(visual.index('id="design"'), visual.index('id="art"'))
+        design = visual.split('id="design"', 1)[1].split('id="art"', 1)[0]
+        self.assertLess(design.index('src="/assets/v/bloom-square-saw.mp4"'), design.index('src="/saw/assets/logo.webp"'))
+        for ext in ("mp4", "webp"):
+            self.assertTrue((ROOT / f"assets/v/bloom-square-saw.{ext}").is_file())
         self.assertNotIn('id="tour"', visual)
         self.assertLess(pages["yu"].index('id="policy"'), pages["yu"].index('id="tour"'))
         self.assertIn('/yu/#tour', pages['sou'])
@@ -149,7 +153,7 @@ class SawPreview(unittest.TestCase):
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
             "saww": ["SAE", "SSA", "DAWW", "DJ"],
-            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "デザイン"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
             "yu": ["Serena", "CBD", "観光"],
