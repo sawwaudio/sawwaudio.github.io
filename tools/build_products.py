@@ -8,6 +8,7 @@ python3 tools/build_products.py → daww/index.html・en/daww/index.html・axiom
 - 書いてあることは、アプリに実装済みのことだけ。効能はうたわない。
 """
 import os, re, html
+from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://sawwaudio.github.io/'
 SAE = SITE + 'audio-ecosystem/'
@@ -45,22 +46,30 @@ T = {
   ),
   axv=dict(
    title='AXIOM VISION — 音を形にする｜saww audio ecosystem',
-   desc='AXIOM VISION のコンセプトは「音を形にする」。SAE・SSAの音やマイク入力を受け取り、目に見える形にする映像アプリです。形を操作しながら、リール動画を作れます。',
+   desc='AXIOM VISION は声や楽器、音声ファイル、SAE・SSA の音をリアルタイムで映像にします。シーンの保存と切り替え、縦動画の録画、直前の映像を残す REWIND の使い方を紹介します。',
    eyebrow='AXIOM VISION', h1='音を形にする。',
-   lead='SAEやSSAで再生している音、マイクで拾った声や楽器の音を、リアルタイムで映像にします。音に合わせて動く形を操作しながら、リール動画も作れます。',
-   ctas=[('AXIOM VISION を開く', AXV, 'primary'), ('SAE を開く', SAE, 'ghost'), ('SSA を開く', SSA, 'ghost')],
-   note='AXIOM VISION は SAE・SSA とは別のサイトで動きます。つないでも、SAE と SSA で鳴っている音そのものは変わりません。',
+   lead='声や楽器の音、音声ファイル、SAE・SSA の演奏をリアルタイムで映像に。気に入った形と色を保存して、曲に合わせて切り替えられます。',
+   ctas=[('AXIOM VISION を開く', AXV, 'primary'), ('操作画面を見る ↓', '#live', 'ghost')],
+   note='まずは DEMO で。マイクや音声ファイルがなくても試せます。',
    k='つなぎ方', h='音を鳴らして、映像とつなぐ。',
    cards=[
     ('SAE から', 'リールの欄の「◎ AXIOM VISION で映像を作る」を押すと、AXIOM VISION が開いて、いま鳴っている音につながります。'),
-    ('SSA から', '「書き出す」の「◎ AXIOM VISION で映像を作る」を押すと、名曲の演奏に合わせて映像が動きます。AXIOM VISION の窓で形を選んで「録画」を押すと、音つきの動画になります。'),
+    ('SSA から', '「書き出す」の「◎ AXIOM VISION で映像を作る」を押すと、名曲の演奏に合わせて映像が動きます。AXIOM VISION の窓で形を選んで「● REC」を押すと、音つきの動画になります。'),
     ('AXIOM VISION から', 'AXIOM VISION から SAE や SSA を開くと、上に案内が出ます。押すと音が鳴り、映像がその音に反応します。'),
    ],
    flow_h='SAE・SSA と AXIOM VISION', flow_p='SAE と SSA が音を鳴らし、AXIOM VISION がその音を形にします。接続の仕組み（AXIOM LINK）は、鳴っている音を映像の窓へ分けて送るだけで、再生の音には手を加えません。',
    media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION がヒグラシの声を形にしているところ', 'ヒグラシの録音（Σ64、CC BY 4.0、Wikimedia Commons）を AXIOM VISION で形にしたリール。音ありで再生できます。'),
-   gallery=[('/assets/p/axv-app.webp', 'AXIOM VISION の画面', '左が形のステージ、右で形（FORMS）と音の形（SHAPE）を選びます。上で入力を SAE・SSA・マイク・音声ファイルから選べます。', 0),
-            ('/assets/p/axv-form2.webp', '同じ音から、別の形', '準周期・液体・反応拡散など、形ごとに音の受け取り方が変わります。', 0),
-            ('/assets/p/axv-form9.webp', 'リールにする', '9:16 にして ● REC で、音つきの縦動画になります。', 0)],
+   nav=['ライブ操作', 'シーン', '録画', 'つなぎ方'],
+   launch='開く',
+   sources=[('SAE を開く', SAE), ('SSA を開く', SSA)],
+   live=[
+    ('波・光・拍', '音のどこに反応させる？', '「波」は低音で形がうねり、「光」は中音で色が濃くなります。「拍」ではキックに合わせて拡大し、スネアに合わせて残像が伸びます。',
+     'HOLD で構図と配色を保ったまま、音に合わせて動かせます。NEXT で次の形へ。', '「光」を選んだパソコンの操作画面。右の DIRECTOR に HOLD・SAVE・NEXT が並ぶ'),
+    ('SAVE / SCENES', '好きな場面を呼び出す', 'スマホは画面下、パソコンは右側の SAVE で、形や色の設定をこのブラウザに保存します。',
+     'SCENES から画像を選ぶと、今の音源と画面比率のまま切り替わります。拍が安定していれば、次の小節に合わせることもできます。', '保存したシーンの画像と小節に合わせて切り替える設定'),
+    ('REC / REWIND', '直前の映像を残す', '縦動画を撮るなら、9:16 を選んで ● REC。マイクや音声ファイルを使うときは、REEL であらかじめ REWIND をオンにしておくと、直前の映像と音を最大10秒まで残せます。',
+     '「直前を保存」を押すと動画になります。REWIND は対応ブラウザ限定の試験機能です。', 'スマホの縦画面。映像の下に「直前を保存」と HOLD・SAVE・NEXT・REC の操作バー'),
+   ],
   ),
   sec_k='SAE と SSA をつなぐ', sec_h='音を仕上げる DAWW、音を形にする AXIOM VISION。',
   sec_cards=[('DAWW', '素材をトラックに並べて、エフェクト・オートメーション・ワープで曲に仕上げる。', '/daww/'), ('AXIOM VISION', '音を形にする。鳴らしている音を目に見える形にして、操作しながらリールを作る。', '/axiom-vision/')],
@@ -94,28 +103,72 @@ T = {
   ),
   axv=dict(
    title='AXIOM VISION — giving sound a form | saww audio ecosystem',
-   desc='AXIOM VISION gives sound a form. Visualize sound from SAE, SSA or your microphone in real time. Shape them while you make a reel.',
+   desc='AXIOM VISION turns live sound, audio files and music from SAE or SSA into real-time visuals. Learn how to save scenes, switch on the beat, record reels and use REWIND.',
    eyebrow='AXIOM VISION', h1='Giving sound a form.',
-   lead='Turn music from SAE or SSA, your voice or a live instrument picked up by your microphone into moving shapes. Adjust the visuals in real time as you record a reel.',
-   ctas=[('Open AXIOM VISION', AXV, 'primary'), ('Open SAE', SAE + '?lang=en', 'ghost'), ('Open SSA', SSA + '?lang=en', 'ghost')],
-   note='AXIOM VISION runs on its own site. Connecting it does not change the sound playing in SAE or SSA.',
+   lead='Turn a voice, an instrument, an audio file or music from SAE or SSA into live visuals. Save the shapes and colors you like, then switch scenes as the music changes.',
+   ctas=[('Open AXIOM VISION', AXV, 'primary'), ('See the controls ↓', '#live', 'ghost')],
+   note='Try DEMO first. You can start without a microphone or an audio file.',
    k='How to connect', h='Play the sound, connect the visuals.',
    cards=[
     ('From SAE', 'In the reel section, press “◎ Make visuals in AXIOM VISION”. AXIOM VISION opens and connects to the sound playing now.'),
-    ('From SSA', 'In Export, press “◎ Make visuals in AXIOM VISION”. The visuals follow the performance; pick a shape and press Record in the AXIOM VISION window to get a video with sound.'),
+    ('From SSA', 'In Export, press “◎ Make visuals in AXIOM VISION”. The visuals follow the performance. Pick a shape and press ● REC in AXIOM VISION to record a video with sound.'),
     ('From AXIOM VISION', 'When AXIOM VISION opens SAE or SSA, a bar appears at the top. Press it to play; the visuals react to the sound.'),
    ],
-   flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION gives it a form. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window; playback itself is untouched.',
+   flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION gives it a form. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window without changing playback.',
    media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION giving form to a cicada call', 'A reel made in AXIOM VISION from a recording of Tanna japonensis (Σ64, CC BY 4.0, Wikimedia Commons). Play it with sound.'),
-   gallery=[('/assets/p/axv-app.webp', 'The AXIOM VISION screen', 'The stage on the left; pick a form (FORMS) and the sound’s shape (SHAPE) on the right. Choose the input at the top: SAE, SSA, mic or an audio file.', 0),
-            ('/assets/p/axv-form2.webp', 'One sound, many forms', 'Quasicrystal, liquid, reaction–diffusion: each form listens to the sound in its own way.', 0),
-            ('/assets/p/axv-form9.webp', 'Make it a reel', 'Switch to 9:16 and press ● REC for a vertical video with sound.', 0)],
+   nav=['Live controls', 'Scenes', 'Recording', 'Connect'],
+   launch='Open',
+   sources=[('Open SAE', SAE + '?lang=en'), ('Open SSA', SSA + '?lang=en')],
+   live=[
+    ('波・光・拍', 'What moves the image?', 'Choose 波 (wave) to bend shapes with the bass, or 光 (light) to deepen colors with the mids. With 拍 (beat), the kick drives the zoom and the snare leaves a trail.',
+     'Press HOLD to keep the composition and palette as the image responds to sound. Press NEXT to move to the next form.', 'Desktop view with 光 selected and HOLD, SAVE and NEXT in the Director panel'),
+    ('SAVE / SCENES', 'Bring back a scene', 'Press SAVE at the bottom on mobile or on the right on desktop. This saves your visual settings in this browser.',
+     'Pick a thumbnail in SCENES to switch looks while keeping the current audio source and aspect ratio. With a steady beat, you can cue the change for the next bar.', 'Saved scenes with thumbnails and the option to switch at the next bar'),
+    ('REC / REWIND', 'Catch the last few seconds', 'Choose 9:16 and press ● REC for a vertical video. With a microphone or audio file, turn on REWIND in REEL ahead of time to capture up to the last 10 seconds of video and sound.',
+     'Tap 直前を保存 to save the clip. REWIND is experimental and requires a supported browser.', 'Portrait view with the REWIND shortcut above the HOLD, SAVE, NEXT and REC controls'),
+   ],
   ),
   sec_k='Connecting SAE and SSA', sec_h='DAWW finishes the sound. AXIOM VISION gives it form.',
   sec_cards=[('DAWW', 'Arrange material on tracks and finish it with effects, automation and warp.', '/en/daww/'), ('AXIOM VISION', 'Gives sound a form: the sound you play becomes shapes you can see and shape while you make a reel.', '/en/axiom-vision/')],
   more='Learn more', foot_h='Sister app',
  ),
 }
+
+
+LIVE_VIEWS = ('live', 'scenes', 'rewind')
+
+
+def axv_header(head, t):
+    # Keep the shared language menu, but don't offer SAE's installer for AXIOM VISION.
+    start = head.index('>', head.index('<nav class="links"')) + 1
+    end = head.index('</nav>', start)
+    lang = head.index('<span class="langsw ', start, end)
+    switch = head[lang:head.index('</span>', lang, end) + len('</span>')]
+    links = ''.join(f'<a href="#{anchor}">{e(label)}</a>'
+                    for anchor, label in zip((*LIVE_VIEWS, 'ch'), t['nav']))
+    launch = f'<a class="btn primary small keep" href="{AXV}" aria-label="{e(t["ctas"][0][0])}">{e(t["launch"])}</a>'
+    head = head[:start] + links + switch + launch + head[end:]
+    # Use a JPEG for link previews, and the smaller WebP on the page.
+    preview = 'assets/p/axv-live.jpg'
+    with Image.open(os.path.join(ROOT, preview)) as image:
+        values = {'': SITE + preview, ':width': image.width, ':height': image.height, ':alt': t['live'][0][-1]}
+    for suffix, value in values.items():
+        tag = f'<meta property="og:image{suffix}" content="'
+        head = re.sub(tag + '[^"]*">', tag + e(str(value)) + '">', head, count=1)
+    return head.replace('</head>', '<link rel="stylesheet" href="/assets/p/axiom-live.css"></head>')
+
+
+def axv_screens(t, wh):
+    views = []
+    for view, (label, title, text, note, alt) in zip(LIVE_VIEWS, t['live']):
+        src = f'/assets/p/axv-{view}.webp'
+        views.append(
+            f'<article id="{view}" aria-labelledby="{view}-title">'
+            f'<img src="{src}" alt="{e(alt)}" {wh(src)} loading="lazy" decoding="async">'
+            f'<div><p class="av-label">{e(label)}</p><h2 id="{view}-title">{e(title)}</h2>'
+            f'<p>{e(text)}</p><p>{e(note)}</p></div></article>'
+        )
+    return '<div class="wrap av-screens">' + '\n'.join(views) + '</div>\n'
 
 
 def page(lang, key, slug):
@@ -125,6 +178,7 @@ def page(lang, key, slug):
     ja_p, en_p = '/' + slug + '/', '/en/' + slug + '/'
     head = tpl[:tpl.index('<main')]
     if key == "axv":
+        head = axv_header(head, t)
         # Keep the app identity and the language picker on one line.
         home = '/axiom-vision/' if lang == 'ja' else '/en/axiom-vision/'
         head = re.sub(r'<a class="brand"[^>]+>.*?<em class="site-tag">',
@@ -152,24 +206,34 @@ def page(lang, key, slug):
                       foot, count=1)
         foot = re.sub(r'<h4>(?:アプリ|App)</h4><nav>', f'<h4>AXIOM VISION</h4><nav><a href="{AXV}">{e(t["ctas"][0][0])}</a></nav><h4>SAE</h4><nav>', foot, count=1)
     ctas = ''.join('<a class="btn %s" href="%s"%s>%s</a>' % (c, e(u), ' rel="noopener"' if u.startswith('http') else '', e(l)) for l, u, c in t['ctas'])
-    cards = ''.join('<article class="role"><h3>%s</h3><p>%s</p></article>' % (e(a), e(b)) for a, b in t['cards'])
+    cards = ''
+    for i, (name, text) in enumerate(t['cards']):
+        source = ''
+        if i < len(t.get('sources', [])):
+            label, href = t['sources'][i]
+            source = f'<a class="av-source" href="{e(href)}">{e(label)}</a>'
+        cards += f'<article class="role"><h3>{e(name)}</h3><p>{e(text)}</p>{source}</article>'
     mv = t['media']
     autoplay = ' autoplay muted' if key == 'daww' else ' muted controls'
     media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s"%s loop playsinline preload="metadata" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(mv[0]), e(mv[1]), autoplay, e(mv[2]), e(mv[3]))
-    from PIL import Image as _I
     def wh(img):
-        w, h = _I.open(os.path.join(ROOT, img.lstrip('/'))).size
+        with Image.open(os.path.join(ROOT, img.lstrip('/'))) as image:
+            w, h = image.size
         return 'width="%d" height="%d"' % (w, h)
-    figs = ''.join('<figure%s><img src="%s" alt="%s" %s loading="lazy" decoding="async"><figcaption><b>%s</b>%s</figcaption></figure>' % (' class="g-phone"' if ph else '', e(img), e(ti), wh(img), e(ti), e(tx)) for img, ti, tx, ph in t['gallery'])
-    gk = {'ja': '使っているところ', 'en': 'In use'}[lang]
-    gallery = '<section class="tight" aria-labelledby="gh2"><div class="wrap"><p class="kicker">%s</p><h2 id="gh2">%s</h2><div class="gallery">%s</div></div></section>\n' % (e(gk), e(t['eyebrow']), figs)
+    screens = gallery = ''
+    if key == 'axv':
+        screens = axv_screens(t, wh)
+    else:
+        figs = ''.join('<figure%s><img src="%s" alt="%s" %s loading="lazy" decoding="async"><figcaption><b>%s</b>%s</figcaption></figure>' % (' class="g-phone"' if ph else '', e(img), e(ti), wh(img), e(ti), e(tx)) for img, ti, tx, ph in t['gallery'])
+        gk = {'ja': '使っているところ', 'en': 'In use'}[lang]
+        gallery = '<section class="tight" aria-labelledby="gh2"><div class="wrap"><p class="kicker">%s</p><h2 id="gh2">%s</h2><div class="gallery">%s</div></div></section>\n' % (e(gk), e(t['eyebrow']), figs)
     main = f'''<main id="main">
 <section class="hero" aria-labelledby="h1" style="padding-bottom:56px"><div class="wrap pm-hero"><div>
 <p class="eyebrow">{e(t['eyebrow'])}</p><h1 id="h1">{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p>
 <div class="ctas">{ctas}</div>
 <p class="note">{e(t['note'])}</p>
 </div>{media}</div></section>
-<section class="tight" aria-labelledby="ch" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap"><p class="kicker">{e(t['k'])}</p><h2 id="ch">{e(t['h'])}</h2>
+{screens}<section class="tight" aria-labelledby="ch" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap"><p class="kicker">{e(t['k'])}</p><h2 id="ch">{e(t['h'])}</h2>
 <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:28px">{cards}</div></div></section>
 {gallery}<section class="tight" aria-labelledby="fh2"><div class="narrow"><h2 id="fh2">{e(t['flow_h'])}</h2><p>{e(t['flow_p'])}</p></div></section>
 </main>'''
