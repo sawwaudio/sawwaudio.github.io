@@ -60,6 +60,15 @@ Disallow: /
 User-agent: Meta-ExternalFetcher
 Disallow: /
 
+# Additional bulk collection and dataset crawlers
+User-agent: Omgilibot
+User-agent: Ai2Bot
+User-agent: AI2Bot-Dolma
+User-agent: CommonCrawl
+User-agent: PanguBot
+User-agent: Amazon-Content-Extraction
+Disallow: /
+
 # Search and user-requested retrieval of public pages only
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -74,7 +83,9 @@ Allow: /en/
 Allow: /download/
 Allow: /llms.txt
 Allow: /sitemap.xml
-Allow: /assets/
+Allow: /assets/senses.css
+Allow: /assets/site.css
+Disallow: /assets/
 Allow: /daww/$
 Allow: /axiom-vision/$
 Allow: /saww/$
@@ -86,7 +97,6 @@ Disallow: /saw/cart/
 Disallow: /saw/research/body/
 Disallow: /saw/data/
 Disallow: /saw/assets/
-Allow: /saw/assets/products/
 Allow: /saw/assets/research/
 Allow: /saw/assets/saw.css
 Allow: /saw/assets/wordmark.webp
@@ -99,6 +109,9 @@ Disallow: /
 # Ordinary search engines may index the public pages
 User-agent: *
 Allow: /
+Disallow: /tools/
+Disallow: /docs/
+Disallow: /saw/data/
 
 Sitemap: https://sawwaudio.github.io/sitemap.xml
 Sitemap: https://sawwaudio.github.io/saw/sitemap.xml
