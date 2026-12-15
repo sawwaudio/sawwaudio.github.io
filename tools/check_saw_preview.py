@@ -140,7 +140,11 @@ class SawPreview(unittest.TestCase):
         self.assertIn('src="/assets/icon.svg"', music)
         self.assertIn('src="/saw/assets/sound/ssa-icon.svg"', music)
         visual = pages["sawww"]
-        self.assertLess(visual.index('id="art"'), visual.index('id="design"'))
+        self.assertLess(visual.index('id="design"'), visual.index('id="art"'))
+        design = visual.split('id="design"', 1)[1].split('id="art"', 1)[0]
+        self.assertLess(design.index('src="/assets/v/bloom-square-saw.mp4"'), design.index('src="/saw/assets/logo.webp"'))
+        for ext in ("mp4", "webp"):
+            self.assertTrue((ROOT / f"assets/v/bloom-square-saw.{ext}").is_file())
         self.assertNotIn('id="tour"', visual)
         self.assertLess(pages["yu"].index('id="policy"'), pages["yu"].index('id="tour"'))
         self.assertIn('/yu/#tour', pages['sou'])
@@ -149,7 +153,7 @@ class SawPreview(unittest.TestCase):
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
             "saww": ["SAE", "SSA", "DAWW", "DJ"],
-            "sawww": ["AXIOM VISION", "異常記録舎", "絵", "デザイン"],
+            "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
             "yu": ["Serena", "CBD", "観光"],
@@ -164,8 +168,15 @@ class SawPreview(unittest.TestCase):
             self.assertIn("data-saw-language", html)
             self.assertIn("/assets/language-menu.js", html)
         visual = build_saw.S["visual"]
-        for key, site in (("art", "sawww"), ("fuji", "yu")):
-            self.assertIn(f'src="{visual[key]}embed/"', pages[site])
+        self.assertIn(f'src="{visual["fuji"]}embed/"', pages["yu"])
+        self.assertIn(visual["art"], pages["sawww"])
+        self.assertIn("筆ペンシリーズ", pages["sawww"])
+        self.assertIn('class="ipad-drawings"', pages["sawww"])
+        for i in range(1, 7):
+            for attr, ext in (("href", "jpg"), ("src", "webp")):
+                file = f"assets/art/ipad-{i:02}.{ext}"
+                self.assertIn(f'{attr}="/{file}"', pages["sawww"])
+                self.assertTrue((ROOT / file).is_file())
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
         self.assertIn(visual["izuStatus"], pages["yu"])
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)

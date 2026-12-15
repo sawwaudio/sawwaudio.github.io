@@ -1030,16 +1030,36 @@ def sense_plate(key):
 <label hidden>{label}<input type="range" min="0" max="100" value="50"></label></div>'''
 
 
+def ipad_drawings():
+    descriptions = [
+        "細い曲線の集まりを横切る大きな白い帯",
+        "格子と曲線の間に広がる階段状の模様",
+        "右下の一点へ向かって小さくなる四角い枠",
+        "点と曲線が交わる中に浮かぶ四角い輪郭",
+        "放射状に広がる線の先にある小さな赤いハート",
+        "斜めに並ぶ波線の間に浮かぶ赤い模様",
+    ]
+    tiles = []
+    for i, description in enumerate(descriptions, 1):
+        src = f"/assets/art/ipad-{i:02}"
+        tiles.append(f'<a href="{src}.jpg"><img src="{src}.webp" width="720" height="720" loading="lazy" alt="{e(description)}"><span>{i:02}　拡大 ↗</span></a>')
+    return '<div class="ipad-drawings" role="region" aria-label="iPadの線画" tabindex="0">' + "".join(tiles) + '</div>'
+
+
 def design_examples():
     works = [
+        ("saw", "/saw/assets/logo.webp", "/saw/"),
         ("篠崎颯太の家紋", "/saw/assets/kamon.svg", ""),
         ("SAE", "/assets/icon.svg", "/"),
         ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
         ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
         (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
-        ("saw", "/saw/assets/wordmark.webp", "/saw/"),
     ]
-    items = []
+    items = ['''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
+src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-square-saw.webp"
+aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーション">
+<a href="/assets/v/bloom-square-saw.mp4">Kamon Bloom を再生</a></video>
+<span>Kamon Bloom · 6.6秒<button type="button" hidden>▶ 再生</button></span></div>''']
     for name, src, url in works:
         mark = f'<img src="{e(src)}" width="240" height="240" alt="" loading="lazy">'
         label = f'<span>{e(name)}</span>'
@@ -1072,10 +1092,6 @@ def build_brand_roots():
 {ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">Instagramで投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
-<section class="sec feature" id="art"><div class="wrap split">
-{ig_tile(art["art"], "sawwwの絵")}
-<div><h2 class="h2">絵</h2><p class="lead">自然の中で見つけた形や色の変化を、線と面で描きます。</p>
-<div class="links"><a href="{e(art["art"])}">投稿を開く ↗</a><a href="{e(art["highlight"])}">絵のハイライトを見る ↗</a></div></div></div></section>
 <section class="sec feature" id="design"><div class="wrap split">
 <div><span class="kicker">Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
 <p class="lead">{e(art["design"])}</p>
@@ -1084,6 +1100,12 @@ def build_brand_roots():
 <div class="portfolio"><div class="portfolio-head"><h3 class="kicker">制作例</h3>
 <button type="button" aria-label="前の制作例">←</button><button type="button" aria-label="次の制作例">→</button></div>{design_examples()}</div>
 </div></section>
+<section class="sec feature" id="art"><div class="wrap split">
+<div><h2 class="h2">絵</h2>
+<p class="lead">iPadで描く線画。細かな線と点を重ね、余白のかたちを探ります。</p>
+<div class="links"><a href="{e(art["art"])}">Instagramの投稿を見る ↗</a>
+<a href="{e(art["highlight"])}">筆ペンシリーズをストーリーハイライトで見る ↗</a></div></div>
+{ipad_drawings()}</div></section>
 """
     play += f"""<section class="sec feature" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
@@ -1116,13 +1138,13 @@ def build_brand_roots():
 {media[key] if key in media else sense_plate(key)}
 </div></section>"""
         sections += saww_sections() if key == "saww" else {"sawww": visual, "sou": body, "yu": play}[key]
-        topics = {"saww": "DJ・即興演奏・音響生成と出演予定", "sawww": "映像・絵・ウェブとロゴのデザイン",
+        topics = {"saww": "DJ・即興演奏・音響生成と出演予定", "sawww": "映像・ウェブとロゴのデザイン・絵",
                   "sou": "伊豆の国市のマッサージとヨガ", "yu": "Serenaとプライベートツアー"}
         title = f'{brand["name"]} | {brand["focus"]}・{topics[key]}'
         metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
                     "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
-        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js"}.get(key, "plate.js")
+        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=2"}.get(key, "plate.js")
         scripts = f'<script src="{BASE}assets/{script}" defer></script>'
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -1132,7 +1154,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=43">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v={45 if key == "sawww" else 43}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

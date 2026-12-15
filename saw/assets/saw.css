@@ -680,10 +680,13 @@ a.region:hover strong{text-decoration:underline}
 .design-examples a:focus-visible{outline-offset:-2px}
 @media(max-width:540px){.design-examples>*{flex-basis:68%}}
 .design-examples a{text-decoration:none;color:inherit}
-.design-examples img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
+.design-examples :is(img,video){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
+.bloom{position:relative}
+.bloom button{color:var(--gold);background:none;border:0;font:inherit;padding:0;cursor:pointer;min-width:44px}
+.bloom button::after{content:"";position:absolute;inset:0}
+.bloom:focus-within{outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
 .design-examples img[src$="kamon.svg"]{background:white;padding:7%}
 .design-examples img[src$="/icon.svg"]{background:#13201a}
-.design-examples img[src$="wordmark.webp"]{background:#f6f4ec;padding:12%}
 .design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
 .design-examples a span::after{content:"↗";color:var(--gold)}
 .design-examples a:is(:hover,:focus-visible) span{color:var(--gold)}
@@ -727,4 +730,13 @@ a.region:hover strong{text-decoration:underline}
  .ingredient-study details{padding-bottom:10px}
  .ingredient-study summary{padding-top:4px}
  .ingredient-study .reading{padding-bottom:10px}
+}
+
+.ipad-drawings{display:grid;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+.ipad-drawings a{display:block;color:var(--cream);text-decoration:none;cursor:zoom-in}
+.ipad-drawings img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.ipad-drawings span{display:block;margin-top:8px;font-size:12px;color:var(--gold)}
+@media(max-width:760px){
+  .ipad-drawings{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+  .ipad-drawings a{scroll-snap-align:start}
 }
