@@ -1030,6 +1030,26 @@ def sense_plate(key):
 <label hidden>{label}<input type="range" min="0" max="100" value="50"></label></div>'''
 
 
+def ipad_drawings():
+    descriptions = [
+        "細い曲線の集まりを横切る大きな白い帯",
+        "格子と曲線の間に広がる階段状の模様",
+        "右下の一点へ向かって小さくなる四角い枠",
+        "点と曲線が交わる中に浮かぶ四角い輪郭",
+        "放射状に広がる線の先にある小さな赤いハート",
+        "斜めに並ぶ波線の間に浮かぶ赤い模様",
+    ]
+    folder = ROOT / "assets/art"
+    images = sorted(p for p in folder.glob("ipad-*") if p.suffix in {".jpg", ".png", ".webp"})
+    if not images:
+        return ig_tile(S["visual"]["art"], "sawwwの絵")
+    tiles = []
+    for i, (image, description) in enumerate(zip(images, descriptions, strict=True), 1):
+        src = "/assets/art/" + e(image.name)
+        tiles.append(f'<a href="{src}"><img src="{src}" width="1280" height="1280" loading="lazy" alt="{description}"><span>{i:02}　拡大 ↗</span></a>')
+    return '<div class="ipad-drawings" role="region" aria-label="iPadの線画" tabindex="0">' + "".join(tiles) + '</div>'
+
+
 def design_examples():
     works = [
         ("saw", "/saw/assets/logo.webp", "/saw/"),
@@ -1085,9 +1105,11 @@ def build_brand_roots():
 <button type="button" aria-label="前の制作例">←</button><button type="button" aria-label="次の制作例">→</button></div>{design_examples()}</div>
 </div></section>
 <section class="sec feature" id="art"><div class="wrap split">
-{ig_tile(art["art"], "sawwwの絵")}
-<div><h2 class="h2">絵</h2><p class="lead">自然の中で見つけた形や色の変化を、線と面で描きます。</p>
-<div class="links"><a href="{e(art["art"])}">投稿を開く ↗</a><a href="{e(art["highlight"])}">絵のハイライトを見る ↗</a></div></div></div></section>
+<div><h2 class="h2">絵</h2>
+<p class="lead">iPadで描く線画。細かな線と点を重ね、余白のかたちを探ります。</p>
+<div class="links"><a href="{e(art["art"])}">Instagramの投稿を見る ↗</a>
+<a href="{e(art["highlight"])}">筆ペンシリーズをストーリーハイライトで見る ↗</a></div></div>
+{ipad_drawings()}</div></section>
 """
     play += f"""<section class="sec feature" id="tour"><div class="wrap split rev">
 {ig_tile(art["fuji"], art["fujiTitle"])}
@@ -1136,7 +1158,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v={44 if key == "sawww" else 43}">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v={45 if key == "sawww" else 43}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">

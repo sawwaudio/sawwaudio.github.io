@@ -168,8 +168,11 @@ class SawPreview(unittest.TestCase):
             self.assertIn("data-saw-language", html)
             self.assertIn("/assets/language-menu.js", html)
         visual = build_saw.S["visual"]
-        for key, site in (("art", "sawww"), ("fuji", "yu")):
-            self.assertIn(f'src="{visual[key]}embed/"', pages[site])
+        self.assertIn(f'src="{visual["fuji"]}embed/"', pages["yu"])
+        self.assertIn(visual["art"], pages["sawww"])
+        self.assertIn("筆ペンシリーズ", pages["sawww"])
+        if 'class="ipad-drawings"' in pages["sawww"]:
+            self.assertEqual(pages["sawww"].count('src="/assets/art/ipad-'), 6)
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
         self.assertIn(visual["izuStatus"], pages["yu"])
         self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
