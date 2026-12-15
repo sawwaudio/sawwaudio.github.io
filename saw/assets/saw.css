@@ -547,6 +547,13 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
 .audio-project .lead,#daww .lead{margin:0}
 .audio-project .hero-cta{gap:12px 20px}
 @media(min-width:900px){.brand-intro .sense-film figcaption{min-height:54px;align-items:center}}
+.brand-root-sawww .sense-film video{aspect-ratio:1}
+.brand-root-sawww .brand-intro .sense-film video{aspect-ratio:16/9}
+.brand-root-sawww .sense-film figcaption{display:grid;gap:4px;padding-top:14px}
+.brand-root-sawww .sense-film figcaption strong{font-size:17px}
+.brand-root-sawww .sense-film figcaption p{font-size:14px;line-height:1.75;text-wrap:pretty}
+.brand-root-sawww .film-credit{flex-wrap:wrap;gap:0 18px}
+.brand-root-sawww .film-credit a{color:var(--gold)}
 .brand-root-saww .sense-film figcaption strong{font-size:16px}
 .brand-root-saww .sense-film figcaption p{display:none}
 #press .identity img,.design-examples img[src$="anomaly-press-print.jpg"]{aspect-ratio:1;object-fit:cover}

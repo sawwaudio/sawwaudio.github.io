@@ -182,7 +182,15 @@ class SawPreview(unittest.TestCase):
                 self.assertTrue((ROOT / file).is_file())
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
         self.assertIn(visual["izuStatus"], pages["yu"])
-        self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
+        intro, works = pages["sawww"].split('id="films"')
+        for section, name in ((intro, "opening"), (works, "work")):
+            film = build_saw.S["axiom"][name]
+            for attr, key in (("src", "src"), ("poster", "poster")):
+                self.assertEqual(section.count(f'{attr}="{film[key]}"'), 1)
+                self.assertTrue((ROOT / film[key].lstrip("/")).is_file())
+            self.assertIn(f'href="{film["source"]}"', section)
+            self.assertIn(f'href="{film["licenseUrl"]}"', section)
+        self.assertNotEqual(build_saw.S["axiom"]["opening"]["src"], build_saw.S["axiom"]["work"]["src"])
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
         positions = [music.index(token) for token in ('<h1 class="h-en">saww</h1>', '<h2>聴覚</h2>', 'humpback.mp4', 'id="apps"', 'id="saww-audio-ecosystem"', 'id="sound-archeology"', 'id="daww"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
@@ -203,7 +211,8 @@ class SawPreview(unittest.TestCase):
         for post in build_saw.S["sawwInstagram"]:
             self.assertIn(f'src="{post["url"]}embed/"', music)
         self.assertIn('href="/axiom-vision/">AXIOM VISION公式サイト', pages["sawww"])
-        self.assertIn('src="/assets/v/humpback.mp4"', pages["sawww"])
+        self.assertNotIn("/assets/v/humpback.", pages["sawww"])
+        self.assertIn('src="/assets/v/humpback.mp4"', music)
         self.assertIn('<h1 class="h-ja">颯</h1>', pages["sou"])
         for legacy in ("sound", "space/sound"):
             archive = (SAW / legacy / "index.html").read_text()
