@@ -19,7 +19,7 @@ GitHub Pages は `main` のルートを配信する。承認後に公開用ビ�
 | /yadom/flavor/(01〜12のslug) | /products/yadom/ | リダイレクト・noindex・サイトマップ除外 |
 | /shop/perfume | /products/perfume/ | 01〜04 |
 | /shop/perfume/night・morning・perfume・clean | /products/perfume/01/・02/・03/・04/ | リダイレクト |
-| /sound | /space/sound/ | #0101・#0401（SoundCloudリンク・写真クレジット 8）|
+| /sound・/space/sound | /saww/ | #0101・#0401（SoundCloudリンク・写真クレジット 8）|
 | /saww | https://sawwaudio.github.io/ | saww audio ecosystem 公式サイトへ |
 | /cooperation/space | /space/ | 縛華外伝・MAVERICK・SONIC BOOM・WATERMELON・YASKA・TAKE・あーちゃん、料金の目安 |
 | /cooperation/event | /space/popup/ | POP-UP + DJ / POP-UP + SCENT |

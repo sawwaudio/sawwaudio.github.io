@@ -294,10 +294,6 @@ a.act:hover{border-color:var(--line2);box-shadow:var(--shadow)}
 /* DJ Mix のアートワークは元の縦横比で表示する。 */
 .mix-artwork{display:block;width:100%;height:auto;border-radius:var(--r-s)}
 .home-mix{display:grid;grid-template-columns:minmax(70px,27%) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
-.sound-mix{display:grid;gap:clamp(20px,4vw,54px);align-items:center}
-.sound-mix figure{margin:0}
-.sound-mix figcaption a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub);font-size:13px}
-@media (min-width:760px){.sound-mix{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
 .night .list li{border-color:var(--cream-line)}
 .night .list .links a,.night .film-credit a{color:var(--gold)}
 .night .list .tag{background:var(--night-panel);color:var(--cream-sub);border-color:var(--cream-line)}
@@ -569,8 +565,7 @@ nav.chips a:hover{border-color:var(--g);color:var(--g)}
 .saww-events[hidden]{display:none}
 .saww-mixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;list-style:none}
 .saww-mix{padding:clamp(14px,2.4vw,22px);border:1px solid var(--line);border-radius:var(--r)}
-.saww-mix img{aspect-ratio:16/10;object-fit:cover}
-.saww-mix h3{margin-top:16px}
+.saww-mix img{aspect-ratio:auto}
 .saww-post{background:var(--bg);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .plant-partner-case{margin-top:24px}
 .plant-partner-photo .ig{overflow:hidden;border:1px solid var(--line);border-radius:var(--r)}
@@ -765,3 +760,24 @@ html:has(.art-view[open]){overflow:hidden}
   .view-stage>*{animation:print-in .32s cubic-bezier(.2,.7,.2,1)}
   @keyframes print-in{from{opacity:0;transform:scale(.965)}}
 }
+
+.saww-mix figure{margin:0}
+.saww-mix figcaption{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:13px}
+.saww-mix figcaption small{letter-spacing:.1em}
+.saww-mix figcaption a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.saww-mix h3{margin-top:0}
+.saww-mix:target{border-color:var(--g)}
+.sense-trail{padding-block:clamp(32px,5vw,64px);color:var(--ink)}
+.sense-trail>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sense-trail h2{font:700 clamp(16px,2vw,21px)/1.4 var(--jp);margin:0}
+.sense-trail button{border:0;background:transparent;color:var(--g2);font:600 12px/1.4 var(--jp);min-height:44px;padding:0;cursor:pointer}
+.trail-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trail-pair a{display:flex;align-items:center;gap:16px;border-block:1px solid var(--line);padding:14px 0;text-decoration:none;color:inherit;font-size:16px;font-weight:700;line-height:1.5}
+.trail-pair :is(img,svg){width:84px;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;color:var(--g);background:var(--bg2)}
+.trail-pair small{display:block;margin-bottom:5px;font-size:12px;letter-spacing:.1em;color:var(--g2)}
+.trail-pair a:is(:hover,:focus-visible){color:var(--g2);border-color:currentColor}
+@media(max-width:680px){
+ .trail-pair a{flex-direction:column;align-items:stretch;font-size:14px;gap:10px}
+ .trail-pair :is(img,svg){width:100%;aspect-ratio:1.45}
+}
+.trail-pair img[src$="kamon.svg"]{object-fit:contain;background:white;padding:6px}
