@@ -68,10 +68,6 @@
   "new": "/saw/products/yadom/"
  },
  {
-  "old": "/sound/",
-  "new": "/saw/space/sound/"
- },
- {
   "old": "/stockists/",
   "new": "/saw/activities/#stockists"
  },
@@ -166,6 +162,14 @@
  {
   "old": "/yadom/why-yadom/",
   "new": "/saw/products/yadom/"
+ },
+ {
+  "old": "/sound/",
+  "new": "/saww/"
+ },
+ {
+  "old": "/space/sound/",
+  "new": "/saww/"
  },
  {
   "old": "/saww/",

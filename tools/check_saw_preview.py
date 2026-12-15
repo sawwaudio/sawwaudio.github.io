@@ -143,6 +143,9 @@ class SawPreview(unittest.TestCase):
         self.assertLess(visual.index('id="design"'), visual.index('id="art"'))
         design = visual.split('id="design"', 1)[1].split('id="art"', 1)[0]
         self.assertLess(design.index('src="/assets/v/bloom-square-saw.mp4"'), design.index('src="/saw/assets/logo.webp"'))
+        self.assertLess(design.index('anomaly-press-print.jpg'), design.index('src="/saw/assets/logo.webp"'))
+        self.assertIn('class="view-mark"', design)
+        self.assertIn('class="expand-film"', design)
         for ext in ("mp4", "webp"):
             self.assertTrue((ROOT / f"assets/v/bloom-square-saw.{ext}").is_file())
         self.assertNotIn('id="tour"', visual)
@@ -202,8 +205,24 @@ class SawPreview(unittest.TestCase):
         self.assertIn('href="/axiom-vision/">AXIOM VISION公式サイト', pages["sawww"])
         self.assertIn('src="/assets/v/humpback.mp4"', pages["sawww"])
         self.assertIn('<h1 class="h-ja">颯</h1>', pages["sou"])
-        archive = (SAW / "space/sound/index.html").read_text()
-        self.assertIn('id="sound-archeology" href="/saww/#sound-archeology"', archive)
+        for legacy in ("sound", "space/sound"):
+            archive = (SAW / legacy / "index.html").read_text()
+            self.assertIn('content="0; url=/saww/"', archive)
+            self.assertIn("target.hash = location.hash", archive)
+        self.assertNotIn("/space/sound/", (SAW / "sitemap.xml").read_text())
+        for mix in build_saw.S["mixes"]:
+            card = music.split(f'id="{mix["id"]}"', 1)[1].split("</li>", 1)[0]
+            self.assertIn(f'href="{mix["credit"]["url"]}" rel="noopener">Photo by 8</a>', card)
+            for product in build_saw.PRODUCTS:
+                if build_saw.pid(product) in mix["pairs"]:
+                    path = build_saw.purl(product)
+                    self.assertIn(f'href="{path}"', card)
+                    product_html = (ROOT / path.strip("/") / "index.html").read_text()
+                    self.assertIn(f'href="/saww/#{mix["id"]}"', product_html)
+        for page in pages.values():
+            self.assertNotIn('href="/saw/space/sound/', page)
+            trail = page.split('class="trail-pair"', 1)[1].split("</div>", 1)[0]
+            self.assertEqual(len(set(re.findall(r'href="([^"]+)"', trail))), 5)
 
     def test_public_updates(self):
         visual = (ROOT / "sawww/index.html").read_text()
@@ -318,7 +337,7 @@ class SawPreview(unittest.TestCase):
         for path, section in (
             ("products/yadom/13", "products"),
             ("business/collaboration", "business"),
-            ("space/sound", "activities"),
+            ("space/popup", "activities"),
         ):
             page = (SAW / path / "index.html").read_text()
             self.assertIn(f'href="/saw/{section}/" data-current-section', page)
