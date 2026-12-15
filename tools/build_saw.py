@@ -1061,7 +1061,7 @@ def ipad_drawings():
     for i, description in enumerate(descriptions, 1):
         src = f"/assets/art/ipad-{i:02}"
         tiles.append(f'<a href="{src}.jpg"><img src="{src}.webp" width="720" height="720" loading="lazy" alt="{e(description)}"><span>{i:02}　拡大 ＋</span></a>')
-    return '<div class="ipad-drawings" role="region" aria-label="iPadの線画" tabindex="0">' + "".join(tiles) + '</div>'
+    return '<div class="ipad-drawings" role="region" aria-label="iPadの線画">' + "".join(tiles) + '</div>'
 
 
 def design_examples():
@@ -1085,7 +1085,7 @@ aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーシ�
             items.append(f'<a href="{e(url)}">{mark}{label}</a>')
         else:
             items.append(f'<a class="view-mark" href="{e(src)}">{mark}{label}</a>')
-    return '<div class="design-examples" tabindex="0" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
+    return '<div class="design-examples" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
 
 
 def build_brand_roots():
@@ -1172,7 +1172,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=47">
+<link rel="stylesheet" href="{BASE}assets/saw.css?v=48">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
