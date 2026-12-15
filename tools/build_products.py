@@ -38,8 +38,8 @@ T = {
     ('出どころつきの書き出し', 'WAV に書き出すと、BS.1770 の音量（LUFS）とトゥルーピークを表示し、使った録音のクレジットをファイルに添えます。'),
    ],
    flow_h='SAE・SSA と DAWW', flow_p='SAE と SSA が素材を作る楽器、DAWW がそれを曲にする場所です。サンプラーのパッドとクリップは行き来でき、DAWW で切った区間をサンプラーに戻すこともできます。',
-   media=('/assets/p/daww-ja.mp4', '/assets/p/daww-poster-ja.webp', 'DAWW を使っているところ', '再生してから、セッションビューでシーンを順に鳴らしたところ（音なしの画面録画）。'),
-   gallery=[('/assets/p/daww-arrange-ja.webp', 'アレンジ', '川・ウグイス・ヒグラシ・ハープ・雨を 5 トラックに。川の音量は線（オートメーション）で上げ下げしています。', 0),
+   media=('/assets/p/daww-ja.mp4', '/assets/p/daww-poster-ja.webp', 'DAWW を使っているところ', '7トラックの中から1小節を選んでループ。セッションビューで3つのシーンを順に切り替えます。動画は無音です。'),
+   gallery=[('/assets/p/daww-arrange-ja.webp', 'アレンジ', 'クリップを選び、「選択をループ」を押すと、その区間を繰り返し聴けます。キーボードでは Shift＋L。', 0),
             ('/assets/p/daww-session-ja.webp', 'セッションビュー', 'マスを押すと次の小節の頭から繰り返し鳴ります。左の ▶ で行（シーン）をまとめて。「● アレンジに録る」で演奏がそのままクリップに。', 0),
             ('/assets/p/daww-pianoroll-ja.webp', 'ピアノロール', '実録音のハープで旋律を打ち込み。音符を押して置き、ドラッグで動かします。', 0),
             ('/assets/p/daww-phone-ja.webp', 'iPhone でも', '音を押してからマスや場所を押せば置けます。指だけで最後まで作れます。', 1)],
@@ -58,15 +58,15 @@ T = {
     ('AXIOM VISION から', 'AXIOM VISION から SAE や SSA を開くと、上に案内が出ます。押すと音が鳴り、映像がその音に反応します。'),
    ],
    flow_h='SAE・SSA と AXIOM VISION', flow_p='SAE と SSA が音を鳴らし、AXIOM VISION がその音を形にします。接続の仕組み（AXIOM LINK）は、鳴っている音を映像の窓へ分けて送るだけで、再生の音には手を加えません。',
-   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION がヒグラシの声を形にしているところ', 'ヒグラシの録音（Σ64、CC BY 4.0、Wikimedia Commons）を AXIOM VISION で形にしたリール。音ありで再生できます。'),
+   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION がヒグラシの声を形にしているところ', 'ヒグラシの声に合わせて、光の渦が幾何学模様へと変わります。録音はΣ64（Wikimedia Commons、CC BY 4.0）より抜粋。'),
    nav=['ライブ操作', 'シーン', '録画', 'つなぎ方'],
    launch='開く',
    sources=[('SAE を開く', SAE), ('SSA を開く', SSA)],
    live=[
     ('波・光・拍', '音のどこに反応させる？', '「波」は低音で形がうねり、「光」は中音で色が濃くなります。「拍」ではキックに合わせて拡大し、スネアに合わせて残像が伸びます。',
      'HOLD で構図と配色を保ったまま、音に合わせて動かせます。NEXT で次の形へ。', '「光」を選んだパソコンの操作画面。右の DIRECTOR に HOLD・SAVE・NEXT が並ぶ'),
-    ('SAVE / SCENES', '好きな場面を呼び出す', 'スマホは画面下、パソコンは右側の SAVE で、形や色の設定をこのブラウザに保存します。',
-     'SCENES から画像を選ぶと、今の音源と画面比率のまま切り替わります。拍が安定していれば、次の小節に合わせることもできます。', '保存したシーンの画像と小節に合わせて切り替える設定'),
+    ('SAVE / SCENES', 'シーンに名前をつけて呼び出す', 'SAVE で形や色の設定をこのブラウザに保存。SCENES で「名前」を押すと、その場面に好きな名前をつけられます。',
+     '名前や形で検索して、画像をタップ。音源と画面比率を保ったまま、次の小節に合わせて切り替えられます。', 'シーン名や形を探せる検索欄と、名前をつけたシーンの一覧'),
     ('REC / REWIND', '直前の映像を残す', '縦動画を撮るなら、9:16 を選んで ● REC。マイクや音声ファイルを使うときは、REEL であらかじめ REWIND をオンにしておくと、直前の映像と音を最大10秒まで残せます。',
      '「直前を保存」を押すと動画になります。REWIND は対応ブラウザ限定の試験機能です。', 'スマホの縦画面。映像の下に「直前を保存」と HOLD・SAVE・NEXT・REC の操作バー'),
    ],
@@ -95,8 +95,8 @@ T = {
     ('Export with provenance', 'WAV export shows BS.1770 loudness (LUFS) and true peak, and adds credits for the recordings you used to the file.'),
    ],
    flow_h='SAE, SSA and DAWW', flow_p='SAE and SSA are the instruments that make the material; DAWW is where it becomes a track. Sampler pads and clips go both ways: a section cut in DAWW can go back to a sampler pad.',
-   media=('/assets/p/daww-en.mp4', '/assets/p/daww-poster-en.webp', 'DAWW in use', 'Playing the arrangement, then launching scenes in the session view (screen recording, no sound).'),
-   gallery=[('/assets/p/daww-arrange-en.webp', 'Arrangement', 'River, warbler, cicadas, harp and rain on five tracks. The river volume rides an automation line.', 0),
+   media=('/assets/p/daww-en.mp4', '/assets/p/daww-poster-en.webp', 'DAWW in use', 'Loop one bar in a seven-track arrangement, then switch between three scenes in Session view. This demo is silent.'),
+   gallery=[('/assets/p/daww-arrange-en.webp', 'Arrangement', 'Select one or more clips, then tap “Loop selection” or press Shift+L to hear just that section on repeat.', 0),
             ('/assets/p/daww-session-en.webp', 'Session view', 'Tap a slot and it loops from the next bar. ▶ on the left launches a whole row (scene). “● Record to arrangement” turns the performance into clips.', 0),
             ('/assets/p/daww-pianoroll-en.webp', 'Piano roll', 'A melody on the real recorded harp. Tap to add notes, drag to move them.', 0),
             ('/assets/p/daww-phone-en.webp', 'On iPhone too', 'Tap a sound, then tap a slot or a spot on the timeline. You can finish a track with just your fingers.', 1)],
@@ -115,15 +115,15 @@ T = {
     ('From AXIOM VISION', 'When AXIOM VISION opens SAE or SSA, a bar appears at the top. Press it to play; the visuals react to the sound.'),
    ],
    flow_h='SAE, SSA and AXIOM VISION', flow_p='SAE and SSA play the sound; AXIOM VISION gives it a form. The link between them (AXIOM LINK) only sends a copy of the sound to the visuals window without changing playback.',
-   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION giving form to a cicada call', 'A reel made in AXIOM VISION from a recording of Tanna japonensis (Σ64, CC BY 4.0, Wikimedia Commons). Play it with sound.'),
+   media=('/assets/p/axv.mp4', '/assets/p/axv-poster.webp', 'AXIOM VISION giving form to a cicada call', 'A spiral of light shifts into a geometric pattern in time with a cicada’s call. Audio excerpt from Tanna japonensis by Σ64 (Wikimedia Commons, CC BY 4.0).'),
    nav=['Live controls', 'Scenes', 'Recording', 'Connect'],
    launch='Open',
    sources=[('Open SAE', SAE + '?lang=en'), ('Open SSA', SSA + '?lang=en')],
    live=[
     ('波・光・拍', 'What moves the image?', 'Choose 波 (wave) to bend shapes with the bass, or 光 (light) to deepen colors with the mids. With 拍 (beat), the kick drives the zoom and the snare leaves a trail.',
      'Press HOLD to keep the composition and palette as the image responds to sound. Press NEXT to move to the next form.', 'Desktop view with 光 selected and HOLD, SAVE and NEXT in the Director panel'),
-    ('SAVE / SCENES', 'Bring back a scene', 'Press SAVE at the bottom on mobile or on the right on desktop. This saves your visual settings in this browser.',
-     'Pick a thumbnail in SCENES to switch looks while keeping the current audio source and aspect ratio. With a steady beat, you can cue the change for the next bar.', 'Saved scenes with thumbnails and the option to switch at the next bar'),
+    ('SAVE / SCENES', 'Name and find a scene', 'SAVE stores the current shape and colors in this browser. Open SCENES to give the scene a name.',
+     'Search by name or form and tap a thumbnail to switch looks without changing the audio source or aspect ratio. With a steady beat, you can cue the change for the next bar.', 'Named scenes with a search field for names and forms'),
     ('REC / REWIND', 'Catch the last few seconds', 'Choose 9:16 and press ● REC for a vertical video. With a microphone or audio file, turn on REWIND in REEL ahead of time to capture up to the last 10 seconds of video and sound.',
      'Tap 直前を保存 to save the clip. REWIND is experimental and requires a supported browser.', 'Portrait view with the REWIND shortcut above the HOLD, SAVE, NEXT and REC controls'),
    ],
@@ -214,8 +214,12 @@ def page(lang, key, slug):
             source = f'<a class="av-source" href="{e(href)}">{e(label)}</a>'
         cards += f'<article class="role"><h3>{e(name)}</h3><p>{e(text)}</p>{source}</article>'
     mv = t['media']
-    autoplay = ' autoplay muted' if key == 'daww' else ' muted controls'
-    media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s"%s loop playsinline preload="metadata" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(mv[0]), e(mv[1]), autoplay, e(mv[2]), e(mv[3]))
+    autoplay = ' muted controls'
+    caption = e(mv[3])
+    if key == 'axv':
+        caption = caption.replace('Wikimedia Commons', '<a href="https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg">Wikimedia Commons</a>')
+        caption = caption.replace('CC BY 4.0', '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
+    media = '<figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="%s" poster="%s"%s loop playsinline preload="metadata" aria-label="%s"></video></div><figcaption class="pm-cap">%s</figcaption></figure>' % (e(mv[0]), e(mv[1]), autoplay, e(mv[2]), caption)
     def wh(img):
         with Image.open(os.path.join(ROOT, img.lstrip('/'))) as image:
             w, h = image.size

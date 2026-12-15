@@ -70,6 +70,28 @@ def family(lang, cur, sid='family'):
             '<ol class="fam-flow">%s</ol><div class="fam-grid">%s</div></div></section>\n') % (sid, sid, e(t['fam_k']), sid, e(t['fam_h']), flow, cards)
 
 
+def sound_library(lang):
+    if lang == 'ja':
+        title = '好きな音を探して、重ねる。'
+        search = 'ヒグラシを鳴らしたまま、クロウタドリのさえずりを重ねてみる。音の名前、録音地、録音者から、次の音を探せます。'
+        save = '写真の ☆ で、このブラウザーにお気に入りを保存。検索欄の横にある ★ を押すと、選んだ音だけが並びます。'
+        caption = '検索とお気に入りの操作例（無音）'
+        action = 'ブラウザーで音を重ねる'
+    else:
+        title = 'Find a sound. Layer it with another.'
+        search = 'Keep the evening cicada playing as you add a blackbird’s song. Search for the next sound by name, recording location or recordist.'
+        save = 'Tap ☆ on a photo to save a favorite in this browser. Tap ★ next to the search field to see just your favorites.'
+        caption = 'Search and favorites · Silent demo'
+        action = 'Try it in your browser'
+    media = f'/assets/p/sae-find-{lang}'
+    return f"""<div class="feat reveal" id="sound-library">
+<div><h3>{e(title)}</h3><p>{e(search)}</p><p>{e(save)}</p>
+<a class="btn ghost" href="https://sawwaudio.github.io/audio-ecosystem/?lang={lang}">{e(action)}</a></div>
+<figure class="fm phone" style="margin:0"><video width="780" height="1360" style="width:344px;height:auto" controls muted playsinline preload="none" poster="{media}.webp" src="{media}.mp4" aria-label="{e(caption)}"></video>
+<figcaption class="note" style="margin:0;max-width:344px;padding:12px 16px;color:var(--sub)">{e(caption)}</figcaption></figure></div><!-- /sound-library -->
+"""
+
+
 def footcol(lang):
     t = TX[lang]
     return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang] if k != 'saw'))
@@ -136,6 +158,10 @@ def run():
         h = h.replace('</footer>', '</footer>' + strip_nav(sense, bottom=True, lang=lang), 1)
         h = re.sub(r'<section id="family".*?</section>\n', '', h, count=1, flags=re.S)
         if cur == 'sae':
+            # Place the library walkthrough first, without duplicating it on rebuild.
+            h = re.sub(r'<div class="feat reveal" id="sound-library">.*?<!-- /sound-library -->\n?', '', h, count=1, flags=re.S)
+            j = h.index('<div class="feat reveal">', h.index('id="features"'))
+            h = h[:j] + sound_library(lang) + h[j:]
             # トップ：#connect（DAWW・AXIOM VISION）を画像つきに作り直す。SSA は上の #sister が大きく紹介している
             h = re.sub(r'<section id="connect".*?</section>\n?', '', h, count=1, flags=re.S)
             sec = family(lang, 'sae', 'connect')
