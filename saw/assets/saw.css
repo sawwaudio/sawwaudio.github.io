@@ -679,7 +679,7 @@ a.region:hover strong{text-decoration:underline}
 .bloom{position:relative}
 .bloom button{color:var(--gold);background:none;border:0;font:inherit;padding:0;cursor:pointer;min-width:44px}
 .bloom button::after{content:"";position:absolute;inset:0}
-.bloom:focus-within{outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
+.bloom:has(button:focus-visible){outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
 .design-examples img[src$="kamon.svg"]{background:white;padding:7%}
 .design-examples img[src$="/icon.svg"]{background:#13201a}
 .design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
