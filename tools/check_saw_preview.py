@@ -7,6 +7,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 import build_saw
+from asset_version import versioned
 
 ROOT = Path(__file__).resolve().parents[1]
 SAW = ROOT / "saw"
@@ -68,20 +69,60 @@ class SawPreview(unittest.TestCase):
             self.assertIn("https://sawwaudio.github.io" + brand["path"], urls)
 
         def metadata(path):
-            html = (SAW / "research" / path / "index.html").read_text()
-            return json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])
+            url = PUBLIC_URL + path
+            html = (SAW / path / "index.html").read_text()
+            data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html)[1])
+            self.assertIn(f'rel="canonical" href="{url}"', html)
+            self.assertIn(f'property="og:url" content="{url}"', html)
+            self.assertEqual(data["url"], url)
+            self.assertIn(url, urls)
+            return data, html
 
-        articles = metadata("")["hasPart"]
+        for product in build_saw.PRODUCTS:
+            data, _ = metadata(build_saw.purl(product).removeprefix("/saw/"))
+            self.assertEqual(data["@type"], "Product")
+            self.assertEqual(data["sku"], "saw-" + build_saw.pid(product))
+
+        collection, _ = metadata("research/")
+        articles = collection["hasPart"]
         self.assertCountEqual([a["url"] for a in articles],
                               [PUBLIC_URL + "research/" + n["id"] + "/" for n in build_saw.S["plantNotes"]])
         for note in build_saw.S["plantNotes"]:
-            article = metadata(note["id"])
+            article, page = metadata(f'research/{note["id"]}/')
+            self.assertEqual(article["url"], article["mainEntityOfPage"])
+            self.assertEqual(article["isPartOf"]["url"], collection["url"])
+            self.assertEqual(article["author"]["name"], "saw")
+            self.assertEqual(article["author"]["url"], PUBLIC_URL + "about/")
+            self.assertIn('rel="author" href="/saw/about/">saw</a>', page)
+            self.assertIn("？", note["title"])
+            self.assertIn(f'<h1 class="h2">{build_saw.e(note["title"])}</h1>', page)
+            self.assertEqual(article["description"], note["paragraphs"][0])
+            description = build_saw.e(article["description"])
+            self.assertIn(f'name="description" content="{description}"', page)
+            self.assertIn(f'property="og:description" content="{description}"', page)
+            self.assertIn(build_saw.prose(note["paragraphs"]), page)
+            for ref in article["citation"]:
+                self.assertIn(f'href="{build_saw.e(ref["url"])}">{build_saw.e(ref["name"])} ↗</a>', page)
+            self.assertEqual(article["citation"][0]["name"], note["source"])
             self.assertEqual(article["@type"], "Article")
             self.assertEqual(article["headline"], note["title"])
             self.assertEqual(article["citation"][0]["url"], note["url"])
             self.assertIn(article["mainEntityOfPage"], urls)
             self.assertEqual(article["publisher"]["url"], PUBLIC_URL)
             self.assertTrue((SAW / article["image"].removeprefix(PUBLIC_URL)).is_file())
+
+    def test_research_result_in_body_only(self):
+        notes = {note["id"]: note for note in build_saw.S["plantNotes"]}
+        for key, points in {
+            "caraway-steam": ("DPPH", "ABTS", "0.99", "2.30"),
+            "menthol": ("31人", "抵抗の値には一貫した変化がありませんでした"),
+            "vanilla-beans": ("バニリン", "ポンポナ種"),
+        }.items():
+            note = notes[key]
+            for point in points:
+                with self.subTest(key=key, point=point):
+                    self.assertNotIn(point, note["title"] + note["paragraphs"][0])
+                    self.assertIn(point, "".join(note["paragraphs"][1:]))
 
     def test_github_pages_metadata(self):
         home = (SAW / "index.html").read_text()
@@ -128,6 +169,7 @@ class SawPreview(unittest.TestCase):
         for member in build_saw.S["food"]["members"]:
             self.assertIn(member["url"], taste)
         self.assertIn("販売準備中", taste)
+        self.assertIn('href="/saw/contact/?type=food#inquiry"', taste)
         self.assertNotIn("data-add", taste)
         ssa = build_saw.S["soundArcheology"]
         self.assertNotIn('class="sound-apps', pages["saw"])
@@ -182,7 +224,15 @@ class SawPreview(unittest.TestCase):
                 self.assertTrue((ROOT / file).is_file())
         self.assertIn(visual["highlight"].replace("&", "&amp;"), pages["sawww"])
         self.assertIn(visual["izuStatus"], pages["yu"])
-        self.assertEqual(pages["sawww"].count('src="/assets/p/axv.mp4"'), 1)
+        intro, works = pages["sawww"].split('id="films"')
+        for section, name in ((intro, "opening"), (works, "work")):
+            film = build_saw.S["axiom"][name]
+            for attr, key in (("src", "src"), ("poster", "poster")):
+                self.assertEqual(section.count(f'{attr}="{versioned(film[key])}"'), 1)
+                self.assertTrue((ROOT / film[key].lstrip("/")).is_file())
+            self.assertIn(f'href="{film["source"]}"', section)
+            self.assertIn(f'href="{film["licenseUrl"]}"', section)
+        self.assertNotEqual(build_saw.S["axiom"]["opening"]["src"], build_saw.S["axiom"]["work"]["src"])
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
         positions = [music.index(token) for token in ('<h1 class="h-en">saww</h1>', '<h2>聴覚</h2>', 'humpback.mp4', 'id="apps"', 'id="saww-audio-ecosystem"', 'id="sound-archeology"', 'id="daww"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
@@ -203,7 +253,8 @@ class SawPreview(unittest.TestCase):
         for post in build_saw.S["sawwInstagram"]:
             self.assertIn(f'src="{post["url"]}embed/"', music)
         self.assertIn('href="/axiom-vision/">AXIOM VISION公式サイト', pages["sawww"])
-        self.assertIn('src="/assets/v/humpback.mp4"', pages["sawww"])
+        self.assertNotIn("/assets/v/humpback.", pages["sawww"])
+        self.assertIn(f'src="{versioned("/assets/v/humpback.mp4")}"', music)
         self.assertIn('<h1 class="h-ja">颯</h1>', pages["sou"])
         for legacy in ("sound", "space/sound"):
             archive = (SAW / legacy / "index.html").read_text()
@@ -219,10 +270,33 @@ class SawPreview(unittest.TestCase):
                     self.assertIn(f'href="{path}"', card)
                     product_html = (ROOT / path.strip("/") / "index.html").read_text()
                     self.assertIn(f'href="/saww/#{mix["id"]}"', product_html)
-        for page in pages.values():
+        for origin, page in pages.items():
             self.assertNotIn('href="/saw/space/sound/', page)
-            trail = page.split('class="trail-pair"', 1)[1].split("</div>", 1)[0]
-            self.assertEqual(len(set(re.findall(r'href="([^"]+)"', trail))), 5)
+            trail = page.split('id="sense-links">', 1)[1].split("</div>", 1)[0]
+            links = re.findall(r'href="/([^#]+)/#([^"]+)"', trail)
+            self.assertCountEqual([brand for brand, _ in links], set(pages) - {origin})
+            for brand, anchor in links:
+                self.assertIn(f'id="{anchor}"', pages[brand])
+            if origin != "yu":
+                self.assertIn('href="/yu/#tour"><img src="/saw/assets/fuji-tour.webp"', trail)
+
+    def test_media_releases(self):
+        self.assertEqual((ROOT / "assets/p/axv.mp4").read_bytes(),
+                         (ROOT / "assets/p/axv-higurashi.mp4").read_bytes())
+        for lang, folder in (("ja", ROOT), ("en", ROOT / "en")):
+            for path, media in (("", f"sae-find-{lang}"), ("daww", f"daww-{lang}"), ("axiom-vision", "axv")):
+                html = (folder / path / "index.html").read_text()
+                tag = next(t for t in re.findall(r"<video [^>]+>", html)
+                           if versioned(f"/assets/p/{media}.mp4") in t)
+                self.assertIn('preload="none"', tag)
+                self.assertIn("playsinline", tag)
+                self.assertNotIn("autoplay", tag)
+                if path == "daww":
+                    self.assertIn("SAE版" if lang == "ja" else "in SAE", html)
+                    self.assertIn(f"?open=daw&amp;lang={lang}", html)
+        sound = (ROOT / "saww/index.html").read_text()
+        for url in ("/audio-ecosystem/?lang=ja", "/sound-archeology/?lang=ja", "/audio-ecosystem/?open=daw&amp;lang=ja"):
+            self.assertIn(f'href="{url}"', sound)
 
     def test_public_updates(self):
         visual = (ROOT / "sawww/index.html").read_text()
@@ -234,6 +308,12 @@ class SawPreview(unittest.TestCase):
         self.assertIn("交通費", touch)
         self.assertIn('href="https://lin.ee/Qe5cvtY" rel="noopener">LINEで日程', touch)
         self.assertIn("発送をご希望", play)
+        tour = play.split('id="tour"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('src="/saw/assets/fuji-tour.webp"', tour)
+        self.assertIn(f'href="{build_saw.S["visual"]["fujiSite"]}"', tour)
+        self.assertIn(f'href="{build_saw.S["visual"]["fuji"]}"', tour)
+        self.assertNotIn('href=', tour.split("伊豆周辺のプライベートツアー", 1)[1])
+        self.assertNotIn('/yu/#tour', touch.split('id="massage"', 1)[1].split('id="yoga"', 1)[0])
         self.assertNotIn("data-add", play)
         for path in ("index.html", "activities/index.html", "business/collaboration/index.html"):
             site = (SAW / path).read_text()
@@ -247,6 +327,7 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'/saw/research/{key}/', clove)
         food = (SAW / "food/index.html").read_text()
         self.assertIn('/saw/research/clove-curry/', food)
+        self.assertIn('/saw/research/clove-minutes/', food)
         self.assertNotIn('/saw/research/clove/', food)
         yadom = (SAW / "products/yadom/index.html").read_text()
         self.assertNotIn("ORIGIN", yadom)
@@ -264,8 +345,12 @@ class SawPreview(unittest.TestCase):
 
     def test_ingredient_coverage(self):
         site = build_saw.S
+        expected = {note["id"]: set() for note in site["plantNotes"]}
         for product in build_saw.PRODUCTS:
             output = (SAW / "products" / product["category"] / product["sku"] / "index.html").read_text()
+            if not product["verified"]["ingredients"]:
+                self.assertNotIn("ingredient-studies", output)
+                continue
             section = output.split('class="readings ingredient-studies">')[1].split("</section>")[0]
             for name in product["ingredients"]:
                 if name == "Plant-derived Ethanol":
@@ -276,6 +361,40 @@ class SawPreview(unittest.TestCase):
                 self.assertIn(name, section)
                 for note in articles:
                     self.assertIn(f'href="{build_saw.reading_url(note)}"', section)
+                    expected[note["id"]].add(build_saw.purl(product))
+        for key, links in expected.items():
+            output = (SAW / "research" / key / "index.html").read_text()
+            self.assertEqual(output.count('class="study-products"'), int(bool(links)), key)
+            if not links:
+                continue
+            self.assertLess(output.index("参考文献"), output.index("この原料を使った商品"))
+            products = output.split('class="study-products"', 1)[1].split("</section>", 1)[0]
+            self.assertCountEqual(re.findall(r'href="([^"]+)"', products), links, key)
+
+    def test_ingredient_exclusions_and_aliases(self):
+        product = dict(build_saw.PRODUCTS[0], ingredients=[
+            "Plant-derived Ethanol", "Clove Bud", "Clove Buds", "Clove Bud",
+        ])
+        with patch.object(build_saw, "PRODUCTS", [product]):
+            products = build_saw.study_products()
+            self.assertEqual(list(products), ["clove"])
+            self.assertEqual(products["clove"].count('href="'), 1)
+            self.assertNotIn("Ethanol", products["clove"])
+            product["verified"] = {"ingredients": False}
+            self.assertEqual(build_saw.product_readings(product), "")
+            self.assertEqual(build_saw.study_products(), {})
+
+    def test_ai_search_and_training_policies(self):
+        groups = (ROOT / "robots.txt").read_text().split("\n\n")
+        for agent in ("GPTBot", "Google-Extended", "ClaudeBot"):
+            group, = [g.splitlines() for g in groups if f"User-agent: {agent}" in g.splitlines()]
+            self.assertIn("Disallow: /", group)
+            self.assertFalse(any(line.startswith("Allow:") for line in group))
+        for agent in ("OAI-SearchBot", "ChatGPT-User"):
+            group, = [g.splitlines() for g in groups if f"User-agent: {agent}" in g.splitlines()]
+            self.assertIn("Allow: /saw/", group)
+            for path in ("/saw/cart/", "/saw/data/", "/saw/assets/", "/audio-ecosystem/"):
+                self.assertIn("Disallow: " + path, group)
 
     def test_browser_policy(self):
         for path in ROOT.rglob("index.html"):

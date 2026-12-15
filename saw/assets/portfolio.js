@@ -1,18 +1,41 @@
 (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function gallery(rail) {
+    const head = rail.previousElementSibling;
+    const [prev, next] = head.querySelectorAll('button');
+    const counter = head.querySelector('.work-position');
+    const pieces = [...rail.children];
+    const number = i => String(i).padStart(2, '0');
+    function update() {
+      const bounds = rail.getBoundingClientRect();
+      const shown = pieces.filter(piece => {
+        const box = piece.getBoundingClientRect();
+        return box.left >= bounds.left - 2 && box.right <= bounds.right + 2;
+      });
+      if (shown.length) {
+        const start = number(pieces.indexOf(shown[0]) + 1);
+        const end = number(pieces.indexOf(shown[shown.length - 1]) + 1);
+        counter.textContent = (start === end ? start : start + '–' + end) + ' / ' + number(pieces.length);
+      }
+      prev.disabled = rail.scrollLeft <= 1;
+      next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+    }
+    function slide(direction) {
+      const edge = rail.getBoundingClientRect().left;
+      const distances = pieces.map(piece => piece.getBoundingClientRect().left - edge);
+      const step = direction > 0 ? distances.find(dx => dx > 2) : distances.reverse().find(dx => dx < -2);
+      if (step != null) rail.scrollBy({left: step, behavior: reduced.matches ? 'instant' : 'smooth'});
+    }
+    prev.onclick = () => slide(-1);
+    next.onclick = () => slide(1);
+    rail.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(rail);
+    update();
+  }
+
   const rail = document.querySelector('.design-examples');
-  const [prev, next] = document.querySelectorAll('.portfolio-head button');
-  function update() {
-    prev.disabled = rail.scrollLeft <= 1;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
-  }
-  function slide(direction) {
-    const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
-    rail.scrollBy({left: direction * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  }
-  prev.onclick = () => slide(-1);
-  next.onclick = () => slide(1);
-  rail.addEventListener('scroll', update, {passive:true});
-  new ResizeObserver(update).observe(rail);
+  gallery(rail);
+  gallery(document.querySelector('.ipad-drawings'));
   const film = rail.querySelector('video');
   const toggle = rail.querySelector('.bloom button');
   if (film && toggle) {
@@ -39,7 +62,6 @@
     });
     observer.observe(film);
   }
-  update();
 })();
 
 (() => {
@@ -72,12 +94,20 @@
     stage.scrollLeft = on ? stage.scrollWidth * x - stage.clientWidth / 2 : 0;
     stage.scrollTop = on ? stage.scrollHeight * y - stage.clientHeight / 2 : 0;
   }
+  function release() {
+    const player = stage.querySelector('video');
+    if (player) {
+      player.pause();
+      if (player.readyState) film.currentTime = player.ended ? 0 : player.currentTime;
+    }
+    stage.replaceChildren();
+  }
   function show(i) {
     index = (i + group.length) % group.length;
     const item = group[index];
     const movie = item === expand;
     const drawing = group === drawings;
-    stage.replaceChildren();
+    release();
     viewer.querySelector('strong').textContent = drawing ? 'iPad Drawings' :
       movie ? 'Kamon Bloom' : item.textContent.trim();
     viewer.querySelector('output').textContent = number(index + 1) + '  /  ' + number(group.length);
@@ -110,6 +140,8 @@
       item.onclick = e => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
+        // Safari does not focus a button on tap. Restore the actual opener.
+        item.focus({ preventScroll: true });
         group = items;
         viewer.showModal();
         show(i);
@@ -117,7 +149,7 @@
     });
   }
   close.onclick = () => viewer.close();
-  viewer.onclose = () => stage.replaceChildren();
+  viewer.onclose = release;
   stage.onclick = e => { if (e.target === stage) viewer.close(); };
   prev.onclick = () => show(index - 1);
   next.onclick = () => show(index + 1);

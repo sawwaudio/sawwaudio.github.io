@@ -9,6 +9,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 - 効能はうたわない。原料は商品マスターの記載のみ。
 """
 import json, html, os, re, shutil
+from asset_version import versioned
 from site_policy import protect
 from senses import strip_nav, categories, CATEGORIES
 from datetime import datetime
@@ -42,10 +43,14 @@ def purl(p):
     return f"{BASE}products/{p['category']}/{p['sku']}/"
 
 
-def plabel(p):
+def product_title(p):
     if p["category"] == "yadom":
-        return f"Yadom Premium {p['sku']} {p['theme']}"
-    return f"Perfume {p['sku']} {p['name']}"
+        return f"Yadom Premium {p['sku']}", p["theme"]
+    return f"Perfume {p['sku']}", p["name"]
+
+
+def plabel(p):
+    return " ".join(product_title(p))
 
 
 def product_description(p):
@@ -124,7 +129,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}assets/saw.css?v={47 if path in ("", "food/") else 43}">
+<link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
 {ld}
 </head>
@@ -194,7 +199,7 @@ def footer():
 </div></footer>
 {strip_nav("saw", bottom=True)}
 <script src="{BASE}assets/catalog.js"></script>
-<script src="{BASE}assets/saw.js" defer></script>
+<script src="{versioned('/saw/assets/saw.js')}" defer></script>
 <script src="/assets/language-menu.js" defer></script>
 </body>
 </html>
@@ -332,12 +337,17 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
                 "terms": "Terms", "tokushoho": "特定商取引法に基づく表記"}
 
 
-def featured_film():
-    film = S["visualFilm"]
+def featured_film(film, width=720, height=720, *, player_id="saw-film", excerpt=False):
+    recording = "録音・抜粋" if excerpt else "録音"
+    duration = "0:10" if player_id == "axiom-opening" else "0:12"
     return f"""<figure class="sense-film">
-<video id="saw-film" controls playsinline preload="none" width="720" height="720" src="{e(film["src"])}" poster="{e(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<div class="film-stage">
+<video id="{e(player_id)}" controls playsinline preload="none" width="{width}" height="{height}" src="{versioned(film["src"])}" poster="{versioned(film["poster"])}" aria-label="{e(film["title"])}"></video>
+<button hidden class="film-start" type="button" aria-label="{e(film["title"])}を音声付きで再生">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2 16 9 4 16Z" fill="currentColor"/></svg>
+<span>{duration}</span></button></div>
 <figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
-<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（録音）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
+<div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（{recording}）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
 </figure>"""
 
 
@@ -467,7 +477,11 @@ def build_home():
 
 def build_food():
     food = S["food"]
-    reading = next(n for n in S["plantNotes"] if n["id"] == food["curryReading"])
+    notes = {n["id"]: n for n in S["plantNotes"]}
+    readings = "".join(
+        f'<a href="{reading_url(note)}"><span>{e(note["title"])}</span><span aria-hidden="true">→</span></a>'
+        for note in (notes[food["curryReading"]], notes[food["cookingReading"]])
+    )
     members = "".join(
         f'<a href="{e(member["url"])}">{e(member["handle"])} <span aria-hidden="true">↗</span></a>'
         for member in food["members"]
@@ -483,21 +497,22 @@ def build_food():
 <div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
 <div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
-<section class="wrap taste-intro"><div><span class="kicker">Izu / Farm</span><h2>伊豆で、自然農にふれる。</h2></div>
+<section class="wrap taste-intro"><div><span class="kicker">畑の近況</span><h2>伊豆で、自然農にふれる。</h2></div>
 <p class="lead">{e(food["description"])}</p></section>
 <section id="box" class="taste-box"><div class="wrap split">
 <img src="{BASE}assets/izu-box.webp" alt="季節の野菜を詰め合わせたイメージ" width="992" height="1248" loading="lazy">
-<div><span class="kicker">販売準備中</span><h2 class="h2">季節の野菜BOX</h2>
+<div><span class="kicker">{e(food["boxStatus"])}</span><h2 class="h2">季節の野菜BOX</h2>
 <p class="lead">{e(food["box"])}</p>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=food#inquiry">野菜BOXについて聞く</a></div>
 </div></div></section>
 <section id="curry"><div class="wrap taste-intro"><div><span class="kicker">Izu / Kitchen</span><h2>伊豆野菜のカレー研究</h2>
-<p class="lead">{e(food["curry"])}</p></div><div class="tasting">
+<p class="lead">{e(food["curry"])}</p>
+<div class="spice-readings"><h3>クローブの研究を読む</h3>{readings}</div></div><div class="tasting">
 <h3>ひと皿を味わう、三つの問い</h3>
 <details open><summary>01　香り</summary><p>ひと口目の前に、立ちのぼる湯気を感じてみる。先に届くのは野菜の青い香り？　それともスパイス？</p></details>
 <details><summary>02　甘み</summary><p>野菜だけをひと口。次はカレーと一緒に。甘みがいちばんはっきりするのは、どの瞬間だろう。</p></details>
 <details><summary>03　余韻</summary><p>スプーンを置いて、鼻からゆっくり息を吐く。最後に残る香りは、最初と同じだろうか。</p></details>
-<a class="hero-secondary" href="{reading_url(reading)}">{e(reading["title"])} →</a></div></div></section>
+</div></div></section>
 {more_senses("taste")}
 </main>
 {brand_footer("taste", members)}
@@ -555,14 +570,21 @@ def build_products():
         build_product(p)
 
 
-def product_readings(product):
+def research_ingredients(product):
+    """Group verified label names by the plant they link to, in label order."""
+    by_plant = {}
     if not product["verified"]["ingredients"]:
-        return ""
+        return by_plant
+    for name in dict.fromkeys(product["ingredients"]):
+        if name != "Plant-derived Ethanol":  # No source plant specified.
+            by_plant.setdefault(S["ingredientResearch"][name], []).append(name)
+    return by_plant
+
+
+def product_readings(product):
     cards = []
-    for ingredient in product["ingredients"]:
-        if ingredient == "Plant-derived Ethanol":
-            continue  # No source plant specified.
-        plant = S["ingredientResearch"][ingredient]
+    for plant, names in research_ingredients(product).items():
+        ingredient = " / ".join(names)
         notes = [n for n in S["plantNotes"] if n.get("plant", n["id"]) == plant]
         first, *others = notes
         extra = ""
@@ -573,6 +595,8 @@ def product_readings(product):
 <a class="reading" href="{reading_url(first)}">{research_photo(plant)}
 <span><small>{e(first["name"])} · {e(ingredient)}</small><strong>{e(first["title"])} ↗</strong></span></a>
 {extra}</div>""")
+    if not cards:
+        return ""
     return f"""<section class="sec soft feature"><div class="wrap">
 <span class="kicker">Plant Notes</span><h2 class="h2">この香りの植物を読む</h2>
 <p class="note">原料にゆかりのある植物や香り成分の研究です。品種や使用部位は論文ごとに異なり、本製品の効能を示すものではありません。</p>
@@ -704,7 +728,37 @@ def reading_url(note):
     return f'{BASE}research/{note["id"]}/'
 
 
+def study_products():
+    """Invert the same ingredient links used on product pages, once per plant."""
+    by_plant = {}
+    for product in PRODUCTS:
+        for plant, names in research_ingredients(product).items():
+            by_plant.setdefault(plant, []).append((product, " / ".join(names)))
+
+    sections = {}
+    for plant, entries in by_plant.items():
+        # Show a common label once, but distinguish variants like Ylang Ylang 1st / 3rd.
+        shared = len({name for _, name in entries}) == 1
+        subtitle = f'<small>原料名　{e(entries[0][1])}</small>' if shared else ""
+        links = []
+        for product, name in entries:
+            image = img_of(product)
+            thumb = product_image_markup(image, "60px", decorative=True) if image else ""
+            line, title = product_title(product)
+            detail = "" if shared else f'<small>原料名　{e(name)}</small>'
+            links.append(
+                f'<a href="{purl(product)}"><span>{thumb}</span>'
+                f'<span><b>{e(line)}</b> <strong class="en">{e(title)}</strong>{detail}</span>'
+                '<span aria-hidden="true">→</span></a>')
+        sections[plant] = ('<section class="study-products" aria-labelledby="study-products-title">'
+                           f'<h2 id="study-products-title">この原料を使った商品</h2>{subtitle}'
+                           f'<div>{"".join(links)}</div></section>')
+    return sections
+
+
 def plant_readings(notes):
+    products = study_products()
+    library_script = f'<script src="{versioned("/saw/assets/library.js")}" defer></script>'
     groups = {}
     for note in notes:
         groups.setdefault(note.get("plant", note["id"]), []).append(note)
@@ -738,6 +792,8 @@ def plant_readings(notes):
             activities = {item["id"]: item for item in S["activities"]}
             examples = '<section><h2>関連する制作事例</h2>' + act_cards(
                 [activities["sonic-boom"], activities["nonplex"]]) + '</section>'
+        if key in (S["food"]["curryReading"], S["food"].get("cookingReading")):
+            examples += f'<a class="more" href="{BASE}food/#curry">伊寿のカレー研究へ</a>'
         previous = notes[index - 1]
         following = notes[(index + 1) % len(notes)]
         photo = S["photos"][plant]
@@ -759,20 +815,24 @@ def plant_readings(notes):
 <span class="kicker">{e(note["name"])} · {e(note["category"])} · 約1分</span>
 <h1 class="h2">{e(note["title"])}</h1>{photos}
 {prose(note["paragraphs"])}
+<div class="note">文・編集　<a rel="author" href="{BASE}about/">saw</a></div>
 <h2>参考文献</h2><ul class="note">{refs}</ul>
 <p class="study-scope">この研究はsawの製品の効能や安全性を検証したものではありません。</p>
+{products.get(plant, "")}
 {examples}
 <nav class="reading-turn" aria-label="コラムをめくる">
 <a class="back-library" href="{BASE}research/#{e(anchor_id(note))}">← {e(categories[plant])}のコラム一覧</a>
 {neighbor(following, "next", "次の記事 →")}
 {neighbor(previous, "prev", "← 前の記事")}
-</nav></article>"""
+</nav></article>{library_script}"""
         path = f"research/{key}/"
         image = urljoin(CANONICAL, photo["src"])
         article = {
             "@context": "https://schema.org", "@type": "Article",
             "headline": note["title"], "description": note["paragraphs"][0],
-            "mainEntityOfPage": CANONICAL + path, "inLanguage": "ja",
+            "url": CANONICAL + path, "mainEntityOfPage": CANONICAL + path, "inLanguage": "ja",
+            "author": {**publisher(), "url": CANONICAL + "about/"},
+            "isPartOf": {"@type": "CollectionPage", "url": CANONICAL + "research/"},
             "articleSection": categories[plant], "about": {"@type": "Thing", "name": note["name"]},
             "publisher": publisher(), "image": image,
             "citation": [{"@type": "ScholarlyArticle", "name": title, "url": url} for title, url in sources],
@@ -803,8 +863,9 @@ def plant_readings(notes):
             '<span role="status"></span></div>'
             f'<div class="plant-tabs" role="group" aria-label="カテゴリ" hidden>{"".join(buttons)}</div>'
             f'<div class="readings">{"".join(cards)}</div>'
+            '<button type="button" class="btn ghost clear-search" hidden>検索を解除</button>'
             '<button type="button" class="btn ghost more-stories" hidden>More ＋</button>'
-            f'</div><script src="{BASE}assets/library.js?v=41" defer></script>')
+            f'</div>{library_script}')
 
 
 def build_research():
@@ -946,9 +1007,11 @@ def saww_sections():
     sae = next(s for s in S["social"] if s["id"] == "saww")
     apps = (
         ("saww-audio-ecosystem", "SAE", sae["label"], "/assets/icon.svg", "/",
-         "鳥の声をメロディに、雨音をリズムに。世界各地で録音された自然の音を、実際に録音した楽器の音と重ねて演奏できます。", sae["url"]),
+         "鳥の声をメロディに、雨音をリズムに。世界の自然音を楽器に重ねて演奏できます。",
+         "/audio-ecosystem/?lang=ja", sae["url"]),
         ("sound-archeology", "SSA", ssa["name"], "/saw/assets/sound/ssa-icon.svg", ssa["url"],
-         ssa["description"], ssa["instagram"]["url"]),
+         "クラシックの名曲を、弦楽器やピアノの実録音で演奏。編成を変えて響きの違いを楽しめます。",
+         "/sound-archeology/?lang=ja", ssa["instagram"]["url"]),
     )
     features = "".join(
         f'<section class="sec feature audio-project{" soft" if short == "SAE" else ""}" id="{key}">'
@@ -956,8 +1019,9 @@ def saww_sections():
         f'<span>{short}<small>{e(name)}</small></span></h2>'
         f'<div><p class="lead">{e(text)}</p><div class="hero-cta">'
         f'<a class="btn" href="{e(url)}">{short}公式サイト</a>'
-        f'<a class="hero-secondary" href="{e(instagram)}">Instagram ↗</a></div></div></div></section>'
-        for key, short, name, logo, url, text, instagram in apps
+        f'<a class="hero-secondary" aria-label="{short}をブラウザで開く" href="{app}">ブラウザで開く ↗</a></div>'
+        f'<a class="app-insta" aria-label="{short}のInstagram" href="{e(instagram)}">Instagram ↗</a></div></div></section>'
+        for key, short, name, logo, url, text, app, instagram in apps
     )
     mixes = ""
     for m in S["mixes"]:
@@ -980,8 +1044,10 @@ def saww_sections():
     return f"""<div id="apps">{features}
 <section class="sec soft feature" id="daww"><div class="wrap split">
 <h2 class="h2">DAWW</h2>
-<div><p class="lead">SAEやSSAで録音した音をトラックに並べ、エフェクトをかけて一曲に仕上げます。</p>
-<div class="hero-cta"><a class="btn" href="/daww/">DAWW公式サイト</a><a class="hero-secondary" id="axiom" href="/sawww/#axiom">AXIOM VISION ↗</a></div></div></div></section></div>
+<div><p class="lead">SAEやSSAで録った音をトラックに並べ、選んだ区間を繰り返し聴きながら一曲に仕上げます。</p>
+<div class="hero-cta"><a class="btn" href="/daww/">DAWW公式サイト</a><a class="hero-secondary" href="/audio-ecosystem/?open=daw&amp;lang=ja">SAE版を開く ↗</a></div>
+<p class="app-note">DAWWはPROプランの機能です。</p>
+<a class="app-insta" id="axiom" href="/sawww/#axiom">音を映像にする　AXIOM VISION →</a></div></div></section></div>
 <section class="sec saww-section" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2>
 <details class="story-fold"><summary><img class="kamon" width="38" height="38" loading="lazy" src="{BASE}assets/kamon.svg" alt="">DJプロフィール</summary>
 <div class="intro-text">{prose(S["artistBio"])}</div></details>
@@ -1020,14 +1086,15 @@ def sense_plate(key):
 
 
 def more_senses(key):
-    # Lead with a related pair, then let visitors explore the remaining senses.
+    # Keep the related pair first, with a direct link to every other sense.
+    brands = {brand["id"]: brand for brand in S["brandSites"]}
     routes = {
-        "saw": ("嗅覚", "/saw/#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-03.webp"),
-        "saww": ("聴覚", "/saww/#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
-        "sawww": ("視覚", "/sawww/#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
-        "taste": ("味覚", "/saw/food/#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
-        "sou": ("触覚", "/sou/#massage", "身体の柔らかさを探る", ""),
-        "yu": ("第六感", "/yu/#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
+        "saw": ("#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-03.webp"),
+        "saww": ("#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
+        "sawww": ("#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
+        "taste": ("#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
+        "sou": ("#massage", "身体の柔らかさを探る", ""),
+        "yu": ("#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
     }
     first = {
         "saw": ("saww", "taste"), "saww": ("saw", "sawww"), "sawww": ("saww", "yu"),
@@ -1036,16 +1103,20 @@ def more_senses(key):
     order = [*first, *(k for k in routes if k != key and k not in first)]
     cards = []
     for k in order:
-        sense, url, title, image = routes[k]
+        brand = brands[k]
+        anchor, title, image = routes[k]
+        url = brand["path"] + anchor
         if image:
             art = f'<img src="{image}" alt="" loading="lazy" width="96" height="96">'
         else:
             art = plate_svg(k)
-        cards.append(f'<a href="{url}">{art}<span><small>{sense}　→</small>{title}</span></a>')
-    return f"""<nav class="sense-trail wrap" aria-label="ほかの感覚を巡る">
-<div><h2>次は、どの感覚へ？</h2><button type="button" hidden>ほかの組み合わせ ↻</button></div>
-<div class="trail-pair" aria-live="polite">{"".join(cards)}</div></nav>
-<script src="/saw/assets/sense-trail.js" defer></script>"""
+        cards.append(f'<a href="{e(url)}">{art}<small>{e(brand["focus"])}<span translate="no">{e(brand["name"])}</span></small>{e(title)}</a>')
+    return f"""<nav class="sense-trail wrap" aria-labelledby="trail-title">
+<div class="trail-head"><h2 id="trail-title">次は、どの感覚へ？</h2>
+<button type="button" aria-label="前の感覚" aria-controls="sense-links" hidden>←</button>
+<button type="button" aria-label="次の感覚" aria-controls="sense-links" hidden>→</button></div>
+<div class="trail-cards" id="sense-links">{"".join(cards)}</div></nav>
+<script src="{versioned("/saw/assets/sense-trail.js")}" defer></script>"""
 
 
 def ipad_drawings():
@@ -1074,7 +1145,7 @@ def design_examples():
         ("saw", "/saw/assets/logo.webp", "/saw/"),
     ]
     items = ['''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
-src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-square-saw.webp"
+src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-motion.webp"
 aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーション">
 <a href="/assets/v/bloom-square-saw.mp4">Kamon Bloom を再生</a></video>
 <span>Kamon Bloom<button type="button" hidden>▶ 再生</button><button class="expand-film" type="button" hidden aria-label="Kamon Bloomを拡大">拡大 ＋</button></span></div>''']
@@ -1099,13 +1170,14 @@ def build_brand_roots():
 <div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
 <section class="sec feature" id="policy"><div class="wrap split top"><h2 data-nosnippet>CBD</h2>
 <div data-nosnippet><p class="lead">{e(yu["policy"])}</p><div class="links">{line_link("sawにLINEで問い合わせる")}</div></div></div></section>"""
-    visual_demo = f'''<figure class="sense-film"><video src="{e(axiom["video"])}" poster="{e(axiom["poster"])}" controls muted loop playsinline preload="none" aria-label="{e(axiom["caption"])}"></video><figcaption>{e(axiom["caption"])}</figcaption></figure>'''
+    visual_demo = featured_film(axiom["opening"], 1280, 720, player_id="axiom-opening", excerpt=True)
+    visual_work = featured_film(axiom["work"], 960, 960, excerpt=True)
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/axiom-mark.svg" width="88" height="88" alt="" loading="lazy">AXIOM VISION</h2>
 <div><p class="lead">{e(axiom["description"])}</p>
 <div class="hero-cta"><a class="btn" href="/axiom-vision/">AXIOM VISION公式サイト</a><a class="hero-secondary" href="{e(axiom["app"])}">ブラウザで開く ↗</a></div></div>
 </div></section>
-<section class="sec feature"><div class="wrap split"><h2 class="h2">映像作品</h2>{featured_film()}</div></section>
+<section class="sec feature" id="films"><div class="wrap split"><h2 class="h2">映像作品</h2>{visual_work}</div></section>
 <section class="sec feature" id="press"><div class="wrap split rev">
 {ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
@@ -1113,9 +1185,9 @@ def build_brand_roots():
 <section class="sec feature" id="design"><div class="wrap split">
 <div><span class="kicker">Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
 <p class="lead">{e(art["design"])}</p>
-<p class="lead">何をつくりたいか、誰に届けたいかをお聞かせください。ご予算や希望の納期があれば、あわせてお知らせください。</p>
+<p class="lead">用途や届けたい相手、希望の納期や予算をお聞かせください。</p>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=design#inquiry">デザインを依頼する</a>{line_link("LINEで相談する ↗", "hero-secondary")}</div></div>
-<div class="portfolio"><div class="portfolio-head"><h3 class="kicker">制作例</h3>
+<div class="portfolio"><div class="portfolio-head"><h3 class="kicker">制作例</h3><span class="work-position"></span>
 <button type="button" aria-label="前の制作例">←</button><button type="button" aria-label="次の制作例">→</button></div>{design_examples()}</div>
 </div></section>
 <section class="sec feature" id="art"><div class="wrap split">
@@ -1123,24 +1195,32 @@ def build_brand_roots():
 <p class="lead">iPadで描く線画。細かな線と点を重ね、余白のかたちを探ります。</p>
 <div class="links"><a href="{e(art["art"])}">Instagramの投稿を見る ↗</a>
 <a href="{e(art["highlight"])}">筆ペンシリーズをストーリーハイライトで見る ↗</a></div></div>
-{ipad_drawings()}</div></section>
+<div class="drawing-gallery">
+<div class="portfolio-head"><h3 class="kicker" lang="en">iPad Drawings</h3><span class="work-position"></span>
+<button type="button" aria-label="前の線画">←</button><button type="button" aria-label="次の線画">→</button></div>
+{ipad_drawings()}</div></div></section>
 """
-    play += f"""<section class="sec feature" id="tour"><div class="wrap split rev">
-{ig_tile(art["fuji"], art["fujiTitle"])}
-<div><h2 class="h2">観光</h2>
-<div class="region"><strong>{e(art["fujiTitle"])}</strong><div class="links"><a href="{e(art["fujiSite"])}">富士山ツアー公式サイト ↗</a><a href="{e(art["fuji"])}">@fujiprivatetour ↗</a></div></div>
+    play += f"""<section class="sec feature" id="tour"><div class="wrap split">
+<a class="fuji-landscape" href="{e(art["fujiSite"])}" aria-label="富士山ツアー公式サイトへ">
+<img src="{BASE}assets/fuji-tour.webp" alt="山頂に笠雲がかかる富士山と裾野" width="870" height="600" loading="lazy"></a>
+<div><span class="kicker">観光　/　Private Tour</span>
+<h2 class="h2">{e(art["fujiTitle"]).replace("プライベートツアー", "<wbr>プライベートツアー")}</h2>
+<div class="links"><a href="{e(art["fujiSite"])}">富士山ツアー公式サイト ↗</a><a href="{e(art["fuji"])}">Instagram @fujiprivatetour ↗</a></div>
+<details class="story-fold"><summary>Instagramの投稿をここで見る</summary>{ig_tile(art["fuji"], art["fujiTitle"])}</details>
 <div class="region"><strong>{e(art["izuTitle"])}</strong><span>{e(art["izuStatus"])}</span></div></div></div></section>"""
     body = f"""<section class="sec feature" id="massage"><div class="wrap split">
 {ig_tile(touch["post"], "柔 — JU / SOFTNESS")}
 <div><span class="kicker">マッサージ / JU</span><h2 class="h2">硬さを知り、<wbr>柔らかさを探る。</h2>
 <p class="lead">{e(touch["story"])}</p><p>{e(touch["approach"])}</p>
-<div class="links"><a href="{e(touch["post"])}">「柔」の投稿を読む</a><a href="{BASE}research/body/">身体感覚の研究</a></div></div></div></section>
-<section class="sec feature"><div class="wrap split top"><div><span class="kicker">Massage</span><h2 class="h2">場所と日程</h2></div>
-<div><h3>{e(touch["location"])}</h3><p>{e(touch["travel"])}</p><p>{e(touch["schedule"])}</p>
+<div class="links"><a href="{e(touch["post"])}">「柔」の投稿を読む</a><a href="{BASE}research/body/">身体感覚の研究</a></div>
+<h3 class="session-heading">施術のご相談</h3>
+<dl class="dl session-info"><dt>場所</dt><dd>{e(touch["location"])}</dd>
+<dt>交通費</dt><dd>{e(touch["travel"])}</dd>
+<dt>日程</dt><dd>{e(touch["schedule"])}</dd></dl>
 <div class="hero-cta">{line_link("LINEで日程を相談する", "btn")}</div>
-<a href="/yu/#tour" class="more">{e(art["izuTitle"])}（{e(art["izuStatus"])}） →</a></div></div></section>
-<section class="sec soft feature" id="yoga"><div class="wrap split top"><div><span class="kicker">Yoga</span><h2 class="h2">ヒロさんのヨガ</h2></div>
-<div><p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">レッスンの受講を相談する</a></div></div></div></section>"""
+</div></div></section>
+<section class="sec soft feature" id="yoga"><div class="wrap split top"><div><span class="kicker">Yoga</span><h2 class="h2">ヨガレッスン</h2></div>
+<div><p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">メールで受講を相談する</a></div></div></div></section>"""
     for brand in S["brandSites"]:
         key = brand["id"]
         if key in ("saw", "taste"):
@@ -1149,7 +1229,7 @@ def build_brand_roots():
         output.parent.mkdir(exist_ok=True)
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
-        media = {"saww": featured_film(), "sawww": visual_demo}
+        media = {"saww": featured_film(S["visualFilm"]), "sawww": visual_demo}
         sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 {brand_intro(brand)}
 </div>
@@ -1162,8 +1242,8 @@ def build_brand_roots():
         metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
                     "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
-        script = {"saww": "saww.js?v=36", "sawww": "portfolio.js?v=3"}.get(key, "plate.js")
-        scripts = f'<script src="{BASE}assets/{script}" defer></script>'
+        files = {"saww": ("films.js", "saww.js"), "sawww": ("films.js", "portfolio.js")}.get(key, ("plate.js",))
+        scripts = "".join(f'<script src="{versioned(BASE + "assets/" + file)}" defer></script>' for file in files)
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1172,7 +1252,7 @@ def build_brand_roots():
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
 <link rel="canonical" href="{e(canonical)}">
-<link rel="stylesheet" href="{BASE}assets/saw.css?v=48">
+<link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
@@ -1281,8 +1361,8 @@ def build_contact():
 <label>ご依頼種別<select name="type">{opts}</select></label>
 <fieldset style="border:0;padding:0;margin:0"><legend class="note">EARLY PARTNER</legend><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="radio" name="early" value="希望しない" checked style="width:auto;min-height:0">希望しない</label><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="radio" name="early" value="希望する" style="width:auto;min-height:0">希望する</label></fieldset>
 <label>内容<textarea name="message" required></textarea></label>
-<button class="btn" type="submit">メールアプリで送信する</button>
-<p class="note">送信ボタンを押すと、入力内容を入れたメールがお使いのメールアプリで開きます。このサイトには入力内容を保存しません。</p>
+<button class="btn" type="submit">メールの下書きを開く</button>
+<p class="note">メールアプリで内容を確認し、送信してください。このサイトには入力内容を保存しません。</p>
 </form></div></section>
 """
     page("contact/", "Contact", "saw へのお問い合わせ。商品、空間の香り、出店、卸売、OEM、共同制作。", "contact/", c)

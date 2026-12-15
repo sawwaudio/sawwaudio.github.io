@@ -10,7 +10,9 @@ const workerUrl = "https://checkout.example.test";
 const signingSecret = ["whsec", "fixture"].join("_");
 const apiKey = ["rkcs", "test", "fixture"].join("_");
 
-test("Checkout persists server-priced carts and records signed Stripe events idempotently", async t => {
+const checkoutUrl = "https://checkout.stripe.com/c/pay/testfixture";
+
+function sandbox(t, {qty=1, mailFailure=false} = {}) {
   const sqlite = new DatabaseSync(":memory:");
   for (const name of ["0001_orders.sql", "0002_order_emails.sql"]) {
     sqlite.exec(readFileSync(new URL("./migrations/" + name, import.meta.url), "utf8"));
@@ -39,11 +41,10 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   };
   const env = {ORDERS:DB, STRIPE_WEBHOOK_SECRET:signingSecret, STRIPE_SECRET_KEY:apiKey, SITE_URL:origin+"/saw/"};
   const id = randomUUID();
-  const checkoutUrl = "https://checkout.stripe.com/c/pay/testfixture";
   const sessionId = "cs_test_fixture";
   const calls = [];
   const emails = [];
-  let mailFailure = true;
+  const subtotal = 3980 + 1200*qty;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     if (url === "https://api.resend.com/emails") {
       emails.push({key: options.headers["idempotency-key"], data:JSON.parse(options.body)});
@@ -51,11 +52,11 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
     }
     if (url.endsWith("/line_items?limit=100")) return Response.json({data:[
       {description:"Perfume 03",quantity:1,amount_total:3980,currency:"jpy"},
-      {description:"Yadom 13",quantity:2,amount_total:2400,currency:"jpy"},
+      {description:"Yadom 13",quantity:qty,amount_total:1200*qty,currency:"jpy"},
     ],has_more:false});
     if (url.includes("?expand")) return Response.json({
       id:sessionId,livemode:false,client_reference_id:id,metadata:{shop:"saw"},
-      payment_status:"paid",currency:"jpy",amount_subtotal:6380,amount_total:6880,
+      payment_status:"paid",currency:"jpy",amount_subtotal:subtotal,amount_total:subtotal+500,
       total_details:{amount_shipping:500},customer_details:{email:"buyer@example.com"},
       payment_intent:{latest_charge:{receipt_url:"https://pay.stripe.com/receipts/test-fixture"}},
     });
@@ -78,7 +79,15 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
     return worker.fetch(signedRequest(body,{secret,secondsAgo}),env);
   };
 
-  const cart = [{id:"yadom-13",qty:2,price:1},{id:"perfume-03",qty:1}];
+  const cart = [{id:"yadom-13",qty,price:1},{id:"perfume-03",qty:1}];
+  const mailEnv = {...env, RESEND_API_KEY:"fixture", ORDER_MAIL_FROM:"saw <orders@example.com>"};
+  return {id, sqlite, env, cart, mailEnv, start, send, status, signedRequest, calls, emails,
+    restoreMail: () => {mailFailure = false;}};
+}
+
+test("Checkout persists server-priced carts and records signed Stripe events idempotently", async t => {
+  const {id, sqlite, env, cart, mailEnv, start, send, status, signedRequest, calls, emails, restoreMail} =
+    sandbox(t, {qty:2, mailFailure:true});
   const streamedCart = new ReadableStream({
     start(controller) {
       controller.enqueue(new Uint8Array(12 * 1024));
@@ -136,7 +145,6 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   assert.equal((await start(cart)).status,409);
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_emails").get().n,1);
 
-  const mailEnv = {...env, RESEND_API_KEY:"fixture", ORDER_MAIL_FROM:"saw <orders@example.com>"};
   await worker.scheduled({},mailEnv);
   assert.equal(emails.length,0,"Sandbox must have a dedicated test recipient");
   mailEnv.ORDER_MAIL_TEST_TO = "test@example.com";
@@ -147,7 +155,7 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   assert.match(emails[0].data.text,/Perfume 03 × 1/);
   assert.match(emails[0].data.text,/¥6,880/);
   assert.match(emails[0].data.text,/https:\/\/pay\.stripe\.com\/receipts\/test-fixture/);
-  mailFailure = false;
+  restoreMail();
   sqlite.exec("UPDATE order_emails SET next_attempt_at = 0");
   await worker.scheduled({},mailEnv);
   assert.equal(emails.length,2);
@@ -157,3 +165,43 @@ test("Checkout persists server-priced carts and records signed Stripe events ide
   await worker.scheduled({},mailEnv);
   assert.equal(emails.length,2);
 });
+
+test("one Yadom 13 and one Perfume 03 cost ¥5,680 with domestic shipping once", async t => {
+  const {id,sqlite,cart,mailEnv,start,send,status,calls,emails} = sandbox(t);
+  assert.equal((await start(cart)).status,200);
+  const {body} = calls[0];
+  const fields = Array.from(body.keys());
+  assert.deepEqual(fields.filter(k=>k.endsWith("[fixed_amount][amount]")),
+                   ["shipping_options[0][shipping_rate_data][fixed_amount][amount]"]);
+  assert.deepEqual(fields.filter(k=>k.includes("[allowed_countries]")).map(k=>body.get(k)),["JP"]);
+  const subtotal = [0,1].reduce((sum,i)=>sum +
+    Number(body.get(`line_items[${i}][price_data][unit_amount]`))*Number(body.get(`line_items[${i}][quantity]`)),0);
+  assert.equal(subtotal,5180);
+  assert.equal(subtotal+Number(body.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]")),5680);
+  mailEnv.ORDER_MAIL_TEST_TO = "test@example.com";
+  for (let i=0; i<2; i++) {
+    assert.equal((await send("checkout.session.completed","paid")).status,200);
+    await worker.scheduled({},mailEnv);
+  }
+  assert.equal(await status(),"paid");
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM orders").get().n,1);
+  assert.equal(sqlite.prepare("SELECT state FROM order_emails WHERE order_id=?").get(id).state,"sent");
+  assert.equal(emails.length,1);
+  assert.deepEqual(emails[0].data.to,["test@example.com"]);
+  assert.ok(emails[0].data.text.includes(id));
+  assert.match(emails[0].data.text,/商品小計：¥5,180\n送料：¥500\nお支払い合計：¥5,680/);
+});
+
+for (const [type,expected] of [["async_payment_failed","failed"],["expired","expired"]]) {
+  test(`${type} cannot enqueue a confirmation, even on replay`,async t=>{
+    const {sqlite,cart,mailEnv,start,send,status,emails} = sandbox(t);
+    assert.equal((await start(cart)).status,200);
+    for (let i=0;i<2;i++) assert.equal((await send("checkout.session."+type,"unpaid")).status,200);
+    assert.equal(await status(),expected);
+    assert.equal((await start(cart)).status,409);
+    mailEnv.ORDER_MAIL_TEST_TO = "test@example.com";
+    await worker.scheduled({},mailEnv);
+    assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM order_emails").get().n,0);
+    assert.equal(emails.length,0);
+  });
+}
