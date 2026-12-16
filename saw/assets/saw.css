@@ -705,17 +705,25 @@ html:has(.taste){scroll-padding-top:0}
 .design-examples>*{flex:0 0 43%;min-width:0;scroll-snap-align:start}
 .design-examples a:focus-visible{outline-offset:-2px}
 @media(max-width:540px){.design-examples>*{flex-basis:68%}}
-.design-examples a{text-decoration:none;color:inherit}
-.design-examples :is(img,video){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
+.design-examples a{display:block;text-decoration:none;color:inherit}
+.design-piece a>img,.bloom video{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;box-sizing:border-box}
 .bloom{position:relative}
 .bloom button{color:var(--gold);background:none;border:0;font:inherit;padding:0;cursor:pointer;min-width:44px}
 .bloom button::after{content:"";position:absolute;inset:0}
 .bloom:has(button:focus-visible){outline:2px solid var(--gold);outline-offset:-2px;border-radius:10px}
 .design-examples img[src$="kamon.svg"]{background:white;padding:7%}
 .design-examples img[src$="/icon.svg"]{background:#13201a}
-.design-examples span{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
+.design-examples span{display:flex;min-height:22px;align-items:center;justify-content:space-between;gap:3px;margin-top:9px;font-size:clamp(11px,1.1vw,13px);font-weight:700;line-height:1.4}
+@media(min-width:900px) and (max-width:1000px){.design-examples span{min-height:32px}}
 .design-examples a span::after{content:"↗";color:var(--gold)}
 .design-examples a:is(:hover,:focus-visible) span{color:var(--gold)}
+.design-piece details{margin-top:8px;border-top:1px solid var(--cream-line)}
+.design-piece summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;color:var(--sub);font-size:13px}
+.design-piece summary::-webkit-details-marker{display:none}
+.design-piece summary::after{content:"＋";font-size:18px;color:var(--gold)}
+.design-piece details[open] summary::after{content:"−"}
+.design-piece summary:is(:hover,:focus-visible){color:var(--gold);outline-offset:-2px}
+.design-piece details p{margin:0 0 8px;color:var(--cream);font-size:14px;line-height:1.8;text-wrap:pretty;line-break:strict}
 .library,#plants,.reading{scroll-margin-top:80px}
 .column-story .act-grid{margin-top:18px}
 .plant-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:18px}

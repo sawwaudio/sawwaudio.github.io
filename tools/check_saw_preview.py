@@ -309,6 +309,35 @@ class SawPreview(unittest.TestCase):
             if origin != "yu":
                 self.assertIn('href="/yu/#tour"><img src="/saw/assets/fuji-tour.webp"', trail)
 
+    def test_kamon_share_image(self):
+        shared = f'{PUBLIC_URL}assets/icons/share-kamon.png'
+        self.check_png_size(SAW / "assets/icons/share-kamon.png", "1200x630")
+        for path in ("", "about", "business/web"):
+            head = (SAW / path / "index.html").read_text().split("</head>")[0]
+            self.assertEqual(re.findall(r'property="og:image" content="([^"]+)"', head), [shared])
+            self.assertIn('property="og:image:width" content="1200"', head)
+            self.assertIn('property="og:image:height" content="630"', head)
+        for path in ("products/yadom/13", "products/perfume/01", "research/menthol", "food"):
+            head = (SAW / path / "index.html").read_text().split("</head>")[0]
+            self.assertIn('property="og:image"', head)
+            self.assertNotIn(shared, head)
+
+    def test_design_notes(self):
+        html = (ROOT / "sawww/index.html").read_text()
+        design = html.split('id="design"', 1)[1].split('id="art"', 1)[0]
+        pieces = design.split('<div class="design-piece">')[1:]
+        self.assertEqual(len(pieces), 8)
+        for piece in pieces:
+            self.assertEqual(piece.count('<details name="design-note">'), 1)
+            self.assertRegex(piece, r'<summary aria-label="[^"]+">[^<]+</summary><p>[^<]+</p></details>')
+        daww, = [piece for piece in pieces if 'href="/daww/"' in piece]
+        for asset in ('icon-512.png', 'wordmark.svg'):
+            self.assertIn(f'src="/assets/apps/daww/{asset}"', daww)
+            self.assertTrue((ROOT / "assets/apps/daww" / asset).is_file())
+        self.assertIn('alt="DAWW"', daww)
+        self.assertIn('トラック', daww)
+        self.assertIn('波形', daww)
+
     def test_browser_icons(self):
         sets = (
             ("saw", "saw/assets/icons", "saw.webmanifest", ("saw", "saw/products/yadom/13", "saw/products/perfume/01")),
