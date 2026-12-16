@@ -205,6 +205,8 @@ html[lang=en] .il-line{font-stretch:92%}
 @media (max-width:860px){.sis{grid-template-columns:1fr;padding:30px 22px;gap:28px}.sis-media video{margin:0 auto;max-width:240px}.sis-cap{text-align:center}}
 .sis-facts{gap:10px 22px}.sis-facts li{flex:0 0 auto}
 /* family（tools/build_family.py が書く。手で直さない） */
+.brand[aria-label="AXIOM VISION"]>img{display:block}
+.brand img.daww-brand{display:block;width:106px;height:auto;border-radius:0}
 .appbar{border-bottom:1px solid var(--line);background:rgba(7,9,10,.55)}
 .appbar .wrap{display:flex;gap:6px;align-items:center;min-height:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.appbar .wrap::-webkit-scrollbar{display:none}
 .appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px}

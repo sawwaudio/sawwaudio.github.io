@@ -17,7 +17,7 @@ e = html.escape
 SSA = 'https://sawwaudio.github.io/sound-archeology/'
 UTM = 'utm_source=sae_site&utm_medium=referral&utm_campaign=family'
 SSA_MEDIA = SSA + 'media/01-haydn-emperor-strings.jpg'
-CSSV = '8'
+CSSV = '9'
 APPS = {
  'ja': [
   ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
@@ -99,6 +99,8 @@ def footcol(lang):
 
 
 CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
+.brand[aria-label="AXIOM VISION"]>img{display:block}
+.brand img.daww-brand{display:block;width:106px;height:auto;border-radius:0}
 .appbar{border-bottom:1px solid var(--line);background:rgba(7,9,10,.55)}
 .appbar .wrap{display:flex;gap:6px;align-items:center;min-height:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.appbar .wrap::-webkit-scrollbar{display:none}
 .appbar-k{flex:none;font:600 11px/1 var(--la);letter-spacing:.2em;color:var(--dim);margin-right:6px}

@@ -309,6 +309,38 @@ class SawPreview(unittest.TestCase):
             if origin != "yu":
                 self.assertIn('href="/yu/#tour"><img src="/saw/assets/fuji-tour.webp"', trail)
 
+    def test_browser_icons(self):
+        sets = (
+            ("saw", "saw/assets/icons", "saw.webmanifest", ("saw", "saw/products/yadom/13", "saw/products/perfume/01")),
+            ("DAWW", "assets/apps/daww", "site.webmanifest", ("daww", "en/daww")),
+            ("AXIOM VISION", "assets/apps/axiom", "site.webmanifest", ("axiom-vision", "en/axiom-vision")),
+        )
+        for name, directory, manifest, pages in sets:
+            folder = ROOT / directory
+            data = json.loads((folder / manifest).read_text())
+            self.assertEqual(data["name"], name)
+            self.assertTrue(any(item.get("purpose") == "maskable" for item in data["icons"]))
+            for item in data["icons"]:
+                self.check_png_size(folder / item["src"], item["sizes"])
+            for page in pages:
+                head = (ROOT / page / "index.html").read_text().split("</head>")[0]
+                self.assertIn(f'rel="manifest" href="/{directory}/{manifest}"', head)
+                self.assertIn(f'sizes="any" href="/{directory}/favicon.svg"', head)
+                self.assertNotIn("icon-site-small.svg", head)
+                ElementTree.parse(folder / "favicon.svg")
+                sizes = re.findall(r'sizes="(\d+x\d+)" href="/' + directory + r'/([^"]+\.png)"', head)
+                self.assertTrue({"16x16", "32x32", "48x48", "180x180"} <= {size for size, _ in sizes})
+                for size, icon in sizes:
+                    self.check_png_size(folder / icon, size)
+                if name == "DAWW":
+                    self.assertIn('property="og:image" content="https://sawwaudio.github.io/assets/apps/daww/share.png"', head)
+                    self.check_png_size(folder / "share.png", "1200x630")
+
+    def check_png_size(self, path, size):
+        header = path.read_bytes()[:24]
+        self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual([int.from_bytes(header[i:i+4], "big") for i in (16, 20)], list(map(int, size.split("x"))))
+
     def test_media_releases(self):
         self.assertEqual((ROOT / "assets/p/axv.mp4").read_bytes(),
                          (ROOT / "assets/p/axv-higurashi.mp4").read_bytes())
