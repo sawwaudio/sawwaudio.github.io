@@ -8,7 +8,7 @@ python3 tools/build_products.py && python3 tools/build_family.py   ← この順
 - フッターの「姉妹アプリ」の列を「アプリ」にして、4 つを同じ順で並べる。
 - CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
 """
-import os, re, html
+import os, re, html, json
 from asset_version import versioned
 from site_policy import protect
 from senses import strip_nav
@@ -135,6 +135,29 @@ CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
 '''
 
 
+def update_whale_film(page, lang):
+    # The homepage shares this film with /saww/. Keep the picker, player,
+    # thumbnails and structured data on the same version after every rebuild.
+    page = re.sub(r'/assets/v/humpback\.(?:mp4|webp)(?:\?v=[a-f0-9]+)?',
+                  lambda m: versioned(m[0].split('?')[0]), page)
+    note = '抜粋・音量調整' if lang == 'ja' else 'excerpt, levels adjusted'
+    credit = (f'<a href="https://freesound.org/people/MBARI_MARS/sounds/496870/">MBARI_MARS</a>'
+              f' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · {note} · AXIOM VISION')
+    page = re.sub(r'(data-src="/assets/v/humpback\.mp4[^>]+data-credit=")[^"]*"',
+                  lambda m: m[1] + e(credit) + '"', page)
+    page = re.sub(r'(<p class="cr">[^<]*<span>)<a [^>]*MBARI_MARS.*?</span>',
+                  lambda m: m[1] + credit + '</span>', page, count=1)
+
+    def metadata(match):
+        entries = json.loads(match[2])
+        for entry in entries:
+            if entry.get('@type') == 'VideoObject' and '/assets/v/humpback.mp4' in entry.get('contentUrl', ''):
+                entry.update(duration='PT10S', uploadDate='2026-12-16')
+        return match[1] + json.dumps(entries, ensure_ascii=False) + match[3]
+
+    return re.sub(r'(<script type="application/ld\+json">)(\[.*?\])(</script>)', metadata, page, flags=re.S)
+
+
 def run():
     for platform in ("mac", "windows"):
         redirect = os.path.join(ROOT, "download", platform, "index.html")
@@ -161,6 +184,7 @@ def run():
         h = h.replace('</footer>', '</footer>' + strip_nav(sense, bottom=True, lang=lang), 1)
         h = re.sub(r'<section id="family".*?</section>\n', '', h, count=1, flags=re.S)
         if cur == 'sae':
+            h = update_whale_film(h, lang)
             # Place the library walkthrough first, without duplicating it on rebuild.
             h = re.sub(r'<div class="feat reveal" id="sound-library">.*?<!-- /sound-library -->\n?', '', h, count=1, flags=re.S)
             j = h.index('<div class="feat reveal">', h.index('id="features"'))

@@ -368,7 +368,7 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
 
 
 def featured_film(film, width=720, height=720, *, player_id="saw-film", excerpt=False):
-    recording = "録音・抜粋" if excerpt else "録音"
+    recording = "録音・抜粋・音量調整" if excerpt else "録音"
     duration = "0:10" if player_id == "axiom-opening" else "0:12"
     return f"""<figure class="sense-film">
 <div class="film-stage">
@@ -1262,7 +1262,7 @@ def build_brand_roots():
         output.parent.mkdir(exist_ok=True)
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
-        media = {"saww": featured_film(S["visualFilm"]), "sawww": visual_demo}
+        media = {"saww": featured_film(S["visualFilm"], excerpt=True), "sawww": visual_demo}
         sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 {brand_intro(brand)}
 </div>

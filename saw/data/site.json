@@ -47,7 +47,7 @@
     "description": "SAEやSSAで鳴らした音、マイクで拾った声や楽器の音を、リアルタイムで映像に変えます。",
     "opening": {
       "title": "ヒグラシの声",
-      "description": "鳴き声に合わせて、光の渦が幾何学模様に変わる。",
+      "description": "ヒグラシの声に合わせて、細かな輪がほどけ、放射状の模様に変わる。",
       "src": "/assets/p/axv-higurashi.mp4",
       "poster": "/assets/p/axv-higurashi.webp",
       "credit": "Σ64",
@@ -57,7 +57,7 @@
     },
     "work": {
       "title": "ザトウクジラの歌",
-      "description": "海中に響く歌を、AXIOM VISIONで光の波紋に。",
+      "description": "ザトウクジラの歌が強まると、静かな青い波が大きく曲がる。",
       "src": "/assets/p/axv-humpback.mp4",
       "poster": "/assets/p/axv-humpback.webp",
       "credit": "MBARI_MARS",
@@ -1606,7 +1606,7 @@
   },
   "visualFilm": {
     "title": "ザトウクジラの歌",
-    "description": "野外で録られた音の波形から描いた映像。saww audio ecosystem の「音の形」より。",
+    "description": "モントレー湾の海中で録音されたザトウクジラの歌を、AXIOM VISIONで青い波に。",
     "src": "/assets/v/humpback.mp4",
     "poster": "/assets/v/humpback.webp",
     "credit": "MBARI_MARS",
