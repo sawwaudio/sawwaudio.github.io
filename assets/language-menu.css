@@ -1,13 +1,23 @@
-.language-picker{position:relative;flex:none;color:var(--ink);font-size:13px;border:0;padding:0;background:none}
-.language-picker summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border:1px solid var(--line2,var(--line));border-radius:999px;list-style:none;cursor:pointer;color:inherit;font:700 12px/1 system-ui,sans-serif;letter-spacing:0;font-stretch:normal;white-space:nowrap}
+.language-picker{position:relative;flex:none;color:var(--ink);border:0;padding:0;background:none}
+.language-picker summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border:1px solid var(--line2);border-radius:999px;list-style:none;cursor:pointer;color:inherit;font:700 12px/1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
 .language-picker summary::-webkit-details-marker{display:none}
 .language-picker summary::after{content:none}
 .language-picker summary>svg{width:18px;height:18px;flex:none}
-.language-picker summary:hover,.language-picker[open] summary{background:var(--ink);color:var(--bg,#07090a);border-color:var(--ink)}
-.language-picker :focus-visible{outline:2px solid var(--g,#e8c37a);outline-offset:2px}
-.language-options{position:absolute;z-index:30;right:0;top:calc(100% + 8px);width:min(264px,calc(100vw - 78px));max-height:calc(100dvh - 115px);overflow:auto;padding:6px 8px;background:var(--bg,#111816);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 32px #0003}
-.language-options p{margin:6px 0 1px;padding:8px 7px 3px;border-top:1px solid var(--line);color:var(--sub);font:500 11px/1.45 system-ui,sans-serif}
-.language-picker .language-options a{display:flex;align-items:center;min-height:44px;padding:5px 7px;border-radius:6px;color:inherit;font:500 13px/1.35 system-ui,sans-serif;text-decoration:none;white-space:normal}
-.language-picker .language-options a:hover,.language-options a[aria-current]{background:var(--bg2,#ffffff1a)}
-.language-translations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
-@media (max-width:380px){.language-picker summary{padding-inline:8px}}
+.language-picker summary:hover,.language-picker[open] summary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.language-picker :focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.language-options{position:absolute;z-index:30;right:0;top:calc(100% + 8px);width:min(300px,calc(100vw - 38px));max-height:calc(100vh - 200px);max-height:max(96px,calc(100dvh - 200px));overflow:auto;overscroll-behavior:contain;padding:8px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 32px #0003}
+.language-options p{margin:6px 0 1px;padding:8px 7px 3px;border-top:1px solid var(--line);color:var(--sub);font:500 12px/1.45 system-ui,sans-serif}
+.language-translations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.language-translations[aria-busy]{cursor:progress;opacity:.72}
+.language-translations button{display:flex;align-items:center;min-height:44px;padding:7px 9px;border:0;border-radius:7px;background:none;color:inherit;font:500 14px/1.35 system-ui,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.language-translations button:hover{background:var(--bg2)}
+.language-translations button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.language-note{margin:0 auto;padding-top:12px;color:var(--sub);font:500 13px/1.5 system-ui,sans-serif}
+html:lang(en) .hero-motto strong{display:none}
+html:not(:lang(ja)) .film-credit a:last-child{flex:none;white-space:nowrap}
+html:not(:lang(ja)) body{letter-spacing:normal;overflow-wrap:anywhere}
+html:not(:lang(ja)) nav.senses a,html:not(:lang(ja)) nav.sense-categories a{min-width:0;text-align:center;white-space:normal;line-height:1.25}
+html:not(:lang(ja)) nav.sense-categories a{padding:6px;flex:1 1 auto}
+html:not(:lang(ja)) .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.4}
+html:not(:lang(ja)) .lead{line-height:1.75}
+@media(max-width:380px){.language-picker summary{padding-inline:8px}}

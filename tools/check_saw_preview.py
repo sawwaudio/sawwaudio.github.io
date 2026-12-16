@@ -18,6 +18,24 @@ PUBLIC_URL = "https://sawwaudio.github.io/saw/"
 
 
 class SawPreview(unittest.TestCase):
+    def test_language_resources(self):
+        menu = (ROOT / "assets/language-menu.js").read_text()
+        self.assertNotIn("translate.goog", menu)
+        self.assertNotIn("window.open(", menu)
+        keys = {"本文へ移動", "このページは一部のみ翻訳されています。"}
+        keys.update(item["focus"] for item in build_saw.S["brandSites"])
+        keys.update(item["intro"] for item in build_saw.S["brandSites"] if "intro" in item)
+        keys.add(build_saw.S["food"]["title"])
+        keys.add("ザトウクジラの歌")
+        for lang in ("en", "ko", "zh-CN", "zh-TW", "th", "vi", "id", "fr", "de", "es", "pt", "it"):
+            with self.subTest(lang=lang):
+                self.assertIn(f'["{lang}",', menu)
+                words = json.loads((ROOT / f"assets/languages/{lang}.json").read_text())
+                for key in keys:
+                    self.assertTrue(words.get(key), key)
+                self.assertNotEqual(words["聴覚"], "聴覚")
+                self.assertTrue(all(isinstance(v, str) and v.strip() for v in words.values()))
+
     def test_yadom_galleries(self):
         self.check_galleries("yadom")
 
@@ -243,7 +261,8 @@ class SawPreview(unittest.TestCase):
                 self.assertIn(f'id="{anchor}"', html)
         for html in pages.values():
             self.assertIn("data-saw-language", html)
-            self.assertIn("/assets/language-menu.js", html)
+            self.assertIn(versioned("/assets/language-menu.js"), html)
+            self.assertIn(versioned("/assets/language-menu.css"), html)
         visual = build_saw.S["visual"]
         self.assertIn(f'src="{visual["fuji"]}embed/"', pages["yu"])
         self.assertIn(visual["art"], pages["sawww"])
