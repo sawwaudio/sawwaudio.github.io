@@ -143,6 +143,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
+<link rel="stylesheet" href="{versioned('/assets/language-menu.css')}">
 {ld}
 </head>
 <body>
@@ -212,7 +213,7 @@ def footer():
 {strip_nav("saw", bottom=True)}
 <script src="{BASE}assets/catalog.js"></script>
 <script src="{versioned('/saw/assets/saw.js')}" defer></script>
-<script src="/assets/language-menu.js" defer></script>
+<script src="{versioned('/assets/language-menu.js')}" defer></script>
 </body>
 </html>
 """
@@ -380,13 +381,12 @@ LEGAL_TITLES = {"shopping-guide": "Shopping Guide", "shipping": "Shipping", "ret
 
 def featured_film(film, width=720, height=720, *, player_id="saw-film", excerpt=False):
     recording = "録音・抜粋・音量調整" if excerpt else "録音"
-    duration = "0:10" if player_id == "axiom-opening" else "0:12"
     return f"""<figure class="sense-film">
 <div class="film-stage">
 <video id="{e(player_id)}" controls playsinline preload="none" width="{width}" height="{height}" src="{versioned(film["src"])}" poster="{versioned(film["poster"])}" aria-label="{e(film["title"])}"></video>
 <button hidden class="film-start" type="button" aria-label="{e(film["title"])}を音声付きで再生">
 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2 16 9 4 16Z" fill="currentColor"/></svg>
-<span>{duration}</span></button></div>
+<span>0:10</span></button></div>
 <figcaption><strong>{e(film["title"])}</strong><p>{e(film["description"])}</p>
 <div class="film-credit"><a href="{e(film["source"])}">{e(film["credit"])}（{recording}）</a><a href="{e(film["licenseUrl"])}">{e(film["license"])}</a></div></figcaption>
 </figure>"""
@@ -558,7 +558,7 @@ def build_food():
 </main>
 {brand_footer("taste", members)}
 {strip_nav("taste", bottom=True)}
-<script src="/assets/language-menu.js" defer></script>
+<script src="{versioned('/assets/language-menu.js')}" defer></script>
 </body></html>""")
 
 
@@ -1324,12 +1324,13 @@ def build_brand_roots():
 <link rel="canonical" href="{e(canonical)}">{sense_share(key, title, brand["intro"], canonical)}{viewer_assets() if key == "sawww" else ""}
 <link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
+<link rel="stylesheet" href="{versioned('/assets/language-menu.css')}">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
 </head><body class="brand-root brand-root-{e(key)}">
 <a class="skip" href="#main">本文へ移動</a>
 <header>{strip_nav(key)}{extra_nav}</header>
 <div class="wrap brand-language"><span data-saw-language hidden></span></div>
-<script src="/assets/language-menu.js" defer></script>
+<script src="{versioned('/assets/language-menu.js')}" defer></script>
 <main id="main">{sections}{more_senses(key)}</main>
 {brand_footer(key)}
 {strip_nav(key, bottom=True)}

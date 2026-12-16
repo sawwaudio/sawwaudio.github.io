@@ -28,6 +28,3 @@ try{const r=sessionStorage.getItem('saww_lsw');if(r!==null){sessionStorage.remov
 
 // 音の形のショートの帯：見えている間だけ再生（音なし）
 (()=>{const vs=[...document.querySelectorAll('.sr video, .sis-media video')];if(!vs.length)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)return;const io=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.35});vs.forEach(v=>io.observe(v))})();
-
-// 共通の言語メニュー。読み込めない場合は既存の日英リンクをそのまま使う。
-if (document.querySelector(".langsw")) import("./language-menu.js").catch(() => {});
