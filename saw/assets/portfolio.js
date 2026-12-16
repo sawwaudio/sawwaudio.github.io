@@ -35,6 +35,17 @@
 
   const rail = document.querySelector('.design-examples');
   gallery(rail);
+  // A tap on the edge of the next item should reveal its entire note.
+  rail.querySelectorAll('details').forEach(note => {
+    note.addEventListener('toggle', () => {
+      if (!note.open) return;
+      const bounds = rail.getBoundingClientRect();
+      const item = note.getBoundingClientRect();
+      if (item.left < bounds.left - 1 || item.right > bounds.right + 1) {
+        rail.scrollBy({left: item.left - bounds.left, behavior: reduced.matches ? 'instant' : 'smooth'});
+      }
+    });
+  });
   gallery(document.querySelector('.ipad-drawings'));
   const film = rail.querySelector('video');
   const toggle = rail.querySelector('.bloom button');

@@ -112,7 +112,12 @@ def saw_icons(path):
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
     canon = CANONICAL + path
     full = title if title.startswith(("saw", "伊寿")) else f"{title} | saw"
-    og_img = og_image or urljoin(CANONICAL, "assets/og.png")
+    # Safari also crops the link preview to a square in the share sheet.
+    image_size = ""
+    if not og_image:
+        og_image = urljoin(CANONICAL, "assets/icons/share-kamon.png")
+        og_alt = "sawの家紋。緑の地に白い花と葉の輪。"
+        image_size = '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
     ld = structured_data(jsonld or [])
     robots = '<meta name="robots" content="noindex,nofollow">' if (STAGING or noindex) else ""
     return f"""<!doctype html>
@@ -131,7 +136,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}">
-<meta property="og:image" content="{e(og_img)}">
+<meta property="og:image" content="{e(og_image)}">{image_size}
 <meta property="og:image:alt" content="{e(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 {saw_icons(path)}
@@ -1171,26 +1176,41 @@ def ipad_drawings():
 
 
 def design_examples():
-    works = [
-        ("篠崎颯太の家紋", "/saw/assets/kamon.svg", ""),
-        ("SAE", "/assets/icon.svg", "/"),
-        ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
-        ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
-        (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
-        ("saw", "/saw/assets/logo.webp", "/saw/"),
-    ]
-    items = ['''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
+    def piece(name, content, story):
+        return (
+            f'<div class="design-piece">{content}'
+            f'<details name="design-note"><summary aria-label="{e(name)}のデザインについて">デザインについて</summary>'
+            f'<p>{e(story)}</p></details></div>'
+        )
+
+    bloom = '''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
 src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-motion.webp"
 aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーション">
 <a href="/assets/v/bloom-square-saw.mp4">Kamon Bloom を再生</a></video>
-<span>Kamon Bloom<button type="button" hidden>▶ 再生</button><button class="expand-film" type="button" hidden aria-label="Kamon Bloomを拡大">拡大 ＋</button></span></div>''']
-    for name, src, url in works:
+<span>Kamon Bloom<button type="button" hidden>▶ 再生</button><button class="expand-film" type="button" hidden aria-label="Kamon Bloomを拡大">拡大 ＋</button></span></div>'''
+    items = [piece("Kamon Bloom", bloom, "花がひらくように家紋が現れ、上へ。生まれた余白に、静かにsawの名が浮かびます。")]
+    works = [
+        ("篠崎颯太の家紋", "/saw/assets/kamon.svg", "",
+         "葉と花びらのような形が、中心から六方向に広がります。一つの輪に、sawの六つの感覚が重なります。"),
+        ("SAE", "/assets/icon.svg", "/",
+         "再生ボタンに目を一つ。三角形が鳥の顔になり、くちばしの先から鳴き声が広がります。"),
+        ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"],
+         "一つの音符から、色の違う二つの波が広がります。昔の楽曲が、今の演奏でふたたび響く姿です。"),
+        ("DAWW", "/assets/apps/daww/icon-512.png", "/daww/",
+         "「D」の横線は、音を並べる3本のトラック。二つの「W」をつないで、音の波形を描きました。"),
+        ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/",
+         "同じ楕円を少しずつ回して重ねると、光の輪が浮かびます。音の反復が、目に見える形に変わります。"),
+        (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press",
+         "開いた本の中から、こちらを見返す目。奇妙な出来事を見つめ、書き残すことを一つの印にしました。"),
+        ("saw", "/saw/assets/logo.webp", "/saw/",
+         "太い小文字の下に、一本の線。小さな香りのラベルでも、三文字がひとまとまりの印として目に残ります。"),
+    ]
+    for name, src, url, story in works:
         mark = f'<img src="{e(src)}" width="240" height="240" alt="" loading="lazy">'
-        label = f'<span>{e(name)}</span>'
-        if url:
-            items.append(f'<a href="{e(url)}">{mark}{label}</a>')
-        else:
-            items.append(f'<a class="view-mark" href="{e(src)}">{mark}{label}</a>')
+        label = ('<img src="/assets/apps/daww/wordmark.svg" width="71" height="16" alt="DAWW" loading="lazy">'
+                 if name == "DAWW" else e(name))
+        action = f'href="{e(url)}"' if url else f'class="view-mark" href="{e(src)}"'
+        items.append(piece(name, f'<a {action}>{mark}<span>{label}</span></a>', story))
     return '<div class="design-examples" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
 
 
@@ -1215,7 +1235,7 @@ def build_brand_roots():
 {ig_tile(press["post"], press["name"])}
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">Instagramで投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
-<section class="sec feature" id="design"><div class="wrap split">
+<section class="sec feature" id="design"><div class="wrap split top">
 <div><span class="kicker">Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
 <p class="lead">{e(art["design"])}</p>
 <p class="lead">用途や届けたい相手、希望の納期や予算をお聞かせください。</p>
