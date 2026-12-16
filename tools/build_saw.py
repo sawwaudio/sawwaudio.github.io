@@ -953,7 +953,7 @@ def build_about():
               "worksFor": publisher(), "sameAs": ["https://www.instagram.com/souta_shinozaki/"]}
     c = f"""{crumbs([("Home", BASE), ("About", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">saw — Brand Introduction</span><h1 class="h-ja">{e(S["tagline"])}</h1>
-<div class="intro-text" data-nosnippet>{prose(S["brandIntroduction"])}<a href="/yu/#policy">対面・卸売での取り扱いについて →</a></div></div></section>
+<div class="intro-text" data-nosnippet>{prose(S["brandIntroduction"])}<p class="note" id="brand-note">{e(S["brandNote"])}</p></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">WHY</span><h2 class="h2">原料の出どころが見える商品を。</h2></div>
 <div class="prose"><p>愛媛の伊予柑の果皮から精油をとり、Yadomをつくりました。現在は原料がなく、製造は終了しています。この制作をきっかけに、育った土地や生産者のことまで伝えられる商品を増やしていきます。</p><div class="links"><a href="{BASE}activities/#iyokan">制作の記録</a><a href="{plant_partner_url()}">農家・精油の協業募集</a></div></div></div></section>
 <section class="sec"><div class="wrap split"><div><span class="kicker">BETWEEN</span><h2 class="h2">科学と芸術とビジネスのあいだ。</h2></div>
@@ -1195,9 +1195,7 @@ def build_brand_roots():
     yu = S["yu"]
     play = f"""<section id="serena" class="sec feature"><div class="wrap split top">
 <div><span class="kicker">Femcare Project　/　構想中</span><h2>{e(yu["project"])}</h2></div>
-<div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>
-<section class="sec feature" id="policy"><div class="wrap split top"><h2 data-nosnippet>CBD</h2>
-<div data-nosnippet><p class="lead">{e(yu["policy"])}</p><div class="links">{line_link("sawにLINEで問い合わせる")}</div></div></div></section>"""
+<div><p class="lead">{e(yu["description"])}</p><div class="links"><a href="{e(yu["url"])}">{e(yu["partner"])}　{e(yu["handle"])} ↗</a></div></div></div></section>"""
     visual_demo = featured_film(axiom["opening"], 1280, 720, player_id="axiom-opening", excerpt=True)
     visual_work = featured_film(axiom["work"], 960, 960, excerpt=True)
     visual = f"""<section class="sec soft feature" id="axiom"><div class="wrap split">
