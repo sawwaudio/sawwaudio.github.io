@@ -374,7 +374,7 @@
       "theme": "NIGHT / SLEEP",
       "themeJa": "夜用",
       "color": null,
-      "colorHex": "#2B2140",
+      "colorHex": "#321B47",
       "price": 2480,
       "volume": "36ml",
       "ingredients": [
@@ -427,7 +427,7 @@
       "theme": "MORNING",
       "themeJa": "朝用",
       "color": null,
-      "colorHex": "#8FB82A",
+      "colorHex": "#5D6724",
       "price": 2480,
       "volume": "36ml",
       "ingredients": [
@@ -480,7 +480,7 @@
       "theme": "Personal Perfume",
       "themeJa": "香りを楽しむ用",
       "color": null,
-      "colorHex": "#138218",
+      "colorHex": "#6E1037",
       "price": 3980,
       "volume": "10ml",
       "ingredients": [
@@ -556,7 +556,7 @@
       "theme": "FOREST",
       "themeJa": "森の香り",
       "color": null,
-      "colorHex": "#0E4A2A",
+      "colorHex": "#7D2D16",
       "price": 2480,
       "volume": "36ml",
       "ingredients": [

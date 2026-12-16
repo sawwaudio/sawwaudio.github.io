@@ -1117,7 +1117,7 @@ def more_senses(key):
     # Keep the related pair first, with a direct link to every other sense.
     brands = {brand["id"]: brand for brand in S["brandSites"]}
     routes = {
-        "saw": ("#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-03.webp"),
+        "saw": ("#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-forest.webp"),
         "saww": ("#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
         "sawww": ("#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
         "taste": ("#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
