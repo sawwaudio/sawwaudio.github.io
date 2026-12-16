@@ -72,7 +72,9 @@ class SawPreview(unittest.TestCase):
         for path in SAW.rglob("*.html"):
             html = path.read_text()
             if path == SAW / "about/index.html":
-                self.assertIn("CBD", html)
+                self.assertEqual(html.count("CBD"), 1)
+                self.assertIn('<p class="note" id="brand-note">', html)
+                self.assertNotIn('/yu/#policy', html)
                 html = re.sub(r'<div class="intro-text" data-nosnippet>.*?</div>', "", html, flags=re.S)
             self.assertNotRegex(html, r"(?i)\bCBD\b")
 
@@ -216,7 +218,9 @@ class SawPreview(unittest.TestCase):
         for ext in ("mp4", "webp"):
             self.assertTrue((ROOT / f"assets/v/bloom-square-saw.{ext}").is_file())
         self.assertNotIn('id="tour"', visual)
-        self.assertLess(pages["yu"].index('id="policy"'), pages["yu"].index('id="tour"'))
+        self.assertNotIn("CBD", pages["yu"])
+        self.assertNotIn("#policy", pages["yu"])
+        self.assertLess(pages["yu"].index('id="serena"'), pages["yu"].index('id="tour"'))
         self.assertIn('/yu/#tour', pages['sou'])
         self.assertIn('href="/saw/contact/?type=design#inquiry"', visual)
         self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
@@ -226,7 +230,7 @@ class SawPreview(unittest.TestCase):
             "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
-            "yu": ["Serena", "CBD", "観光"],
+            "yu": ["Serena", "観光"],
         }.items():
             html = pages[path]
             nav = html.split('class="sense-categories"', 1)[1].split("</nav>", 1)[0]
@@ -332,7 +336,7 @@ class SawPreview(unittest.TestCase):
         self.assertIn("伊豆の国市", touch)
         self.assertIn("交通費", touch)
         self.assertIn('href="https://lin.ee/Qe5cvtY" rel="noopener">LINEで日程', touch)
-        self.assertIn("発送をご希望", play)
+        self.assertIn("発送のご相談", (SAW / "about/index.html").read_text())
         tour = play.split('id="tour"', 1)[1].split("</section>", 1)[0]
         self.assertIn('src="/saw/assets/fuji-tour.webp"', tour)
         self.assertIn(f'href="{build_saw.S["visual"]["fujiSite"]}"', tour)

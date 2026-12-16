@@ -10,7 +10,7 @@ CATEGORIES = {
     "saww": [("#saww-audio-ecosystem", "SAE"), ("#sound-archeology", "SSA"), ("#daww", "DAWW"), ("#mixes", "DJ")],
     "taste": [("#farm", "伊豆の畑"), ("#curry", "カレー")],
     "sawww": [("#axiom", "AXIOM VISION"), ("#press", "異常記録舎"), ("#design", "デザイン"), ("#art", "絵")],
-    "yu": [("#serena", "Serena"), ("#policy", "CBD"), ("#tour", "観光")],
+    "yu": [("#serena", "Serena"), ("#tour", "観光")],
     "sou": [("#massage", "マッサージ"), ("#yoga", "Yoga")],
 }
 
