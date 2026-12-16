@@ -312,7 +312,18 @@ class SawPreview(unittest.TestCase):
     def test_media_releases(self):
         self.assertEqual((ROOT / "assets/p/axv.mp4").read_bytes(),
                          (ROOT / "assets/p/axv-higurashi.mp4").read_bytes())
+        self.assertEqual((ROOT / "assets/p/axv-poster.webp").read_bytes(),
+                         (ROOT / "assets/p/axv-higurashi.webp").read_bytes())
         for lang, folder in (("ja", ROOT), ("en", ROOT / "en")):
+            home = (folder / "index.html").read_text()
+            video = versioned("/assets/v/humpback.mp4")
+            poster = versioned("/assets/v/humpback.webp")
+            self.assertIn(f'<video src="{video}" poster="{poster}"', home)
+            self.assertIn(f'data-src="{video}" data-poster="{poster}"', home)
+            data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)[1])
+            whale = next(item for item in data if item.get("contentUrl", "").endswith(video))
+            self.assertEqual(whale["duration"], "PT10S")
+            self.assertTrue(whale["thumbnailUrl"].endswith(poster))
             for path, media in (("", f"sae-find-{lang}"), ("daww", f"daww-{lang}"), ("axiom-vision", "axv")):
                 html = (folder / path / "index.html").read_text()
                 tag = next(t for t in re.findall(r"<video [^>]+>", html)
