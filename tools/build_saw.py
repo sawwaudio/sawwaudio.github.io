@@ -10,6 +10,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 """
 import json, html, os, re, shutil
 from asset_version import versioned
+from browser_icons import icon_links
 from site_policy import protect
 from senses import strip_nav, categories, CATEGORIES
 from datetime import datetime
@@ -102,6 +103,12 @@ def publisher():
     return {"@type": "Organization", "@id": CANONICAL + "#organization", "name": "saw", "url": CANONICAL}
 
 
+def saw_icons(path):
+    if path.startswith("food/"):
+        return f'<link rel="icon" href="{BASE}assets/favicon.png" type="image/png">'
+    return icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96))
+
+
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
     canon = CANONICAL + path
     full = title if title.startswith(("saw", "伊寿")) else f"{title} | saw"
@@ -127,7 +134,7 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <meta property="og:image" content="{e(og_img)}">
 <meta property="og:image:alt" content="{e(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{BASE}assets/favicon.png" type="image/png">
+{saw_icons(path)}
 <link rel="preload" href="{BASE}assets/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
@@ -1071,7 +1078,7 @@ def saww_sections():
     )
     return f"""<div id="apps">{features}
 <section class="sec soft feature" id="daww"><div class="wrap split">
-<h2 class="h2">DAWW</h2>
+<h2 class="h2 identity"><img src="/assets/apps/daww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DAWW</span></h2>
 <div><p class="lead">SAEやSSAで録った音をトラックに並べ、選んだ区間を繰り返し聴きながら一曲に仕上げます。</p>
 <div class="hero-cta"><a class="btn" href="/daww/">DAWW公式サイト</a><a class="hero-secondary" href="/audio-ecosystem/?open=daw&amp;lang=ja">SAE版を開く ↗</a></div>
 <p class="app-note">DAWWはPROプランの機能です。</p>

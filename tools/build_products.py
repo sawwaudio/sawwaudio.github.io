@@ -9,6 +9,7 @@ python3 tools/build_products.py → daww/index.html・en/daww/index.html・axiom
 """
 import os, re, html
 from asset_version import versioned
+from browser_icons import icon_links
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://sawwaudio.github.io/'
@@ -172,19 +173,38 @@ def axv_screens(t, wh):
     return '<div class="wrap av-screens">' + '\n'.join(views) + '</div>\n'
 
 
+def app_identity(head, key, name):
+    # The shared template belongs to SAE. Bookmarks must identify this app instead.
+    directory = "/assets/apps/" + ("axiom" if key == "axv" else "daww")
+    head = re.sub(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>', '', head)
+    head = re.sub(r'<meta name="apple-mobile-web-app-title"[^>]*>',
+                  icon_links(directory) + f'<meta name="apple-mobile-web-app-title" content="{e(name)}">', head)
+    head = re.sub(r'<meta property="og:site_name"[^>]*>',
+                  f'<meta property="og:site_name" content="{e(name)}">', head)
+    return head
+
+
 def page(lang, key, slug):
     tpl = open(os.path.join(ROOT, 'index.html' if lang == 'ja' else 'en/index.html'), encoding='utf-8').read()
     t = T[lang][key]
     path = ('/' if lang == 'ja' else '/en/') + slug + '/'
     ja_p, en_p = '/' + slug + '/', '/en/' + slug + '/'
-    head = tpl[:tpl.index('<main')]
+    head = app_identity(tpl[:tpl.index('<main')], key, t['eyebrow'])
     if key == "axv":
         head = axv_header(head, t)
         # Keep the app identity and the language picker on one line.
         home = '/axiom-vision/' if lang == 'ja' else '/en/axiom-vision/'
         head = re.sub(r'<a class="brand"[^>]+>.*?<em class="site-tag">',
-                      f'<a class="brand" href="{home}" aria-label="AXIOM VISION"><img src="/assets/axiom-mark.svg" alt="" width="30" height="30"><span class="bname"><b>AXIOM VISION</b><em class="site-tag">',
+                      f'<a class="brand" href="{home}" aria-label="AXIOM VISION"><img src="/assets/apps/axiom/favicon.svg" alt="" width="30" height="30"><span class="bname"><b>AXIOM VISION</b><em class="site-tag">',
                       head, count=1)
+    else:
+        brand = (f'<a class="brand" href="{path}"><img class="daww-brand" '
+                 'src="/assets/apps/daww/wordmark.svg" width="106" height="24" alt="DAWW"></a>')
+        head = re.sub(r'<a class="brand"[^>]*>.*?</a>', brand, head, count=1)
+        head = re.sub(r'<meta property="og:image"[^>]*>',
+                      f'<meta property="og:image" content="{SITE}assets/apps/daww/share.png">', head)
+        head = re.sub(r'<meta property="og:image:alt"[^>]*>',
+                      '<meta property="og:image:alt" content="DAWW">', head)
     head = re.sub(r'<title>.*?</title>', '<title>' + e(t['title']) + '</title>', head, count=1, flags=re.S)
     for name in ('description',):
         head = re.sub(r'<meta name="%s" content="[^"]*">' % name, '<meta name="%s" content="%s">' % (name, e(t['desc'])), head, count=1)
@@ -203,9 +223,12 @@ def page(lang, key, slug):
     if key == "axv":
         motto = "音を形にする" if lang == "ja" else "Give sound a form"
         foot = re.sub(r'<a class="brand".*?</a><p style="margin:14px 0 4px">.*?</p>',
-                      f'<a class="brand" href="{home}"><img src="/assets/axiom-mark.svg" alt="" width="38" height="38">AXIOM VISION</a><p style="margin:14px 0 4px">{motto}</p>',
+                      f'<a class="brand" href="{home}"><img src="/assets/apps/axiom/favicon.svg" alt="" width="38" height="38">AXIOM VISION</a><p style="margin:14px 0 4px">{motto}</p>',
                       foot, count=1)
         foot = re.sub(r'<h4>(?:アプリ|App)</h4><nav>', f'<h4>AXIOM VISION</h4><nav><a href="{AXV}">{e(t["ctas"][0][0])}</a></nav><h4>SAE</h4><nav>', foot, count=1)
+    else:
+        foot = re.sub(r'<a class="brand".*?</a><p style="margin:14px 0 4px">.*?</p>',
+                      brand + f'<p style="margin:14px 0 4px">{e(t["h1"])}</p>', foot, count=1)
     ctas = ''.join('<a class="btn %s" href="%s"%s>%s</a>' % (c, e(u), ' rel="noopener"' if u.startswith('http') else '', e(l)) for l, u, c in t['ctas'])
     cards = ''
     for i, (name, text) in enumerate(t['cards']):
