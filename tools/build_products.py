@@ -195,7 +195,7 @@ def page(lang, key, slug):
         # Keep the app identity and the language picker on one line.
         home = '/axiom-vision/' if lang == 'ja' else '/en/axiom-vision/'
         head = re.sub(r'<a class="brand"[^>]+>.*?<em class="site-tag">',
-                      f'<a class="brand" href="{home}" aria-label="AXIOM VISION"><img src="/assets/axiom-mark.svg" alt="" width="30" height="30"><span class="bname"><b>AXIOM VISION</b><em class="site-tag">',
+                      f'<a class="brand" href="{home}" aria-label="AXIOM VISION"><img src="/assets/apps/axiom/favicon.svg" alt="" width="30" height="30"><span class="bname"><b>AXIOM VISION</b><em class="site-tag">',
                       head, count=1)
     else:
         brand = (f'<a class="brand" href="{path}"><img class="daww-brand" '
@@ -223,7 +223,7 @@ def page(lang, key, slug):
     if key == "axv":
         motto = "音を形にする" if lang == "ja" else "Give sound a form"
         foot = re.sub(r'<a class="brand".*?</a><p style="margin:14px 0 4px">.*?</p>',
-                      f'<a class="brand" href="{home}"><img src="/assets/axiom-mark.svg" alt="" width="38" height="38">AXIOM VISION</a><p style="margin:14px 0 4px">{motto}</p>',
+                      f'<a class="brand" href="{home}"><img src="/assets/apps/axiom/favicon.svg" alt="" width="38" height="38">AXIOM VISION</a><p style="margin:14px 0 4px">{motto}</p>',
                       foot, count=1)
         foot = re.sub(r'<h4>(?:アプリ|App)</h4><nav>', f'<h4>AXIOM VISION</h4><nav><a href="{AXV}">{e(t["ctas"][0][0])}</a></nav><h4>SAE</h4><nav>', foot, count=1)
     else:
