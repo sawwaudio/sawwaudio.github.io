@@ -1,0 +1,61 @@
+/* Full-screen photograph and print viewer. Keep the image clear of controls. */
+html:has(.art-view[open]),body:has(.art-view[open]){overflow:hidden;overscroll-behavior:none}
+dialog.art-view{
+  --paper-ink:#f8f5eb;--accent:#e8c37a;--v-line:#f8f5eb30;
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+  background:#101311;color:var(--paper-ink);margin:0;border:0;text-align:left;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font:500 14px/1.45 var(--jp);overscroll-behavior:none;letter-spacing:.02em
+}
+.art-view::backdrop{background:#101311}
+.art-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center}
+.art-view [hidden]{display:none!important}
+.art-view button{
+  box-sizing:border-box;background:transparent;color:inherit;min-width:44px;height:44px;padding:0;
+  border:none;cursor:pointer;display:grid;place-items:center;border-radius:50%;touch-action:manipulation
+}
+.art-view button:disabled{cursor:default;opacity:.34}
+.art-view button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.art-view button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.art-view .v-top,.art-view .v-bottom{width:min(100%,840px);padding-inline:clamp(14px,4vw,28px)}
+.art-view .v-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:clamp(9px,2.6vh,26px)}
+.art-view .v-title{font:700 clamp(16px,4vw,21px)/1.3 var(--ui);letter-spacing:.01em;overflow-wrap:anywhere}
+.art-view .v-section{display:block;font:600 10.5px/1.4 var(--ui);color:var(--accent);letter-spacing:.17em;margin-bottom:4px}
+.art-view .v-ring{border:1px solid var(--v-line)}
+.art-view .v-stage{
+  width:100%;height:100%;align-self:center;overflow:hidden;container-type:size;position:relative;display:grid;place-items:center;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);touch-action:none;user-select:none;
+  -webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain
+}
+.v-stage>*{grid-area:1/1;display:block;object-fit:contain;max-height:100%;max-width:100%;transform-origin:center}
+.v-stage>img,.v-stage>video{width:auto;height:auto}
+.v-stage>img{pointer-events:none}
+.v-stage>video{width:100%;height:100%}
+.v-stage>.v-square{aspect-ratio:1;width:min(100cqh,100cqw);height:min(100cqh,100cqw);object-fit:contain}
+.v-stage>.v-crest{display:grid;place-items:center}
+.v-crest::before{
+  content:"";display:block;width:84%;aspect-ratio:1;background:currentColor;
+  -webkit-mask:url(kamon.svg) center / contain no-repeat;mask:url(kamon.svg) center / contain no-repeat
+}
+.v-stage[data-zoom="fit"]{cursor:zoom-in}
+.v-stage[data-zoom="detail"]{cursor:grab}
+.v-stage[data-zoom="detail"]:active{cursor:grabbing}
+.art-view .v-bottom{padding-block:clamp(8px,2.2vh,20px) clamp(10px,2.8vh,32px)}
+.v-caption{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:32px;padding-bottom:8px;font-size:13px}
+.v-caption output{font:500 12px/1.25 var(--ui);font-variant-numeric:tabular-nums;color:var(--accent);letter-spacing:.1em;white-space:nowrap}
+.v-controls,.v-scale{display:flex;align-items:center;justify-content:space-between}
+.v-controls{padding-top:12px;border-top:1px solid var(--v-line)}
+.v-scale{gap:2px}
+.art-view .v-reset{font:500 14px/1 var(--ui);font-variant-numeric:tabular-nums;min-width:60px;border-radius:22px}
+.v-palette{display:grid;justify-items:center;grid-template-columns:repeat(6,1fr);max-width:396px;margin:0 auto 10px}
+.v-palette button{position:relative}
+.v-palette button::before{content:"";width:26px;height:26px;background:var(--ink-sample);border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff50}
+.v-palette button[aria-pressed=true]::after{content:"";position:absolute;inset:4px;border:1px solid var(--paper-ink);border-radius:50%}
+@media(min-width:600px){.v-palette{grid-template-columns:repeat(12,1fr);max-width:680px}}
+@media(max-height:525px){
+ .art-view .v-top,.art-view .v-bottom{padding-block:4px}
+ .art-view .v-section{display:inline;margin-right:10px}
+ .v-controls{padding-top:3px}.v-caption{min-height:24px;padding:1px 0}
+ .v-palette{margin-bottom:1px}
+}
+@media(hover:hover){.art-view button:enabled:hover{background:#ffffff12}}

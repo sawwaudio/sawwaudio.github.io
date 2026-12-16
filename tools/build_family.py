@@ -173,6 +173,9 @@ def run():
     for path, lang, cur in PAGES:
         p = os.path.join(ROOT, path)
         h = open(p, encoding='utf-8').read()
+        # The SAE and download pages may also be rebuilt independently.
+        h = h.replace('property="og:image" content="https://sawwaudio.github.io/assets/og.jpg"',
+                      'property="og:image" content="https://sawwaudio.github.io/assets/apps/sae/share-sae.png"')
         h = re.sub(r'site\.css\?v=\d+', 'site.css?v=' + CSSV, h)
         h = re.sub(r'<nav class="appbar".*?</nav>(<script>\(function\(\)\{var w=document\.querySelector\("#appbar.*?</script>)?', '', h, count=1, flags=re.S)
         h = re.sub(r'<nav class="senses".*?</nav>', '', h)

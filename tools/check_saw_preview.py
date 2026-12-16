@@ -34,6 +34,9 @@ class SawPreview(unittest.TestCase):
                 self.assertEqual(html.count('name="yadom-shot"'), len(images))
                 self.assertEqual(html.count('name="yadom-shot" checked'), 1)
                 self.assertIn(versioned("/saw/assets/yadom.css"), html)
+                self.assertIn(versioned("/saw/assets/viewer.js"), html)
+                self.assertIn(versioned("/saw/assets/viewer.css"), html)
+                self.assertNotIn("拡大画像を新しいタブで開く", html)
                 self.assertIn(f'property="og:image" content="{PUBLIC_URL}{build_saw.large_image(images[0])}"', html)
                 for image in images:
                     self.assertIn(f'alt="{build_saw.e(image["alt"])}"', html)
@@ -268,7 +271,8 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn("音をつくる", music)
         self.assertNotIn("hero-cta", music.split('id="apps"')[0])
-        self.assertEqual(pages["sawww"].count("anomaly-press-print.jpg"), 2)
+        self.assertEqual(pages["sawww"].count('src="/saw/assets/anomaly-press-print.jpg"'), 2)
+        self.assertIn('class="view-logo" href="/saw/assets/anomaly-press-print.jpg"', pages["sawww"])
         self.assertNotIn("data-saww-archive", music)
         self.assertIn('<p class="taste-mark">saw</p>', taste)
         self.assertIn('portfolio.js', pages["sawww"])
@@ -322,21 +326,38 @@ class SawPreview(unittest.TestCase):
             self.assertIn('property="og:image"', head)
             self.assertNotIn(shared, head)
 
-    def test_design_notes(self):
+    def test_portfolio_viewer(self):
         html = (ROOT / "sawww/index.html").read_text()
         design = html.split('id="design"', 1)[1].split('id="art"', 1)[0]
-        pieces = design.split('<div class="design-piece">')[1:]
-        self.assertEqual(len(pieces), 8)
-        for piece in pieces:
-            self.assertEqual(piece.count('<details name="design-note">'), 1)
-            self.assertRegex(piece, r'<summary aria-label="[^"]+">[^<]+</summary><p>[^<]+</p></details>')
-        daww, = [piece for piece in pieces if 'href="/daww/"' in piece]
+        self.assertNotIn('デザインについて', design)
+        self.assertNotIn('design-note', design)
+        self.assertEqual(design.count('class="view-logo"'), 6)
+        self.assertEqual(design.count('class="view-mark"'), 1)
+        self.assertIn('href="/daww/"', design)
         for asset in ('icon-512.png', 'wordmark.svg'):
-            self.assertIn(f'src="/assets/apps/daww/{asset}"', daww)
+            self.assertIn(f'src="/assets/apps/daww/{asset}"', design)
             self.assertTrue((ROOT / "assets/apps/daww" / asset).is_file())
-        self.assertIn('alt="DAWW"', daww)
-        self.assertIn('トラック', daww)
-        self.assertIn('波形', daww)
+        self.assertIn('alt="DAWW"', design)
+        for ext in ("css", "js"):
+            self.assertIn(versioned(f"/saw/assets/viewer.{ext}"), html)
+
+    def test_web_service_estimates(self):
+        html = (SAW / "business/web/index.html").read_text()
+        for low, high in ((15, 30), (50, 80), (60, 100), (80, 120)):
+            self.assertIn(f"{low}万〜{high}万円", html)
+            self.assertIn(f"税込 {low * 1.1:g}万〜{high * 1.1:g}万円", html)
+        self.assertNotIn("Web Site ¥100,000", html)
+        self.assertNotIn("E-Commerce ¥150,000", html)
+
+    def test_share_marks(self):
+        for path, mark in (("", "sae/share-sae"), ("saww", "sae/share-sae"),
+                           ("sawww", "axiom/share-axiom"), ("axiom-vision", "axiom/share-axiom"),
+                           ("daww", "daww/share-d")):
+            html = (ROOT / path / "index.html").read_text()
+            urls = re.findall(r'property="og:image" content="([^"]+)"', html)
+            self.assertEqual(urls, [f"https://sawwaudio.github.io/assets/apps/{mark}.png"])
+            self.assertIn('rel="apple-touch-icon"', html)
+            self.check_png_size(ROOT / f"assets/apps/{mark}.png", "1200x630")
 
     def test_browser_icons(self):
         sets = (
@@ -362,8 +383,8 @@ class SawPreview(unittest.TestCase):
                 for size, icon in sizes:
                     self.check_png_size(folder / icon, size)
                 if name == "DAWW":
-                    self.assertIn('property="og:image" content="https://sawwaudio.github.io/assets/apps/daww/share.png"', head)
-                    self.check_png_size(folder / "share.png", "1200x630")
+                    self.assertIn('property="og:image" content="https://sawwaudio.github.io/assets/apps/daww/share-d.png"', head)
+                    self.check_png_size(folder / "share-d.png", "1200x630")
 
     def check_png_size(self, path, size):
         header = path.read_bytes()[:24]

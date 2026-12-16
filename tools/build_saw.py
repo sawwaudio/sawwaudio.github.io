@@ -239,11 +239,17 @@ def write(path, body, sitemap=True):
     PAGES.append((path, sitemap))
 
 
+def viewer_assets():
+    return (f'<link rel="stylesheet" href="{versioned("/saw/assets/viewer.css")}">'
+            f'<script src="{versioned("/saw/assets/viewer.js")}" defer></script>')
+
+
 def page(path, title, desc, active, content, **kw):
     metadata = head(title, desc, path, **kw)
     if 'class="yadom-gallery"' in content:
         sheet = versioned('/saw/assets/yadom.css')
         metadata = metadata.replace("</head>", f'<link rel="stylesheet" href="{sheet}"></head>')
+        metadata = metadata.replace("</head>", viewer_assets() + "</head>")
     if 'class="ig-win"' in content:
         metadata = metadata.replace("</head>", '<script src="/assets/instagram-size.js"></script></head>')
     write(path, metadata + header(active, path) + content + footer(), sitemap=not kw.get("noindex"))
@@ -269,7 +275,7 @@ def large_image(image):
     return variants[max(variants, key=int)] if variants else image["src"]
 
 
-def product_gallery(images, sizes):
+def product_gallery(images, sizes, name, series="saw"):
     slides = []
     for index, image in enumerate(images):
         key = f"yadom-shot-{index}"
@@ -277,8 +283,8 @@ def product_gallery(images, sizes):
         picture = product_image_markup(image, sizes, eager=index == 0)
         slides.append(f"""<input class="vh" type="radio" id="{key}" name="yadom-shot"{" checked" if index == 0 else ""}>
 <label for="{key}">{e(image["label"])}</label>
-<a href="{e(src)}" target="_blank" rel="noopener">{picture}<span class="vh">拡大画像を新しいタブで開く</span></a>""")
-    return f"""<div class="yadom-gallery" role="group" aria-label="商品画像">
+<a href="{e(src)}">{picture}<span class="vh">画像を拡大</span></a>""")
+    return f"""<div class="yadom-gallery" role="group" aria-label="商品画像" data-title="{e(name)}" data-series="{e(series)}">
 {"".join(slides)}
 <p class="note">CG・AIによる画像です。実物と異なる場合があります。</p>
 </div>"""
@@ -592,7 +598,7 @@ def build_products():
         if cat == "yadom":
             lead += f"使用目安は{P['yadomUsagePeriod']}です。"
         collection = P[f"{cat}CollectionImages"]
-        gallery = product_gallery(collection, "(min-width: 1200px) 612px, (min-width: 900px) 51vw, 92vw")
+        gallery = product_gallery(collection, "(min-width: 1200px) 612px, (min-width: 900px) 51vw, 92vw", title)
         social = dict(og_image=urljoin(CANONICAL, large_image(collection[0])), og_alt=collection[0]["alt"])
         intro = f'<span class="kicker">PRODUCTS / {title}</span><h1 class="h-en">{title}</h1><p class="lead" style="margin-top:12px">{e(lead)}</p>'
         c = f"""{crumbs([("Home", BASE), ("Products", BASE + "products/"), (title.title(), None)])}
@@ -671,7 +677,7 @@ def build_product(p):
     related += [(f'/saww/#{m["id"]}', f'{m["no"]} {m["title"]}', "この香りに合わせた DJ Mix。") for m in mixes]
     cr = [("Home", BASE), ("Products", BASE + "products/"), (series.title(), f"{BASE}products/{cat}/"), (f"{p['sku']} {heading}", None)]
     if len(p.get("images", [])) > 1:
-        media = product_gallery(p["images"], "(min-width: 1200px) 538px, (min-width: 900px) 45vw, (min-width: 580px) 500px, 92vw")
+        media = product_gallery(p["images"], "(min-width: 1200px) 538px, (min-width: 900px) 45vw, (min-width: 580px) 500px, 92vw", heading, f"{series} {p['sku']}")
         social = dict(og_image=urljoin(CANONICAL, large_image(img_of(p))), og_alt=img_of(p)["alt"])
     else:
         media = f'<div class="vis">{visual(p, True)}</div>'
@@ -1176,42 +1182,53 @@ def ipad_drawings():
 
 
 def design_examples():
-    def piece(name, content, story):
-        return (
-            f'<div class="design-piece">{content}'
-            f'<details name="design-note"><summary aria-label="{e(name)}のデザインについて">デザインについて</summary>'
-            f'<p>{e(story)}</p></details></div>'
-        )
-
     bloom = '''<div class="bloom"><video controls muted playsinline preload="none" width="1280" height="1280"
 src="/assets/v/bloom-square-saw.mp4" poster="/assets/v/bloom-motion.webp"
 aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーション">
 <a href="/assets/v/bloom-square-saw.mp4">Kamon Bloom を再生</a></video>
 <span>Kamon Bloom<button type="button" hidden>▶ 再生</button><button class="expand-film" type="button" hidden aria-label="Kamon Bloomを拡大">拡大 ＋</button></span></div>'''
-    items = [piece("Kamon Bloom", bloom, "花がひらくように家紋が現れ、上へ。生まれた余白に、静かにsawの名が浮かびます。")]
     works = [
-        ("篠崎颯太の家紋", "/saw/assets/kamon.svg", "",
-         "葉と花びらのような形が、中心から六方向に広がります。一つの輪に、sawの六つの感覚が重なります。"),
-        ("SAE", "/assets/icon.svg", "/",
-         "再生ボタンに目を一つ。三角形が鳥の顔になり、くちばしの先から鳴き声が広がります。"),
-        ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"],
-         "一つの音符から、色の違う二つの波が広がります。昔の楽曲が、今の演奏でふたたび響く姿です。"),
-        ("DAWW", "/assets/apps/daww/icon-512.png", "/daww/",
-         "「D」の横線は、音を並べる3本のトラック。二つの「W」をつないで、音の波形を描きました。"),
-        ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/",
-         "同じ楕円を少しずつ回して重ねると、光の輪が浮かびます。音の反復が、目に見える形に変わります。"),
-        (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press",
-         "開いた本の中から、こちらを見返す目。奇妙な出来事を見つめ、書き残すことを一つの印にしました。"),
-        ("saw", "/saw/assets/logo.webp", "/saw/",
-         "太い小文字の下に、一本の線。小さな香りのラベルでも、三文字がひとまとまりの印として目に残ります。"),
+        ("篠崎颯太の家紋", "/saw/assets/kamon.svg", ""),
+        ("SAE", "/assets/icon.svg", "/"),
+        ("SSA", "/saw/assets/sound/ssa-icon.svg", S["soundArcheology"]["url"]),
+        ("DAWW", "/assets/apps/daww/icon-512.png", "/daww/"),
+        ("AXIOM VISION", "/assets/axiom-mark.svg", "/axiom-vision/"),
+        (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
+        ("saw", "/saw/assets/logo.webp", "/saw/"),
     ]
-    for name, src, url, story in works:
-        mark = f'<img src="{e(src)}" width="240" height="240" alt="" loading="lazy">'
+    items = [bloom]
+    for name, src, url in works:
         label = ('<img src="/assets/apps/daww/wordmark.svg" width="71" height="16" alt="DAWW" loading="lazy">'
                  if name == "DAWW" else e(name))
-        action = f'href="{e(url)}"' if url else f'class="view-mark" href="{e(src)}"'
-        items.append(piece(name, f'<a {action}>{mark}<span>{label}</span></a>', story))
+        mark = f'<img src="{e(src)}" width="240" height="240" alt="{e(name)}" loading="lazy">'
+        if url:
+            content = (f'<a class="view-logo" href="{e(src)}" aria-label="{e(name)}を拡大">{mark}</a>'
+                       f'<a class="design-link" href="{e(url)}"><span>{label}</span></a>')
+        else:
+            content = (f'<a class="view-mark" href="{e(src)}" aria-label="家紋の配色を見る・拡大する">'
+                       f'{mark}<span>家紋</span></a>')
+        items.append(f'<div class="design-piece">{content}</div>')
     return '<div class="design-examples" aria-label="制作例の一覧" role="region">' + "".join(items) + '</div>'
+
+
+def sense_share(key, title, description, canonical):
+    # A separate full-bleed image prevents Safari from falling back to the
+    # root site's favicon or cropping art from the page.
+    assets = {"saww": ("sae", "share-sae.png"), "sawww": ("axiom", "share-axiom.png")}
+    if key not in assets:
+        return ""
+    directory, image = assets[key]
+    base = f"/assets/apps/{directory}/"
+    return f"""<link rel="icon" type="image/svg+xml" sizes="any" href="{base}favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="{base}apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{e(canonical)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:image" content="{urljoin(canonical, base + image)}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{key}">
+<meta name="twitter:card" content="summary_large_image">"""
 
 
 def build_brand_roots():
@@ -1304,7 +1321,7 @@ def build_brand_roots():
 {structured_data([metadata])}
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
-<link rel="canonical" href="{e(canonical)}">
+<link rel="canonical" href="{e(canonical)}">{sense_share(key, title, brand["intro"], canonical)}{viewer_assets() if key == "sawww" else ""}
 <link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
 {'<script src="/assets/instagram-size.js"></script>' if 'class="ig-win"' in sections else ""}
@@ -1377,20 +1394,39 @@ def build_business():
 """
     page("business/collaboration/", "Collaboration", "saw の共同制作。アーティスト・ブランド・地域との香りと商品づくり。", "business/", c)
 
+    # 制作費の単位は万円、税別。税込の目安も同じ金額から計算する。
+    web_rates = [
+        ("小規模なブランドサイト", "構成・デザイン、スマホ対応、お問い合わせ、基本のSEO対策から公開まで。", 15, 30),
+        ("商品と読み物のサイト", "sawの嗅覚サイトと同規模。商品一覧・詳細、記事検索、カートを含みます。決済機能は含みません。", 50, 80),
+        ("ECサイト", "商品ページ、カート、決済、配送設定、法務ページを整え、購入の流れを確認します。", 60, 100),
+        ("複数ブランドの統合サイト", "sawの六感サイト全体と同規模。ブランドごとに表現を変え、共通のナビゲーションでつなぎます。", 80, 120),
+    ]
+    rates = "".join(
+        f'<div><dt>{e(name)}</dt><dd>{e(scope)}</dd>'
+        f'<dd class="web-fee"><strong>{low}万〜{high}万円 <small>税別</small></strong>'
+        f'<span>税込 {low * 11 / 10:g}万〜{high * 11 / 10:g}万円</span></dd></div>'
+        for name, scope, low, high in web_rates
+    )
     c = f"""{crumbs([("Home", BASE), ("Business", BASE + "business/"), ("Web / E-Commerce", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">BUSINESS / WEB</span><h1 class="h-en">WEB / E-COMMERCE</h1><p class="lead" style="margin-top:12px">商品やサービスを、Webで売れるところまでつくります。</p></div></section>
-<section class="sec"><div class="wrap"><table class="price-tbl"><tbody>
-<tr><th scope="row">Web Site（構成・デザイン・スマホ対応・問い合わせ導線・基本SEO・公開）</th><td>¥100,000〜</td></tr>
-<tr><th scope="row">E-Commerce（商品ページ・カート・決済・配送・法務ページ・購入導線の確認）</th><td>¥150,000〜</td></tr>
-<tr><th scope="row">Custom（複雑なEC・会員・DB・API連携・特殊なUI）</th><td>個別見積もり</td></tr>
-<tr><th scope="row">Maintenance（文言・画像・価格・リンク・フォームの保守）</th><td>¥5,000〜／月</td></tr>
-<tr><th scope="row">Grow（新商品・改善・LP・SEO・キャンペーン）</th><td>¥30,000〜／月</td></tr>
-</tbody></table>
-<p class="note" style="margin-top:12px">Early partner（sawまたは篠﨑颯太とInstagramで相互フォロー）：Web Site ¥90,000〜、E-Commerce ¥130,000〜（定数に達し次第終了）。外部サービスの費用は、お客様のアカウントで実費をご負担ください。</p>
+<section class="sec web-intro"><div class="wrap"><span class="kicker">BUSINESS / WEB</span><h1 class="h-en">WEB / <span class="nb">E-COMMERCE</span></h1><p class="lead">ブランドを伝えるサイトから、商品を購入できるオンラインストアまで制作します。</p></div></section>
+<section class="sec web-pricing" id="pricing"><div class="wrap">
+<h2 class="h2">制作料金の目安</h2>
+<p class="lead">原稿と画像をご用意いただく場合の料金です。撮影・映像制作・アプリ開発は別料金です。</p>
+<dl class="web-rates">{rates}</dl>
+<p class="note">外部サービスの費用は、お客様のアカウントで実費をご負担ください。</p>
+<details class="web-partner"><summary>Early partner 特別料金</summary>
+<p>Instagramでsawまたは篠﨑颯太と相互フォローの方が対象です。定員に達し次第終了します。</p>
+<p><span class="nb">Web Site ¥90,000〜</span>　<span class="nb">E-Commerce ¥130,000〜</span></p></details>
+<h3>個別開発・公開後のサポート</h3>
+<dl class="web-rates web-support">
+<div><dt>Custom</dt><dd>複雑なEC、会員機能、データベースやAPIとの連携、特殊なUI</dd><dd class="web-fee">個別見積もり</dd></div>
+<div><dt>Maintenance</dt><dd>文章・画像・価格・リンクの更新、フォームの保守</dd><dd class="web-fee">¥5,000〜／月</dd></div>
+<div><dt>Grow</dt><dd>新商品の追加、サイト改善、LP制作、SEO対策、キャンペーン</dd><dd class="web-fee">¥30,000〜／月</dd></div>
+</dl>
 <div style="margin-top:20px">{act_cards([a for a in S["activities"] if a["id"]=="turning-point"])}</div>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=web">Web制作を相談する</a></div></div></section>
 """
-    page("business/web/", "Web / E-Commerce", "saw のWeb・ECサイト制作。Web Site ¥100,000〜、E-Commerce ¥150,000〜。", "business/", c)
+    page("business/web/", "Web / E-Commerce", "sawのWeb・ECサイト制作。小規模なブランドサイトは15万〜30万円、決済機能を含むECサイトは60万〜100万円が目安です（税別）。", "business/", c)
 
 
 CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "DESIGN", "WEB", "E-COMMERCE", "CUSTOM", "ARTIST / BRAND", "PLANT / LOCAL", "FOOD", "YOGA", "GENERAL"]

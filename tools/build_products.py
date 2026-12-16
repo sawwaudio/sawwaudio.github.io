@@ -150,10 +150,10 @@ def axv_header(head, t):
                     for anchor, label in zip((*LIVE_VIEWS, 'ch'), t['nav']))
     launch = f'<a class="btn primary small keep" href="{AXV}" aria-label="{e(t["ctas"][0][0])}">{e(t["launch"])}</a>'
     head = head[:start] + links + switch + launch + head[end:]
-    # Use a JPEG for link previews, and the smaller WebP on the page.
-    preview = 'assets/p/axv-live.jpg'
+    # Center the logo so a square share preview retains the entire mark.
+    preview = 'assets/apps/axiom/share-axiom.png'
     with Image.open(os.path.join(ROOT, preview)) as image:
-        values = {'': SITE + preview, ':width': image.width, ':height': image.height, ':alt': t['live'][0][-1]}
+        values = {'': SITE + preview, ':width': image.width, ':height': image.height, ':alt': 'AXIOM VISION'}
     for suffix, value in values.items():
         tag = f'<meta property="og:image{suffix}" content="'
         head = re.sub(tag + '[^"]*">', tag + e(str(value)) + '">', head, count=1)
@@ -202,7 +202,7 @@ def page(lang, key, slug):
                  'src="/assets/apps/daww/wordmark.svg" width="106" height="24" alt="DAWW"></a>')
         head = re.sub(r'<a class="brand"[^>]*>.*?</a>', brand, head, count=1)
         head = re.sub(r'<meta property="og:image"[^>]*>',
-                      f'<meta property="og:image" content="{SITE}assets/apps/daww/share.png">', head)
+                      f'<meta property="og:image" content="{SITE}assets/apps/daww/share-d.png">', head)
         head = re.sub(r'<meta property="og:image:alt"[^>]*>',
                       '<meta property="og:image:alt" content="DAWW">', head)
     head = re.sub(r'<title>.*?</title>', '<title>' + e(t['title']) + '</title>', head, count=1, flags=re.S)

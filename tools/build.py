@@ -151,7 +151,7 @@ def head(t,title,desc,path,ja,en,ld):
 <meta name="theme-color" content="#07090a"><meta name="color-scheme" content="dark">
 <meta name="robots" content="index,follow,noai,noimageai"><meta name="tdm-reservation" content="1"><meta name="tdm-policy" content="{APP}ai-policy.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="saww audio ecosystem"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE}{path.lstrip('/')}"><meta property="og:image" content="{SITE}assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="saww audio ecosystem"><meta property="og:locale" content="{'ja_JP' if t['lang']=='ja' else 'en_US'}">
+<meta property="og:url" content="{SITE}{path.lstrip('/')}"><meta property="og:image" content="{SITE}assets/apps/sae/share-sae.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="saww audio ecosystem"><meta property="og:locale" content="{'ja_JP' if t['lang']=='ja' else 'en_US'}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/icon-site-small.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-site-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=site"><meta name="apple-mobile-web-app-title" content="{'SAWW 公式サイト' if t['lang']=='ja' else 'SAWW site'}">
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
