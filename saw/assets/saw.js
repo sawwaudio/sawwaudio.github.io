@@ -8,7 +8,51 @@ function load(){try{var c=JSON.parse(localStorage.getItem(KEY)||"{}");Object.key
 function save(c){try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}paintCount(c)}
 function count(c){return Object.keys(c).reduce(function(a,k){return a+c[k]},0)}
 function paintCount(c){var n=count(c||load());document.querySelectorAll("[data-cart-count]").forEach(function(el){el.textContent=n;el.hidden=!n})}
-function totals(c){var sub=0;Object.keys(c).forEach(function(k){sub+=bySku[k].price*c[k]});var ship=sub>0?C.shippingFee:0;return{sub:sub,ship:ship,total:sub+ship}}
+const trio=C.yadomSet;
+function totals(c){
+ let sub=0, bottles=0;
+ for(const [id,qty] of Object.entries(c)){
+  sub+=bySku[id].price*qty;
+  if(id.startsWith('yadom-')) bottles+=qty;
+ }
+ const sets=trio?Math.floor(bottles/trio.quantity):0;
+ const unit=sets?C.products.find(p=>p.id.startsWith('yadom-')).price:0;
+ const discount=sets?(unit*trio.quantity-trio.price)*sets:0;
+ const ship=sub>0?C.shippingFee:0;
+ return {sub,sets,discount,ship,total:sub-discount+ship};
+}
+const picker=document.querySelector('[data-trio]');
+if(picker && trio){
+ const rows=Array.from(picker.querySelectorAll('[data-trio-id]'));
+ const status=picker.querySelector('[role=status]');
+ const submit=picker.querySelector('.trio-action button');
+ picker.hidden=false;
+ picker.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button===submit){
+   const cart=load();
+   for(const row of rows){
+    const id=row.dataset.trioId,qty=+row.querySelector('output').value;
+    if(!qty) continue;
+    if((cart[id]||0)+qty>20){status.textContent='同じ香りは計20本まで';return}
+    cart[id]=(cart[id]||0)+qty;
+   }
+   save(cart);
+   location.assign(C.base+'cart/');
+   return;
+  }
+  const output=button.closest('.qty').querySelector('output');
+  output.value=+output.value+Number(button.value);
+  const left=trio.quantity-rows.reduce((n,r)=>n+Number(r.querySelector('output').value),0);
+  for(const row of rows){
+   row.querySelector('[value="-1"]').disabled=Number(row.querySelector('output').value)===0;
+   row.querySelector('[value="1"]').disabled=left===0;
+  }
+  status.textContent=left?'あと'+left+'本':'3本 '+yen(trio.price);
+  submit.disabled=left!==0;
+ });
+}
 function toast(html){var t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.innerHTML=html;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},3200)}
 // 数量
 document.querySelectorAll("[data-qty]").forEach(function(q){var o=q.querySelector("output"),v=1;q.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;v=Math.max(1,Math.min(20,v+(b.value==="+"?1:-1)));o.textContent=v;q.dataset.v=v})});
@@ -22,7 +66,7 @@ if(box){
  var render=function(){var c=load(),ids=Object.keys(c).sort(function(a,b){return bySku[a].sort-bySku[b].sort});
   if(!ids.length){box.innerHTML='<p>カートは空です。</p>';if(checkout)checkout.hidden=true;return}
   var h="";ids.forEach(function(id){var p=bySku[id];h+='<div class="cart-row"><a class="sw" href="'+p.url+'" style="background:'+p.color+'" aria-hidden="true" tabindex="-1">'+(p.img?'<img src="'+p.img+'" alt="" loading="lazy">':p.sku)+'</a><div><a href="'+p.url+'"><b>'+p.label+'</b></a><div class="note">'+yen(p.price)+' × <span class="qty"><button type="button" data-d="-1" data-id="'+id+'" aria-label="1つ減らす">−</button><output>'+c[id]+'</output><button type="button" data-d="1" data-id="'+id+'" aria-label="1つ増やす">+</button></span></div><button type="button" class="rm" data-rm="'+id+'">削除</button></div><div class="en">'+yen(p.price*c[id])+'</div></div>'});
-  var t=totals(c);h+='<dl class="totals"><dt>商品小計（'+count(c)+'点）</dt><dd>'+yen(t.sub)+'</dd><dt>送料</dt><dd>'+yen(t.ship)+'</dd><dt class="sum">'+(C.preview?"合計（試算）":"合計（税込）")+'</dt><dd>'+yen(t.total)+'</dd></dl>';
+  var t=totals(c);h+='<dl class="totals"><dt>商品小計（'+count(c)+'点）</dt><dd>'+yen(t.sub)+'</dd>'+(t.sets?'<dt>ヤードム3本セット割引 × '+t.sets+'</dt><dd>−'+yen(t.discount)+'</dd>':'')+'<dt>送料</dt><dd>'+yen(t.ship)+'</dd><dt class="sum">'+(C.preview?"合計（試算）":"合計（税込）")+'</dt><dd>'+yen(t.total)+'</dd></dl>';
   box.innerHTML=h;if(checkout)checkout.hidden=checkout.hasAttribute("data-awaiting-payment")};
  box.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var c=load();if(b.dataset.rm){delete c[b.dataset.rm]}else if(b.dataset.d){var id=b.dataset.id;c[id]=Math.max(0,Math.min(20,(c[id]||0)+(+b.dataset.d)));if(!c[id])delete c[id]}save(c);render()});
  render();

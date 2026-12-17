@@ -30,6 +30,8 @@ P = json.loads((OUT / "data/products.json").read_text(encoding="utf-8"))
 S = json.loads((OUT / "data/site.json").read_text(encoding="utf-8"))
 PRODUCTS = sorted([p for p in P["products"] if p.get("published")], key=lambda p: p["sortOrder"])
 e = html.escape
+# Preview only. Live checkout must price bundles server-side before enabling them.
+TRIO = P["yadomSet"] if not (SALES_ENABLED or STAGING) else None
 
 
 def yen(n):
@@ -211,7 +213,7 @@ def footer():
 <p class="copy">&copy; saw {YEAR}　<a href="#senses">先頭へ ↑</a></p>
 </div></footer>
 {strip_nav("saw", bottom=True)}
-<script src="{BASE}assets/catalog.js"></script>
+<script src="{versioned('/saw/assets/catalog.js')}"></script>
 <script src="{versioned('/saw/assets/saw.js')}" defer></script>
 <script src="{versioned('/assets/language-menu.js')}" defer></script>
 </body>
@@ -319,6 +321,34 @@ def grid(cat):
     return f'<div class="grid g-prod {"y" if cat=="yadom" else "p"}">{"".join(card(p) for p in items)}</div>'
 
 
+def trio_link():
+    if not TRIO:
+        return ""
+    return f'<a class="quiet-link" href="{BASE}products/yadom/#trio">ヤードム3本セット　{yen(TRIO["price"])} ↗</a>'
+
+
+def trio_picker():
+    if not TRIO:
+        return ""
+    choices = []
+    products = [p for p in PRODUCTS if p["category"] == "yadom"]
+    for p in products:
+        label = e(p["sku"] + " " + p["theme"])
+        choices.append(f"""<div class="trio-item" data-trio-id="{pid(p)}">
+<img loading="lazy" width="44" height="55" alt="" src="{product_image_url(p)}">
+<div><b>{label}</b><small>{e(p["themeJa"])}</small></div>
+<span class="qty"><button type="button" value="-1" aria-label="{label}を減らす" disabled>−</button><output>0</output><button type="button" value="1" aria-label="{label}を増やす">＋</button></span></div>""")
+    saving = products[0]["price"] * TRIO["quantity"] - TRIO["price"]
+    return f"""<section class="sec" id="trio"><div class="wrap trio-wrap">
+<div><span class="kicker">Yadom Premium / 13–18</span><h2 class="h2">選べる3本セット</h2>
+<p class="trio-price">{yen(TRIO["price"])} <small>単品より{yen(saving)}お得</small></p>
+<p>6種から3本。同じ香りも選べます。</p>
+<p class="note">3本ごとに自動で割引。送料は別途{yen(S["sales"]["shippingFee"])}です。</p></div>
+<div data-trio hidden>{"".join(choices)}
+<div class="trio-action"><span role="status">あと3本</span><button type="button" class="btn" disabled>カートで試算する</button></div></div>
+</div></section>"""
+
+
 def scent_explorer():
     tabs = []
     panels = []
@@ -353,6 +383,7 @@ def scent_explorer():
 <nav class="scent-categories" aria-label="商品カテゴリ">
 <a id="yadom" class="quiet-link" href="{BASE}products/yadom/">ヤードム一覧</a>
 <a id="perfume" class="quiet-link" href="{BASE}products/perfume/">香水一覧</a>
+{trio_link()}
 </nav></div></section>"""
 
 
@@ -585,7 +616,7 @@ def build_products():
     c = f"""{crumbs([("Home", BASE), ("Products", None)])}
 <section class="sec"><div class="wrap"><span class="kicker">PRODUCTS</span><h1 class="h-en">PRODUCTS</h1><p class="lead" style="margin-top:12px">Yadom Premium と Perfume のラインアップ。原料と容量は、製品ラベルとの照合が済んだ項目を掲載します。</p>
 <nav class="hero-cta" aria-label="商品一覧の目次"><a class="btn ghost small" href="#yadom">ヤードム</a><a class="btn ghost small" href="#perfume">香水</a><a class="btn ghost small" href="#compare">原料・価格を比較</a></nav></div></section>
-<section class="sec" id="yadom"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">YADOM PREMIUM</h2><a class="more" href="{BASE}products/yadom/">Yadom</a></div>{grid("yadom")}</div></section>
+<section class="sec" id="yadom"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">YADOM PREMIUM</h2><a class="more" href="{BASE}products/yadom/">Yadom</a></div>{trio_link()}{grid("yadom")}</div></section>
 <section class="sec" id="perfume"><div class="wrap"><div class="sec-hd"><h2 class="h-en" style="font-size:44px">PERFUME</h2><a class="more" href="{BASE}products/perfume/">Perfume</a></div>{grid("perfume")}</div></section>
 <section class="sec" id="compare"><div class="wrap"><h2 class="h2">原料・価格をくらべる</h2>{compare("yadom")}<div style="height:28px"></div>{compare("perfume")}</div></section>
 """
@@ -601,8 +632,11 @@ def build_products():
         gallery = product_gallery(collection, "(min-width: 1200px) 612px, (min-width: 900px) 51vw, 92vw", title)
         social = dict(og_image=urljoin(CANONICAL, large_image(collection[0])), og_alt=collection[0]["alt"])
         intro = f'<span class="kicker">PRODUCTS / {title}</span><h1 class="h-en">{title}</h1><p class="lead" style="margin-top:12px">{e(lead)}</p>'
+        if cat == "yadom" and TRIO:
+            intro += f'<div class="hero-cta"><a class="btn" href="#trio">3本を選ぶ　{yen(TRIO["price"])}</a></div>'
         c = f"""{crumbs([("Home", BASE), ("Products", BASE + "products/"), (title.title(), None)])}
 <section class="sec yadom-intro"><div class="wrap"><div>{intro}</div>{gallery}</div></section>
+{trio_picker() if cat == "yadom" else ""}
 <section class="sec"><div class="wrap">{grid(cat)}</div></section>
 <section class="sec"><div class="wrap"><span class="kicker">HOW TO USE</span><ol class="steps">{usage}</ol></div></section>"""
         page(f"products/{cat}/", ("ヤードム" if cat == "yadom" else "香水") + "一覧・" + title.title(), desc, "products/", c, **social)
@@ -691,6 +725,7 @@ def build_product(p):
 <p style="margin:6px 0 0">{e(p["themeJa"])}{(" · " + e(volume)) if volume else ""}</p>
 <p class="price">{yen(p["price"])} <span class="note">{tax_label()}</span></p>
 <p class="note">{price_note}</p>
+{trio_link() if cat == "yadom" else ""}
 <div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}</div>
 <p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
 {f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
@@ -1586,7 +1621,7 @@ def catalog_js():
               "color": p["colorHex"], "img": product_image_url(p)} for p in PRODUCTS]
     sales_open = SALES_ENABLED and not STAGING
     data = {"base": BASE, "email": S["contact"]["email"], "shippingFee": S["sales"]["shippingFee"],
-            "preview": not sales_open, "checkout": checkout_endpoint(), "products": items}
+            "preview": not sales_open, "checkout": checkout_endpoint(), "products": items, "yadomSet": TRIO}
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 

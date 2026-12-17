@@ -99,6 +99,14 @@ class SawPreview(unittest.TestCase):
                 html = re.sub(r'<div class="intro-text" data-nosnippet>.*?</div>', "", html, flags=re.S)
             self.assertNotRegex(html, r"(?i)\bCBD\b")
 
+    def test_trio(self):
+        data = json.loads((SAW / "assets/catalog.js").read_text().split("window.SAW_CATALOG=")[1].strip().rstrip(";"))
+        self.assertEqual(data["yadomSet"], {"quantity": 3, "price": 3000})
+        page = (SAW / "products/yadom/index.html").read_text()
+        self.assertEqual(re.findall(r'data-trio-id="([^"]+)"', page), [f"yadom-{i}" for i in range(13,19)])
+        self.assertIn("単品より¥600お得", page)
+        self.assertNotIn("data-trio", (SAW / "products/perfume/index.html").read_text())
+
     def test_preview_cart_and_body_page(self):
         catalog = (SAW / "assets/catalog.js").read_text()
         cart = (SAW / "cart/index.html").read_text()
