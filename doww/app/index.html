@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-OHs6VhY7ndLli7QlPlZ9anHq4B7UU/pCTQLWKR/1cwM=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-v8rADfrSIN59nJcbeytpqPrieLczjLQOqY2X605gQw4=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-buqnzbBkTd1ESJ2LlccvXol6yhlWJGkQZXBY69r9X5o=' 'sha256-P9dE8xME5EqS7Hcyn0CNP2RFY02AU+OWXDzw3Ttr1j4='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-/mnrg3QxJ4/mugKqW2QfdSKJcSsEviZ+Vexa7+M96gA=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-cCHFx2fqaX8Ut1FdRdd+qYha/efcJUKllQkUPL1+jXU=' 'sha256-EPaY44dZIFHare1DDvaRROBInomnqSzNmKMi0eg9f6c='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
 <script>
 window.addEventListener('error',function(e){
  const go=document.getElementById('go')
@@ -826,7 +826,7 @@ header{padding-bottom:6px}
 #stage #breakOpen.active,#stage #breakFire{background:var(--fire);color:#191612;border-color:#ff9b73;font-weight:700}
 #stage #breakDesk{border-radius:11px;border:1px solid #694e42;background:linear-gradient(120deg,#312925,#25282b);margin:4px 0 9px;padding:10px;display:grid;grid-template-columns:1.1fr 1fr;gap:10px 18px;align-items:center}
 #stage #breakDesk[hidden]{display:none}
-#stage #breakGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#stage #breakGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #stage #breakGrid button{font-size:14px;min-height:44px;padding:0 2px}
 #stage #breakGrid .on{border-color:#ff9c79;background:#553325;color:#ffad87}
 #stage #breakGrid .on:disabled{opacity:1}
@@ -881,17 +881,24 @@ header{padding-bottom:6px}
  #stage.focus .performance{padding-top:5px}
 }
 #stage .handoverRow{display:flex;gap:12px;align-items:center;padding-top:8px;margin-top:6px;border-top:1px solid #364744}
-#stage #handover{min-height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#25302f;border-color:#526462}
-#stage #handoverState{color:#afb9b7;font:700 12px var(--mono);min-width:3ch}
-#stage #handover.on{background:#75e1c4;color:#0c2520;border-color:#96ebd4}
-#stage #handover.on b{color:inherit}
-#stage #handoverInfo{font-size:13px;color:#bdcac7;line-height:1.45}
+#stage :is(#handover,#probe){min-height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 12px;background:#25302f;border-color:#526462}
+#stage :is(#handoverState,#probeState){color:#afb9b7;font:700 12px var(--mono);min-width:3ch}
+#stage :is(#handover,#probe).on{background:#75e1c4;color:#0c2520;border-color:#96ebd4}
+#stage :is(#handover,#probe).on b{color:inherit}
+#stage :is(#handoverInfo,#probeInfo){font-size:13px;color:#bdcac7;line-height:1.45}
 #stage #texOpen.linked{box-shadow:inset 0 -3px var(--mint)}
 @media(max-width:740px){
  #stage .handoverRow{gap:8px}
- #stage #handoverInfo{font-size:12px}
- #stage #handover{padding-inline:7px;gap:6px}
+ #stage :is(#handoverInfo,#probeInfo){font-size:12px}
+ #stage :is(#handover,#probe){padding-inline:7px;gap:6px}
 }
+
+#stage #breakGrid button:nth-child(-n+3){color:#ffb995;border-color:#805642;min-height:44px}
+#stage #breakGrid button:nth-child(-n+3).on{color:#171310;background:#ff935f}
+#stage #breakGrid button[aria-pressed=true]{border-color:#ffaf86}
+#probeRow{align-items:center;margin:10px 0;flex-wrap:wrap}
+#makerProbe.on{background:#82dfc0;color:#142622}
+#probeReadout{font:12px/1.55 var(--mono);color:var(--muted);flex:1;min-width:124px}
 </style>
 <main id="stage" lang="ja">
  <div class="desk">
@@ -947,6 +954,7 @@ header{padding-bottom:6px}
   <section id="texPanel" aria-label="キックとベースの質感" hidden>
    <div id="texGrid"></div>
    <div class="texFoot"><span id="texHint"></span><label>質感の深さ<input type="range" min="0" max="100" id="texDepth"><output id="texVal"></output></label></div>
+   <div class="handoverRow"><button id="probe" aria-pressed="false" aria-describedby="probeInfo">録音解析 <b id="probeState">OFF</b></button><span id="probeInfo"></span></div>
    <div class="handoverRow"><button id="handover" aria-pressed="false" aria-describedby="handoverInfo">余韻連動 <b id="handoverState">OFF</b></button><span id="handoverInfo">ベースの入りに合わせてキックの余韻を短くします。</span></div>
   </section>
   <section class="sceneRow" aria-label="展開">
@@ -1000,7 +1008,7 @@ header{padding-bottom:6px}
    <div id="pads" aria-label="ミドルの演奏鍵盤"></div>
    <div id="macros"></div>
   </div>
-  <div class="statusline"><span id="stageMsg">「低音」で質感を選び、BREAK で次の展開へ。SET は8部を通して演奏します。</span><button id="addApp" hidden data-app="a645b9a3fb1a363840b032c1e4f7a6ac7683fea574e96c2716544344fe59ea2d">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
+  <div class="statusline"><span id="stageMsg">「低音」で質感を選び、BREAK で次の展開へ。SET は8部を通して演奏します。</span><button id="addApp" hidden data-app="f699dcf53da95cb8b4ce7b4ead651ae692ae84904caabb2d24bf498c0ce5e019">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
  </div>
  <dialog id="stageModal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="modalX" aria-label="閉じる">×</button></div><div id="modalBody"></div></dialog>
 </main>
@@ -1061,6 +1069,7 @@ header{padding-bottom:6px}
 <select id="flow" aria-label="拍ごとの変化"><option value="0">一定 · 1小節</option><option value="1">応答 · 2小節</option><option value="2">3拍周期 · 3小節</option><option value="3">潮汐 · 4小節</option></select>
 <label><span>変化の深さ</span><output id="varVal"></output><input type="range" id="variation" min="0" max="100" aria-label="変化の深さ"></label>
 </div>
+<div class="row" id="probeRow"><button id="makerProbe" aria-pressed="false">録音解析 OFF</button><span id="probeReadout"></span></div>
 <div id="isolate"><select id="downOct" aria-label="録音を下げるオクターブ数"></select><span id="sourceInfo" title="内蔵録音の1拍目の主な成分と低速再生時の目安"></span><button id="invert" class="soft" aria-pressed="false" title="低速再生する層だけ極性反転">極性 ＋</button><button id="extract" aria-pressed="false" title="キックを録音から取り出した低域だけに切り替える">低域だけ</button></div>
 <div id="shape">
 <label><span>REAL　実録</span><output id="percent"></output><input type="range" id="realMix" min="20" max="100" aria-label="キック内の実録比率"></label>
@@ -1121,6 +1130,7 @@ header{padding-bottom:6px}
 <p>キックには実録素材が、サブにはバスドラムまたはSAEの楽器録音が必ず入ります。「原音」は内蔵の録音を等速で、「一打試聴」は加工後のキックを鳴らします。どちらもループは止まります。</p>
 <p>素材を選ぶと下げ幅が切り替わります。−1 OCT で半速、−2 OCT で1/4速。Hz表示は素材に含まれる成分の目安です。REAL で実録の割合、厚みで低速の層、LPF でその層の上限を調整します。「極性」は低速の層を反転します。</p>
 <p>音程のカーブは録音から取り出した低域に効きます。「山」は上がって戻り、「谷」は下がって戻ります。音程幅は半音単位です。TAIL を上げると変化がゆっくりになります。キックの打点とサブの音程を保ったまま変化を聴けます。</p>
+<p>「録音解析」はLOCK時に使えます。内蔵素材の標準オクターブでは前後1オクターブも調べます。別のオクターブを選ぶとその範囲内で響きを探します。表示はピッチ変化前の低域の目安です。持込FLACの音量は自動で上げません。</p>
 <p>「低域だけ」でキックの音を低速の録音だけに絞り、TAIL で余韻を調整します。「一打 FLAC」はキック単発、画面上の FLAC はベースと上物を含む1〜4小節です。録音の音割れは取り除けません。最初は小音量で試してください。</p>
 <p>「新しい低音」で稜線・足跡・残光の3音色と基準のAxisを試せます。「うねり」でカエル・タム・雷雨・木鼓の音程が動く4音色を試せます。「基本音色」で元の4音色に戻ります。BPM 固定の点灯中は演奏したままバンクを替えられます。</p>
 <p>Axis から始めて、2拍目のキックを抜きます。GATE を KICK と CLOCK で交互に切り替えて、低音が戻るタイミングを聴いてください。OFF でダッキングを切断します。</p>
@@ -1388,6 +1398,101 @@ function dowwContour(mode,u){
  if(mode===3||mode===4)return (mode===3?1:-1)*dowwEase(u<.5?2*u:2-2*u)
  return 0
 }
+// Analyse the recorded body on its *playback* clock. The sharp attack
+// remains at sample zero. Choose one contiguous read, never an oscillator.
+// 2.4 kHz analysis, ~6 cycles of a 49 Hz note in each of two windows.
+function dowwProbe(src,rate,root,flex=true,field=false){
+ const ref=Math.min(70,Math.max(34,root))
+ const original={start:0,rate,hz:0,score:0,coherence:0}
+ if(!src||src.length<96)return original
+ const N=300,buf=new Float32Array(2*N)
+ let best=original,first=null
+ for(const ratio of flex?[1,.5,2]:[1]){
+  const speed=rate*ratio
+  if(speed>2||speed<1/128)continue
+  for(const ms of [0,32,72,132,220,340]){
+   const start=Math.round(ms*48*speed)
+   if(start+(ms?1.65:1)*N*speed*20>=src.length)continue
+   const step=20*speed
+   for(let i=0;i<buf.length;i++){
+    const at=start+step*i
+    // Integrate a source footprint. Scoring never modifies audio data.
+    let s=0
+    const m=Math.ceil(step)
+    for(let k=0;k<m;k++)s+=src[Math.floor(at+k)]||0
+    buf[i]=s/m
+   }
+   dowwLowPass(buf,2400,142);dowwRumble(buf,2400)
+   let power=0
+   for(let i=0;i<buf.length;i++)power+=buf[i]*buf[i]
+   if(power<1e-10)continue
+   let strongest=0,hz=0,coherence=0
+   for(let f=32;f<=80;f+=2){
+    const w=Math.PI*f/1200,c=2*Math.cos(w)
+    let a=0,b=0,d=0,e=0
+    for(let i=0;i<N;i++){
+     const x=buf[i]+c*a-b,y=buf[i+N]+c*d-e
+     b=a;a=x;e=d;d=y
+    }
+    const front=Math.sqrt(Math.max(0,a*a+b*b-c*a*b)),tail=Math.sqrt(Math.max(0,d*d+e*e-c*d*e))
+    const steady=(front*front+tail*tail)*2/(N*power)
+    const merit=(.46*front+.22*tail+.32*Math.min(front,tail))*(.6+.4*steady)/(1+1.55*Math.log2(f/ref)**2)
+    if(merit>strongest){strongest=merit;hz=f;coherence=steady}
+   }
+   const score=strongest/((ratio===1?1:1.23)*(1+ms/735))
+   const pick={start,rate:speed,score,hz,coherence}
+   if(!ms&&ratio===1)first=pick
+   if(score>best.score)best=pick
+  }
+ }
+ // Keep attacks and deliberate tuning on already resonant pitched sounds.
+ if(first&&(best.score<first.score*1.22||(!field&&first.coherence>.45&&Math.abs(first.hz-ref)<5)))best=first
+ // Never force a note out of broadband air. Retune stable peaks only.
+ if(best.coherence>.53&&best.hz>0){
+  const correction=ref/best.hz
+  if(Math.abs(correction-1)<.19&&Math.abs(ref-best.hz)>2)
+   best={...best,rate:best.rate*correction,hz:ref}
+ }
+ // SAE has measured note references. A louder but unrelated drum mode
+ // is not a playable substitute for the written bass note.
+ if(!field&&Math.abs(best.hz/ref-1)>.10)return original
+ return best
+}
+// Match the actual recorded partial to the dry voice, including its
+// pitched drum. A single bounded offset per note preserves every attack
+// time. Cap the correlated sum to the power of the uncorrelated mix.
+function dowwNoteLock(sample,f,sr,len,dryAt,mix){
+ const stop=Math.min(Math.floor(.14*sr),Math.floor((len-.014)*sr))
+ const begin=Math.floor(.009*sr),w=2*Math.PI*f/sr
+ const period=Math.round(sr/f)
+ const unchanged={lag:0,trim:1}
+ if(stop-begin<1.6*period||sample.length<=stop+period)return unchanged
+ let ds=0,dc=0,dp=0
+ const stride=Math.max(1,Math.round(sr/3000))
+ for(let i=begin;i<stop;i+=stride){
+  const v=dryAt(i)
+  ds+=v*Math.sin(w*i);dc+=v*Math.cos(w*i);dp+=v*v
+ }
+ const phase=Math.atan2(dc,ds)
+ let lag=0,trim=1
+ for(let j=0;j<2;j++){
+  let s=0,c=0,energy=0,xy=0
+  for(let i=begin;i<stop;i+=stride){
+   const v=sample[lag+i]*2
+   s+=v*Math.sin(w*i);c+=v*Math.cos(w*i)
+   energy+=v*v;xy+=dryAt(i)*v
+  }
+  if(energy<1e-9||dp<1e-9||(s*s+c*c)*stride<.045*energy*(stop-begin))return unchanged
+  if(!j){
+   lag=Math.round(((phase-Math.atan2(c,s))/(2*Math.PI)+1)%1*period)
+   if(lag>period*.94)lag=0
+  }else{
+   const sum=dp*(1-mix)**2+energy*mix*mix
+   trim=Math.sqrt(sum/(sum+2*mix*(1-mix)*Math.max(0,xy)))
+  }
+ }
+ return {lag,trim}
+}
 function dowwRecorded(x,sr,size,real){
  const drum=dowwHit(x.drum)
  const speed=2**-(Number.isInteger(x.down)?dowwLimit(x.down,1,6,1):1)
@@ -1395,6 +1500,11 @@ function dowwRecorded(x,sr,size,real){
  const dry=new Float32Array(size),low=new Float32Array(size)
  const mode=x.motion||0,depth=dowwLimit(x.depth,0,12,7)/12
  const glide=Math.min(size*.78,sr*(.12+.0016*dowwLimit(x.tail,0,100,18)))
+ const smart=x.probe===1&&x.phase==='lock'
+ const ref=frequency(x.key),flex=x.down===recordings[x.drum].down
+ const native=smart?dowwProbe(drum,speed,ref,flex,true):{start:0,rate:speed}
+ const input=smart&&user?dowwProbe(real,speed,ref,false,true):null
+ const support=smart&&user?new Float32Array(size):null
  let head=0
  const trim=1
  for(let n=0;n<size;n++){
@@ -1402,17 +1512,25 @@ function dowwRecorded(x,sr,size,real){
   const a=2.4*(1-user),attack=dowwEase(n/(sr*.00045))
   dry[n]=attack*(a*dowwRead(drum,p,48000)+(user?user*dowwRead(real,n,sr):0))
   // Varispeed, not pitch shifting at fixed duration. No cyclic readback.
-  low[n]=attack*(trim*a*dowwRead(drum,head*48000/sr,48000)+(user?user*dowwRead(real,head,sr):0))
+  low[n]=smart?attack*trim*a*dowwRead(drum,native.start+head*48000/sr*native.rate/speed,48000):
+    attack*(trim*a*dowwRead(drum,head*48000/sr,48000)+(user?user*dowwRead(real,head,sr):0))
+  if(support)support[n]=user*attack*dowwRead(real,input.start+head*input.rate/speed,sr)
   head+=mode&&depth?speed*2**(depth*dowwContour(mode,(n+.5)/glide)):speed
  }
  dowwLowPass(low,sr,dowwLimit(x.focus,45,240,110))
- if(x.drum>=3||x.down>1||x.extract===1)dowwRumble(low,sr)
+ if(x.drum>=3||x.down>1||x.extract===1||smart)dowwRumble(low,sr)
+ if(support){
+  dowwLowPass(support,sr,x.focus);dowwRumble(support,sr)
+  const d=dowwAlign(low,support,sr,sr*.059,Math.min(Math.round(sr/ref),Math.floor(size*.15)))
+  for(let i=0;i<size;i++)low[i]+=support[i+d]||0
+ }
+ const delay=smart&&!x.extract?dowwAlign(dry,low,sr,sr*.046,Math.round(sr/ref)):0
  const amount=(x.extract===1?1:dowwLimit(x.octave,0,100,58)*.01)*(x.invert===1?-1:1)
  // Give sustained field recordings and isolated low voices a percussive decay.
  const shape=x.drum>=3||x.extract===1
  const tau=sr*(.068+.0027*dowwLimit(x.tail,0,100,18))
  for(let i=0;i<size;i++){
-  const v=(x.extract===1?0:dry[i])+amount*low[i]
+  const v=(x.extract===1?0:dry[i])+amount*(low[i+delay]||0)
   dry[i]=shape?v*Math.exp(-i/tau):v
  }
  return dry
@@ -1470,7 +1588,9 @@ function dowwFusion(x,sr,b,base,real){
  // Tune the natural mode to the played root with a bounded correction.
  // The selected octave and the user's imported sample retain their meaning.
  const correction=x.phase==='lock'?dowwLimit(root/nominal,.68,1.45,1):1
- const rate=shift*correction
+ const smart=x.probe===1&&x.phase==='lock'
+ const bodyPick=smart?dowwProbe(source,shift,root,down===info.down,true):null
+ const rate=bodyPick?bodyPick.rate:shift*correction
  const bend=x.motion||0,answer=[0,2,1,4,3][bend]
  const glide=Math.min(count*.77,sr*(.112+.00185*x.tail)*(1+.37*tone))
  const dep=x.depth/12*(1+.28*tone)
@@ -1484,9 +1604,9 @@ function dowwFusion(x,sr,b,base,real){
  for(let n=0;n<low.length;n++){
   const t=n/sr,z=(n+.5)/glide
   const shape=(1-flip)*dowwContour(bend,z)+flip*dowwContour(answer,z)
-  const p=head*rate*scale
-  const air=dowwRead(source,p*2,48000)
-  low[n]=dowwRead(source,p,48000)+(.21+.065*tone)*air
+  const p=head*rate*scale,at=bodyPick?.start||0
+  const air=dowwRead(source,at+p*2,48000)
+  low[n]=dowwRead(source,at+p,48000)+(.21+.065*tone)*air
   head+=dep?2**(dep*shape):1
   if(n>=count)continue
   const start=dowwEase(t/.00055)
@@ -1507,20 +1627,23 @@ function dowwFusion(x,sr,b,base,real){
   peak=Math.max(peak,Math.abs(low[n]))
  }
  const norm=Math.min(18,.72/Math.max(peak,.0001),.36/Math.sqrt(.000001+s/(z-a)))
- const lag=x.phase==='lock'&&!x.extract?dowwAlign(attack,low,sr,join,span):0
+ let lag=!smart&&x.phase==='lock'&&!x.extract?dowwAlign(attack,low,sr,join,span):0
  // Imports never drive the gain calculation. The exact same transport is
  // used for both original recordings, with no automatic gain on the input.
  if(user){
-  const aux=new Float32Array(low.length)
+  const aux=new Float32Array(low.length+(smart?span:0))
+  const q=smart?dowwProbe(real,shift,root,false,true):{start:0,rate:shift}
   head=0
   for(let n=0;n<aux.length;n++){
    const z=(n+.5)/glide
    const sh=(1-flip)*dowwContour(bend,z)+flip*dowwContour(answer,z)
-   aux[n]=dowwRead(real,head*shift,sr);head+=dep?2**(dep*sh):1
+   aux[n]=dowwRead(real,q.start+head*q.rate,sr);head+=dep?2**(dep*sh):1
   }
   dowwLowPass(aux,sr,x.focus);dowwRumble(aux,sr)
-  for(let i=0;i<low.length;i++)low[i]=low[i]*norm*(1-user)+user*aux[i]
+  const d=smart?dowwAlign(low,aux,sr,join,span):0
+  for(let i=0;i<low.length;i++)low[i]=low[i]*norm*(1-user)+user*aux[i+d]
  }else for(let i=0;i<low.length;i++)low[i]*=norm
+ if(smart&&!x.extract)lag=dowwAlign(attack,low,sr,join,span)
  const tau=sr*(.075+.0027*x.tail)*(1+.54*tone)
  const sign=x.invert?-1:1
  for(let n=0;n<count;n++){
@@ -1541,8 +1664,9 @@ function dowwFusion(x,sr,b,base,real){
 function saeRate(x,voice){
  return x.saeOct===-1?frequency(x.key)/voice.hz:2**-x.saeOct
 }
-function saeLayer(x,sr,v,count,semitones=0,curve=false){
- const rate=saeRate(x,v)*2**(semitones/12)
+function saeLayer(x,sr,v,count,semitones=0,curve=false,choice=null){
+ const pick=choice||(x.probe===1&&x.phase==='lock'&&x.saeOct===-1?dowwProbe(v.pcm,saeRate(x,v),frequency(x.key)):null)
+ const rate=(pick?pick.rate:saeRate(x,v))*2**(semitones/12)
  // Band-limit accelerated takes before resampling. Downward transposition
  // preserves the micro-variation and attack of the original recording.
  let src=v.pcm
@@ -1553,7 +1677,7 @@ function saeLayer(x,sr,v,count,semitones=0,curve=false){
  const buf=new Float32Array(count)
  const span=Math.min(.78*count,sr*(.12+.0016*x.tail))
  const bend=curve&&x.motion&&x.depth
- let p=0
+ let p=pick?.start||0
  for(let i=0;i<count;i++){
   buf[i]=dowwRead(src,p,48000)
   p+=rate*48000/sr*(bend?2**(x.depth/12*dowwContour(x.motion,(i+.5)/span)):1)
@@ -1633,7 +1757,8 @@ function synth(x,sr,upper=null,level=0,real=null,single=false,voice=null){
   strike[n]=fuse?synthHit:((1-blend)*synthHit+blend*recorded[n])*dowwEase((beat-t)/.016)
  }
  const colors=new Map(),layers=new Map()
- const resonance=wetKick?saeLayer(x,sr,inst,strike.length+Math.ceil(.023*sr),0,true):null
+ const read=inst&&x.probe===1&&x.phase==='lock'&&x.saeOct===-1?dowwProbe(inst.pcm,saeRate(x,inst),F):null
+ const resonance=wetKick?saeLayer(x,sr,inst,strike.length+Math.ceil(.023*sr),0,true,read):null
  for(let b=0;b<beats;b++){
   if(!x.kicks[b%4])continue
   let voice=strike
@@ -1677,7 +1802,7 @@ function synth(x,sr,upper=null,level=0,real=null,single=false,voice=null){
   // entire bass voice is the real instrument, including any delayed tail.
   const note=x.notes[j%16]
   if(wetSub&&!pitched.has(note)){
-   pitched.set(note,saeLayer(x,sr,inst,Math.ceil(beat*sr*1.6)+2,note))
+   pitched.set(note,saeLayer(x,sr,inst,Math.ceil(beat*sr*1.6)+2,note,false,read))
   }
   const sample=pitched.get(note)
   // Select a start offset within the first cycle to follow the settled
@@ -1685,21 +1810,28 @@ function synth(x,sr,upper=null,level=0,real=null,single=false,voice=null){
   // a guarantee of phase alignment throughout the acoustic decay.
   const stride=(f/86)*48000/sr
   const offset=lock?((F*dt+slow+fast)%1)*48000/86:0
-  for(let n=0;n<len*sr;n++){
+  let harmonic=0
+  const dryAt=n=>{
    const t=n/sr
    const a=lock?tau*(F*(dt+t)+slow+fast-(dt>.055?slow*exp(-(dt+t)/settle):0)):
       tau*f*(t+.00042*(1-exp(-t/.019)))
-   const env=dowwEase(t/.009)*exp(-t/(.058+.0032*x.length))*dowwEase((len-t)/.028)
    const u=sin(a),v=cos(a),h2=2*u*v,h3=u*(3-4*u*u)
-   const harmonic=(.08+.47*tone)*h2+tone*exp(-t/.076)*
+   harmonic=(.08+.47*tone)*h2+tone*exp(-t/.076)*
      (.30*h3+.16*2*h2*(1-2*u*u)+.07*h2*(3-4*h2*h2))
-   const id=(id0+n+N)%N
    // A parallel clean sine keeps the root defined as the upper voice heats up.
    const acoustic=dowwRead(texture,n*stride+offset,48000)
-   const dry=.22*u+.66*tanh((u+harmonic)*(1+drive*.92))+1.5*acoustic
-   sub[id]+=level*env*(wetSub?dry*(1-wetSub)+sample[n]*(2.0*wetSub):dry)
+   return .22*u+.66*tanh((u+harmonic)*(1+drive*.92))+1.5*acoustic
+  }
+  const {lag,trim}=sample&&x.probe===1&&x.phase==='lock'&&wetSub<1?
+   dowwNoteLock(sample,f,sr,len,dryAt,wetSub):{lag:0,trim:1}
+  for(let n=0;n<len*sr;n++){
+   const t=n/sr
+   const env=dowwEase(t/.009)*exp(-t/(.058+.0032*x.length))*dowwEase((len-t)/.028)
+   const id=(id0+n+N)%N
+   const dry=dryAt(n)
+   sub[id]+=level*env*(wetSub?dry*(1-wetSub)+sample[n+lag]*(2.0*wetSub):dry)*trim
    if(x.i===3){
-    const reflection=wetSub?harmonic*(1-wetSub)+.24*sample[n]*wetSub:harmonic
+    const reflection=wetSub?harmonic*(1-wetSub)+.24*sample[n+lag]*wetSub:harmonic
     sub[(id+delay)%N]+=.44*level*env*reflection
     sub[(id+2*delay)%N]+=.14*level*env*reflection
    }
@@ -2003,7 +2135,7 @@ const bounds=k=>span[k]||[0,100]
 function valid(n,lo,hi){return Number.isInteger(n)&&n>=lo&&n<=hi}
 const ints=(a,n,check)=>Array.isArray(a)&&a.length===n&&a.every(check)
 function checkPatch(p,i){
- return p?.i===i&&[...fields,'bpm','key','body','recover','shift','gap','realMix','octave','focus','personal','drum','invert','extract','down','motion','depth','skin','flow','join','variation','sae','saeOn','saeOct','saeRoute','saeMix'].every(k=>valid(p[k],...bounds(k)))&&
+ return p?.i===i&&(p.probe===undefined||valid(p.probe,0,1))&&[...fields,'bpm','key','body','recover','shift','gap','realMix','octave','focus','personal','drum','invert','extract','down','motion','depth','skin','flow','join','variation','sae','saeOn','saeOct','saeRoute','saeMix'].every(k=>valid(p[k],...bounds(k)))&&
  p.saeOct!==0&&['kick','clock','off'].includes(p.gate)&&['lock','free'].includes(p.phase)&&
  ints(p.notes,16,n=>n===null||valid(n,-7,19))&&ints(p.velocity,16,n=>valid(n,0,100))&&ints(p.kicks,4,k=>k===0||k===1)
 }
@@ -2229,6 +2361,7 @@ $('drum').onchange=e=>edit(()=>{
  x.drum=+e.target.value;x.down=recordings[x.drum].down
 })
 $('downOct').onchange=e=>edit(()=>x.down=+e.target.value)
+$('makerProbe').onclick=()=>edit(()=>x.probe=x.probe===1?0:1)
 $('extract').onclick=()=>edit(()=>x.extract^=1)
 $('invert').onclick=()=>edit(()=>x.invert^=1)
 const contourButtons=[
@@ -2373,10 +2506,22 @@ function syncUI(){
  contourButtons.forEach((button,i)=>press(button,x.motion===i))
  $('depth').value=x.depth;$('depth').disabled=!x.motion
  $('depthValue').textContent=(x.motion?x.depth:0)+' 半音'
- $('sourceInfo').textContent=hz+' → '+Number(target.toFixed(1))+' Hz'
- $('sourceInfo').style.color=target<24?'var(--k)':''
+ const smart=x.phase==='lock'&&x.probe===1
+ press($('makerProbe'),smart)
+ $('makerProbe').disabled=x.phase==='free'
+ $('makerProbe').textContent='録音解析 '+(smart?'ON':'OFF')
+ const smartInfo=$('probeReadout')
+ smartInfo.textContent=x.phase==='free'?'位相をLOCKにすると使えます。':'打点を残し、録音から低く響く部分を探します。'
+ if(smart){
+  const q=dowwProbe(dowwHit(x.drum,x.skin?0:-1),2**-x.down,frequency(x.key),x.down===down,true)
+  const describe=(label,a)=>label+' '+(a.hz?'約'+Math.round(a.hz)+' Hz · '+(a.start/48).toFixed(1)+' ms':'推定不可')
+  smartInfo.textContent=describe('内蔵',q)
+  if(real&&x.personal)smartInfo.textContent+=' ／ '+describe('持込',dowwProbe(real.pcm.subarray(trim*48),2**-x.down,frequency(x.key),false,true))
+  $('sourceInfo').textContent='内蔵 ×'+q.rate.toFixed(3)
+ }else $('sourceInfo').textContent=hz+' → '+Number(target.toFixed(1))+' Hz'
+ $('sourceInfo').style.color=!smart&&target<24?'var(--k)':''
  $('downOct').value=x.down
- $('octLabel').textContent='−'+x.down+' OCT　厚み'
+ $('octLabel').textContent=smart?'解析した低音の厚み':'−'+x.down+' OCT　厚み'
  press($('extract'),!!x.extract)
  $('realMix').disabled=$('octave').disabled=!!x.extract
  $('percent').textContent=(x.extract?100:x.realMix)+'%'
@@ -4132,6 +4277,9 @@ function setShape(tracks,cue){
 // DOWW live breaks. Re-read the frozen scene, never synthesize new sounds.
 // Each call needs only that scene and the bar index, including for long cues.
 const breakTypes=[
+ {id:'space',name:'間',hint:'キックを引き、裏のベースを残す。最後の半拍はミドルの余韻だけ。'},
+ {id:'back',name:'裏',hint:'2拍目のキックを手前へ。浮いた拍をベースが受ける。'},
+ {id:'relay',name:'先取り',hint:'最後の小節で次のミドル、次のベースの順に入れる。'},
  {id:'cut',name:'抜き',hint:'キックを抜き、ベースとミドルの掛け合いでつなぐ。'},
  {id:'echo',name:'残響',hint:'頭の一打を残し、付点8分の反復を暗く溶かす。'},
  {id:'dive',name:'落下',hint:'四つ打ちの上をベースとミドルが滑らかに沈む。'},
@@ -4252,15 +4400,85 @@ const breakShape=(()=>{
    }
   }
  }
- return function breakShape(tracks,{id,offset,total},p){
+ // Phrase breaks: shape the parts on their own grid. Never detune a bass
+ // note or feed the sub into a delay. The new scene answers before bar one.
+ function phrase(x,y,r,o,t,id,p,dest){
+  const n=x.length, last=o===t-1, u=(o+1)/t, quarter=n/4
+  const at=j=>Math.round(n*(j+(j%2)*(p.swing||0)*.0021)/16)
+  const rise=(i,start,duration)=>ease((i-start)/duration)
+  // Taper the end of a beat, not the front of the next transient.
+  const ramp=Math.min(1680,Math.round(n/45))
+  if(r===0){
+   const patterns={
+    space:last?[.88,0,0,0]:u<.5?[1,.78,.96,.83]:[1,.84,.89,0],
+    relay:last?[.94,.8,.64,0]:[1,.83,.94,o%2?.42:.83],
+    back:last?[.90,0,.71,0]:[1,0,.89,o%2?.67:0]
+   }
+   const gains=patterns[id]
+   for(let b=0;b<4;b++){
+    const first=at(4*b),end=at(4*b+4),g=gains[b]*(1-u*.09)
+    for(let i=first;i<end;i++)y[i]=x[i]*g*ease((end-1-i)/ramp)*ease((i-first)/36)
+   }
+   if(id==='back'){
+    // Pick up the *actual* second beat on the swung sixteenth before it.
+    // If the player left that hit empty, leave the hole in the score.
+    for(const b of [1,3]){
+     if(b===3&&(last||o%2))continue
+     const first=at(b*4),to=at(b*4-(o%2||last?1:2)),len=first-to+Math.round(.32*quarter)
+     for(let j=0;j<len;j++){
+      const i=to+j
+      const w=ease(j/48)*ease((len-1-j)/ramp)
+      y[i]=y[i]*(1-w)+w*x[first+j]*(b===1?.63:.48)
+     }
+    }
+   }
+   return
+  }
+  const target=dest?.length===n?dest:x
+  const shift=r===1?Math.round((p.kit?.shift||0)*48):0
+  const fade=last?at(id==='space'?14:15)+shift:n
+  const entry=at(r===2?6:12)+shift
+  for(let j=0;j<16;j++){
+   const a=at(j),z=at(j+1)
+   const ghost=(j+o*3)%8
+   const loud=ghost===2||ghost===5||ghost===7
+   for(let i=a;i<z;i++){
+    const v=(o+i/n)/t
+    let gain=1, next=0
+    if(id==='space'){
+     // The middle recedes first, leaving the offbeat bass exposed.
+     if(r===2)gain=.92-.67*ease(v)
+     else gain=.94-.22*ease(v)*(!loud?1:0)*ease((i-a)/650)*ease((z-i)/650)
+    }else if(id==='relay'){
+     if(last){
+      next=rise(i,entry-ramp*1.5,ramp*1.5)
+      gain=r===1?1-.25*next:.86+.09*next
+     }else gain=r===1?1-.18*v:.95-.53*v
+    }else{
+     // Bass leaves space around the displaced kick, MID answers.
+     const off=i-at(4-(o%2||last?1:2))
+     const dip=ease(1+off/850)*ease(1-off/(quarter*.46))
+     gain=r===1?(.96-.14*v)*(1-.65*dip):.67+.22*ease(v)
+    }
+    if(last){
+     if(id==='space')gain*=1-(r===1?1:.6)*rise(i,fade-ramp,ramp)
+     else if(r===1)gain*=1-rise(i,n-ramp*2,ramp*1.8)
+    }
+    y[i]=gain*((1-next)*x[i]+next*target[i])
+   }
+  }
+ }
+ return function breakShape(tracks,{id,offset,total},p,landing=null){
+  const musical=id==='space'||id==='back'||id==='relay'
   const n=tracks[0].length,last=offset===total-1
   const rest={cut:1/16,echo:1/32,dive:1/8,rise:1/16,roll:1/32,stop:1/4}
-  const end=last?n-Math.round(n*rest[id]):n
-  const fade=last?Math.min(2048,Math.round(n*.018)):480
+  const end=last&&!musical?n-Math.round(n*rest[id]):n
+  const fade=musical?224:last?Math.min(2048,Math.round(n*.018)):480
   const out=[]
   for(let r=0;r<3;r++){
    const x=tracks[r],y=new Float32Array(n)
-   if(id==='cut')cut(x,y,r,offset,total)
+   if(musical)phrase(x,y,r,offset,total,id,p,landing?.[r])
+   else if(id==='cut')cut(x,y,r,offset,total)
    else if(id==='echo')echo(x,y,r,offset,total)
    else if(id==='roll')roll(x,y,r,offset,total)
    else sweep(x,y,r,offset,total,id)
@@ -4268,7 +4486,7 @@ const breakShape=(()=>{
    // steeper high-pass here only, before windowing and DC correction.
    if(id==='stop'&&r<2){
     for(let j=0;j<3;j++)filter(y,33,true)
-   }else if(id!=='cut'||r)filter(y,r===2?63:26,true)
+   }else if(!musical&&(id!=='cut'||r))filter(y,r===2?63:26,true)
    let sum=0,area=0
    for(let i=0;i<end;i++){
     const taper=ease(i/48)*ease((end-1-i)/fade)
@@ -4955,6 +5173,12 @@ window.phoneStart(()=>{
    button(host,'','標準の8部に戻す',()=>{useStructure(setDefault(),true);modal.close()}).id='setReset'
    add(host,'p','','再生中の展開を変えると次の小節からその展開の先頭に入ります。「本編」には SONG で編集した16小節が入ります。')
   }
+  $('probe').onclick=()=>{
+   checkpoint()
+   project.kit.probe=project.kit.probe===1?0:1
+   deckSync();rebuild();keep()
+   msg(project.kit.probe?'録音解析 ON　低域の読み始めとベースの位相を調整しました。':'録音解析 OFF　従来の読み方に戻しました。')
+  }
   $('handover').onclick=()=>{
    checkpoint()
    project.handover=project.handover===1?0:1
@@ -4989,6 +5213,11 @@ window.phoneStart(()=>{
   const t=project.texture||{id:'dry',depth:85},spec=lowTextures.find(a=>a.id===t.id)
   $('texOpen').classList.toggle('active',t.id!=='dry'&&t.depth>0)
   $('texName').textContent=spec.name
+  const locked=project.kit.phase==='lock'
+  $('probe').disabled=!locked
+  press($('probe'),locked&&project.kit.probe===1)
+  $('probeState').textContent=!locked?'FREE':project.kit.probe===1?'ON':'OFF'
+  $('probeInfo').textContent=locked?'録音の胴鳴りを探し、ベースの位相を音ごとに合わせます。':'音作りで位相をLOCKにすると使えます。'
   press($('handover'),project.handover===1)
   $('handoverState').textContent=project.handover===1?'ON':'OFF'
   $('texOpen').classList.toggle('linked',project.handover===1)
@@ -5021,7 +5250,7 @@ window.phoneStart(()=>{
  // offset -1 is an armed break, zero is its first audible bar.
  let bridge=null
  const breakLaunch=location.hash==='#break'||['/play','/play.html'].includes(location.pathname)
- const defaultBreak={id:'echo',total:2,to:breakLaunch&&scene!==1?'c1':'auto'}
+ const defaultBreak={id:'relay',total:2,to:breakLaunch&&scene!==1?'c1':'auto'}
  const specBreak=()=>project.transition||defaultBreak
  const breakTargets=['auto','c0','c1','c2','c3',...Array.from({length:8},(_,i)=>'s'+i)]
  function destination(t,source=scene){
@@ -5123,10 +5352,11 @@ window.phoneStart(()=>{
   const s=bridge||specBreak(),idx=s.source??scene,base=tracksFor(idx)
   const dest=destination(s.to,idx),raw=tracksFor(dest.scene)
   const n=base[0].length,pcm=new Float32Array(n*(s.total+2))
+  const landing=dest.cue?setShape(raw,dest.cue):raw
   const write=(a,k)=>pcm.set(stageBounce(project,[a],[0]),k*n)
   write(base,0)
-  for(let offset=0;offset<s.total;offset++)write(breakShape(base,{...s,offset},project),offset+1)
-  write(dest.cue?setShape(raw,dest.cue):raw,s.total+1)
+  for(let offset=0;offset<s.total;offset++)write(breakShape(base,{...s,offset},project,landing),offset+1)
+  write(landing,s.total+1)
   download(performanceFLAC(pcm,project.kit),'audio/flac','saww-DOWW-Break-'+s.id+'-'+s.total+'-'+project.bpm+'.flac')
   modal.close();msg('元のシーン1小節、ブレイク、着地1小節を保存しました。')
  }
@@ -5242,7 +5472,12 @@ window.phoneStart(()=>{
  // longer than the lookahead on a busy device. Read the clock afterwards.
  function prepareLoop(idx,cue=null,fx=null){
   const base=tracksFor(idx)
-  const audio=fx?breakShape(base,fx,project):cue?setShape(base,cue):base
+  let pickup
+  if(fx?.id==='relay'&&fx.offset===fx.total-1){
+   const dest=destination(fx.to,idx),v=tracksFor(dest.scene)
+   pickup=dest.cue?setShape(v,dest.cue):v
+  }
+  const audio=fx?breakShape(base,fx,project,pickup):cue?setShape(base,cue):base
   const routing=audio.map(y=>{
    const buf=ctx.createBuffer(1,y.length,SR);buf.copyToChannel(y,0)
    const n=ctx.createBufferSource(),g=ctx.createGain()
@@ -5868,6 +6103,8 @@ window.phoneStart(()=>{
   for(const s of [
    '「低音」からキックとベースの質感を変更。深さ0%または原音で元に戻せます。テンポと打ち込みは変わりません。',
    '「低音」の余韻連動は、ベースの打ち込みに合わせてキックの余韻を短くします。初期シーン C でオンとオフを聴き比べてください。4シーン共通で、ベースをミュートしても効きます。',
+   '録音解析 ON では音の頭と持続を別々に調べます。手動でオクターブを指定すると、その値を優先します。OFF は従来の音です。',
+   '「先取り」は着地先のミドルを最後の小節の2拍目裏、ベースを4拍目から入れます。「間」は余韻を残してキックを減らし、「裏」は2拍目をずらします。',
    'BREAK はつなぎの種類、長さ、着地先を選びます。「次で入る」で次の小節からブレイク。「試す」は1小節再生してから入ります。途中で A〜D や SET の展開を押すと行き先を変更できます。',
    'SET は8部を通して繰り返します。展開名で次の小節から移動。HOLD は今の展開を繰り返します。長さと順番を「構成」で変更できます。SET の下の時間は停止中は1周の目安、再生中は経過時間です。',
    'MATHESIS で数学を演奏します。ON にして、音を変えるパートを選び、図をなぞってください。「位相の庭」なら横で周期比、縦で余韻が動きます。閉じても効果は続きます。OFF で原音に戻ります。',

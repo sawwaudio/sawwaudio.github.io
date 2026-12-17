@@ -12,6 +12,17 @@
  const loop=one('#loopplay'),status=one('#mixstatus'),lanes=all('.lane')
  const cuts=all('.cut').map(el=>({el,a:one('audio',el),btn:one('button',el),canvas:one('canvas',el)}))
  const media=[main,...cuts.map(c=>c.a)]
+ const comparison=cuts.find(c=>c.btn.dataset.clip==='low-extraction-ab').a
+ const cues=all('[data-cue]'),ab=one('#abNow'),initial=ab.textContent
+ let previous=-2
+ function indicate(){
+  const n=comparison.paused&&comparison.currentTime===0?-1:Math.min(7,Math.floor(comparison.currentTime/2))
+  if(n===previous)return
+  previous=n
+  const pick=Math.floor(n/2)
+  cues.forEach((b,i)=>b.setAttribute('aria-current',String(i===pick)))
+  ab.textContent=n<0?initial:cues[pick].lastChild.textContent+'　/　'+(n%2?tr('B　録音解析','B　Analysis'):tr('A　従来','A　Original'))
+ }
  const normal=status.textContent
  const waves=new WeakMap()
  function wave(canvas,name,f,color='#ff8656',off=false){
@@ -45,9 +56,11 @@
   seek.value=t;one('#clock').textContent=time(t)+' / 1:04'
   wave(one('#master'),'tidal-seam',t/64)
   if(visible&&animate&&!main.paused)drawKnot(t)
+  indicate()
   for(const c of cuts){
-   wave(c.canvas,c.btn.dataset.clip,c.a.currentTime/8)
-   one('time',c.el).textContent=time(Math.max(0,Math.ceil(8-c.a.currentTime)))
+   const duration=c.a===comparison?16:8
+   wave(c.canvas,c.btn.dataset.clip,c.a.currentTime/duration)
+   one('time',c.el).textContent=time(Math.max(0,Math.ceil(duration-c.a.currentTime)))
   }
   const pos=looping&&nodes.length?Math.max(0,ctx.currentTime-started)%8/8:1
   for(const l of lanes)wave(one('canvas',l),l.dataset.part,pos,getComputedStyle(l).getPropertyValue('--signal').trim(),l.getAttribute('aria-pressed')!=='true')
@@ -108,6 +121,7 @@
  for(const b of all('[data-main]'))b.onclick=()=>play(main)
  for(const b of all('[data-jump]'))b.onclick=()=>{play(main,+b.dataset.jump);one('#listen').scrollIntoView()}
  for(const c of cuts)c.btn.onclick=()=>play(c.a)
+ for(const b of cues)b.onclick=()=>play(comparison,+b.dataset.cue)
  seek.oninput=()=>{const t=+seek.value
   if(main.readyState){main.currentTime=t;if(animate)drawKnot(t);refresh()}
   else play(main,t)
@@ -149,7 +163,7 @@
  for(const item of all('.touritem'))item.ontoggle=()=>{
   if(!item.open)return
   const img=one('#panelpic')
-  img.src='/assets/apps/doww/'+item.dataset.view+'.webp'
+  img.src=img.dataset[item.dataset.view]||'/assets/apps/doww/'+item.dataset.view+'.webp'
   img.alt='DOWW '+one('summary',item).innerText
   for(const sibling of all('.touritem'))if(sibling!==item)sibling.open=false
  }

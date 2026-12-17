@@ -132,3 +132,13 @@ body footer .wrap{display:block}body footer nav{margin-bottom:22px}
 html[lang=en] a,html[lang=en] button{font-family:var(--jp),"DejaVu Sans",sans-serif}
 html[lang=en] .ignite svg{width:16px}
 @media(max-width:380px){html[lang=en] .calls a,html[lang=en] .calls button{gap:7px}}
+#breaks,#compare,#textures{scroll-margin-top:86px}
+#compare,#textures{margin-top:clamp(50px,7vw,100px)}
+#sounds .out,#abNow{color:var(--gold2)}
+#sounds .out{margin-top:10px}
+.cues{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 24px}
+.cues button{min-height:52px;text-align:left;background:var(--panel);padding:12px 16px;border:1px solid var(--line2);border-radius:8px;font-weight:630}
+.cues small{font:13px var(--mono);color:var(--dim);margin-right:12px}
+.cues button[aria-current=true]{color:var(--gold2);border-color:var(--gold);background:#2a1e1b}
+@media(max-width:740px){.cues{grid-template-columns:repeat(2,1fr)}.cues button{padding:10px 8px;font-size:14px}.cues small{margin-right:7px;font-size:11px}}
+@media(max-width:365px){.cues small{display:block;margin:0 0 4px}}
