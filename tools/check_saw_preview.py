@@ -412,6 +412,14 @@ class SawPreview(unittest.TestCase):
             for size in (16, 32, 48):
                 self.assertIn((icons / f"favicon-{size}.png").read_bytes(), ico)
 
+    def test_saw_touch_priority(self):
+        icon = versioned("/saw/assets/icons/icon-512.png")
+        for page in ("index.html", "products/yadom/13/index.html", "products/perfume/01/index.html"):
+            head = (SAW / page).read_text().split("</head>")[0]
+            self.assertIn(f'rel="apple-touch-icon-precomposed" type="image/png" sizes="512x512" href="{icon}"', head)
+            self.assertNotIn("/assets/apps/sae/", head)
+        self.assertNotIn("kamon-180.png", (SAW / "food/index.html").read_text().split("</head>")[0])
+
     def test_bookmark_identity(self):
         names = {"": "SAE", "saw": "saw", "saww": "saww", "sawww": "sawww",
                  "saw/food": "伊寿", "sou": "颯", "yu": "遊", "doww/app": "DOWW",
