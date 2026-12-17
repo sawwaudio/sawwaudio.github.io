@@ -111,10 +111,29 @@ def sense_icons(key):
             f'<link rel="apple-touch-icon" sizes="180x180" href="{directory}/apple-touch-icon.png">')
 
 
+def build_bookmark_fallbacks():
+    # Safari can use origin-wide defaults even when a page supplies its own icon.
+    import struct
+    icons = OUT / "assets/icons"
+    crest = (icons / "apple-touch-icon.png").read_bytes()
+    (icons / "kamon-180.png").write_bytes(crest)
+    sizes = (16, 32, 48)
+    images = [(icons / f"favicon-{size}.png").read_bytes() for size in sizes]
+    header = struct.pack("<HHH", 0, 1, len(images))
+    offset = len(header) + 16 * len(images)
+    for size, image in zip(sizes, images):
+        header += struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(image), offset)
+        offset += len(image)
+    for directory in (OUT.parent, OUT):
+        for name in ("apple-touch-icon.png", "apple-touch-icon-precomposed.png", "apple-touch-icon-180x180.png"):
+            (directory / name).write_bytes(crest)
+        (directory / "favicon.ico").write_bytes(header + b"".join(images))
+
+
 def saw_icons(path):
     if path.startswith("food/"):
         return sense_icons("food")
-    return icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96))
+    return icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96), touch="kamon-180.png")
 
 
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
@@ -1720,6 +1739,7 @@ def main():
         validate_checkout_endpoint(SANDBOX_CHECKOUT_URL)
     clean()
     og_source(); catalog_js(); checkout_worker()
+    build_bookmark_fallbacks()
     build_home(); build_food(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal(); build_brand_roots()
     rows = redirects()
     sitemap()
