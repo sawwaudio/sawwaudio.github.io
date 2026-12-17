@@ -399,6 +399,10 @@ class SawPreview(unittest.TestCase):
         icons = SAW / "assets/icons"
         crest = (icons / "apple-touch-icon.png").read_bytes()
         self.assertNotEqual(crest, (ROOT / "assets/apps/sae/apple-touch-icon.png").read_bytes())
+        for old, current in (("favicon-site-32.png", "favicon-32.png"),
+                             ("icon-site-small.svg", "favicon.svg"),
+                             ("icon-site-512.png", "icon-512.png")):
+            self.assertEqual((ROOT / "assets" / old).read_bytes(), (icons / current).read_bytes())
         self.assertEqual((icons / "kamon-180.png").read_bytes(), crest)
         self.assertIn('href="/saw/assets/icons/kamon-180.png"', (SAW / "index.html").read_text())
         for directory in (ROOT, SAW):
