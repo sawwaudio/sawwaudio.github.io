@@ -1,0 +1,159 @@
+'use strict'
+;(()=>{
+ const one=(s,el=document)=>el.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+ const ja=document.documentElement.lang==='ja',tr=(a,b)=>ja?a:b
+ const data=window.dowwAudio,main=one('#maintrack'),seek=one('#seek'),art=one('#art')
+ const render=window.dowwVision(art),motion=one('#motion'),err=one('#err')
+ const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+ const state=(b,on,label)=>{b.classList.toggle('playing',on);b.setAttribute('aria-label',label)
+  if(one('span',b))one('span',b).textContent=label}
+ let visible=true,animate=!matchMedia('(prefers-reduced-motion:reduce)').matches
+ let ctx,buffers,started=0,looping=false,nodes=[],generation=0,frame=0,last=-1000
+ const loop=one('#loopplay'),status=one('#mixstatus'),lanes=all('.lane')
+ const cuts=all('.cut').map(el=>({el,a:one('audio',el),btn:one('button',el),canvas:one('canvas',el)}))
+ const media=[main,...cuts.map(c=>c.a)]
+ const normal=status.textContent
+ const waves=new WeakMap()
+ function wave(canvas,name,f,color='#ff8656',off=false){
+  const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr)
+  if(!w||!h)return
+  let stored=waves.get(canvas)
+  if(!stored||stored.w!==w||stored.h!==h){
+   canvas.width=w;canvas.height=h
+   const points=data[name],step=(name==='tidal-seam'?3:3.6)*dpr, bars=Math.floor(w/step)
+   const path=new Path2D()
+   for(let i=0;i<bars;i++){
+    const a=Math.floor(i*points.length/bars),b=Math.ceil((i+1)*points.length/bars)
+    const v=Math.max(...points.slice(a,b))/100
+    const height=Math.max(2*dpr,h*v)
+    path.rect(i*w/bars,(h-height)/2,step*.63,height)
+   }
+   stored={w,h,path};waves.set(canvas,stored)
+  }
+  const g=canvas.getContext('2d')
+  g.clearRect(0,0,w,h);g.fillStyle=off?'#44454a':'#858487';g.fill(stored.path)
+  if(off)return
+  g.save();g.beginPath();g.rect(0,0,w*f,h);g.clip();g.fillStyle=color;g.fill(stored.path);g.restore()
+  if(f>0&&f<1)g.fillRect(Math.floor(w*f),0,1.4*dpr,h)
+ }
+ function drawKnot(t){
+  const pos=Math.min(data.signal.length-3,Math.floor(30*t)*3)
+  render(t,...data.signal.slice(pos,pos+3).map(v=>v/255))
+ }
+ function update(){
+  const t=main.currentTime
+  seek.value=t;one('#clock').textContent=time(t)+' / 1:04'
+  wave(one('#master'),'tidal-seam',t/64)
+  if(visible&&animate&&!main.paused)drawKnot(t)
+  for(const c of cuts){
+   wave(c.canvas,c.btn.dataset.clip,c.a.currentTime/8)
+   one('time',c.el).textContent=time(Math.max(0,Math.ceil(8-c.a.currentTime)))
+  }
+  const pos=looping&&nodes.length?Math.max(0,ctx.currentTime-started)%8/8:1
+  for(const l of lanes)wave(one('canvas',l),l.dataset.part,pos,getComputedStyle(l).getPropertyValue('--signal').trim(),l.getAttribute('aria-pressed')!=='true')
+ }
+ function tick(now){
+  frame=0
+  if(now-last>=33){update();last=now}
+  if(looping||media.some(a=>!a.paused))frame=requestAnimationFrame(tick)
+ }
+ function refresh(){cancelAnimationFrame(frame);last=-1000;frame=requestAnimationFrame(tick)}
+ function toggleMotion(){
+  motion.setAttribute('aria-pressed',String(animate))
+  if(animate)drawKnot(main.currentTime)
+  else render(0,0,0,0)
+ }
+ motion.onclick=()=>{animate=!animate;toggleMotion()}
+ toggleMotion()
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting}).observe(art)
+ function stopLoop(){
+  generation++;looping=false
+  for(const {src,amp} of nodes){
+   amp.gain.setTargetAtTime(0,ctx.currentTime,.004);src.stop(ctx.currentTime+.025)
+  }
+  nodes=[];state(loop,false,tr('ループ再生','Play loop'));status.textContent=normal
+  refresh()
+ }
+ function silence(except){
+  if(looping)stopLoop()
+  for(const a of media)if(a!==except){a.pause();if(a!==main&&a.currentTime)a.currentTime=0}
+  err.textContent=''
+ }
+ function showError(e,a){
+  if(e.name==='AbortError')return
+  const msg=tr('再生できません。通信環境とブラウザーのFLAC対応を確認してください。','Cannot play. Check your connection and FLAC support.')
+  if(a===main)err.textContent=msg
+  else if(a)a.closest('.cut').querySelector('time').textContent=tr('エラー','Error')
+  else status.textContent=msg
+ }
+ function play(a,at){
+  if(!a.paused&&at==null){a.pause();return}
+  silence(a)
+  if(at!=null){
+   if(a.readyState>0)a.currentTime=at
+   else a.onloadedmetadata=()=>{a.currentTime=at;a.onloadedmetadata=null}
+  }
+  a.play().catch(e=>showError(e,a))
+ }
+ for(const a of media){
+  const sync=()=>{
+   const on=!a.paused
+   if(a===main)for(const b of all('[data-main]'))state(b,on,on?tr('一時停止','Pause'):tr('曲を聴く','Play track'))
+   else{const c=cuts.find(c=>c.a===a);state(c.btn,on,one('h3',c.el).textContent+' '+(on?tr('一時停止','Pause'):tr('再生','Play')))}
+   refresh()
+  }
+  a.addEventListener('play',sync);a.addEventListener('pause',sync)
+  a.addEventListener('ended',()=>{a.currentTime=0;sync()})
+ }
+ for(const b of all('[data-main]'))b.onclick=()=>play(main)
+ for(const b of all('[data-jump]'))b.onclick=()=>{play(main,+b.dataset.jump);one('#listen').scrollIntoView()}
+ for(const c of cuts)c.btn.onclick=()=>play(c.a)
+ seek.oninput=()=>{const t=+seek.value
+  if(main.readyState){main.currentTime=t;if(animate)drawKnot(t);refresh()}
+  else play(main,t)
+ }
+ for(const [i,l] of lanes.entries())l.onclick=()=>{
+  const on=l.getAttribute('aria-pressed')!=='true'
+  l.setAttribute('aria-pressed',String(on));one('i',l).textContent=on?'ON':'OFF'
+  if(nodes[i])nodes[i].amp.gain.setTargetAtTime(on?1:0,ctx.currentTime,.009)
+  status.textContent=lanes.every(el=>el.getAttribute('aria-pressed')==='false')?tr('全パートがオフです。','All parts muted.'):normal
+  refresh()
+ }
+ loop.onclick=async()=>{
+  if(looping){stopLoop();return}
+  silence();looping=true
+  const ticket=++generation
+  state(loop,true,tr('停止','Stop'))
+  status.textContent=tr('3つのFLACを準備中…','Loading three FLAC parts…')
+  try{
+   ctx??=new (window.AudioContext||window.webkitAudioContext)()
+   await ctx.resume()
+   if(!buffers)buffers=await Promise.all(lanes.map(async l=>{
+    const r=await fetch('/assets/apps/doww/'+l.dataset.part+'.flac')
+    if(!r.ok)throw Error('unavailable')
+    return ctx.decodeAudioData(await r.arrayBuffer())
+   }))
+   if(generation!==ticket)return
+   started=ctx.currentTime+.055
+   for(const [i,buf] of buffers.entries()){
+    const src=ctx.createBufferSource(),amp=ctx.createGain()
+    src.buffer=buf;src.loop=true;src.loopEnd=8
+    amp.gain.value=lanes[i].getAttribute('aria-pressed')==='true'?1:0
+    src.connect(amp).connect(ctx.destination);src.start(started)
+    nodes.push({src,amp})
+   }
+   status.textContent=lanes.some(l=>l.getAttribute('aria-pressed')==='true')?normal:tr('全パートがオフです。','All parts muted.')
+   refresh()
+  }catch(e){if(ticket===generation){stopLoop();showError(e)}}
+ }
+ for(const item of all('.touritem'))item.ontoggle=()=>{
+  if(!item.open)return
+  const img=one('#panelpic')
+  img.src='/assets/apps/doww/'+item.dataset.view+'.webp'
+  img.alt='DOWW '+one('summary',item).innerText
+  for(const sibling of all('.touritem'))if(sibling!==item)sibling.open=false
+ }
+ window.addEventListener('pagehide',()=>silence())
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+ window.addEventListener('resize',refresh);refresh()
+})()

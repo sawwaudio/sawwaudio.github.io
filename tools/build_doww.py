@@ -1,69 +1,113 @@
-"""Run after build.py and build_products.py. Refresh the family navigation and DOWW."""
+"""Regenerate the DOWW pages after build.py and build_products.py.
+Run tools/doww_signal.py only when replacing the recordings."""
 from pathlib import Path
 from site_policy import protect
 from senses import strip_nav
+from asset_version import versioned
+from build_family import appbar, footcol
 
 root = Path(__file__).resolve().parents[1]
-assets = root / 'assets/apps/doww'
-logo = (assets/'wordmark.svg').read_text().split('>',1)[1].split('</svg>')[0]
-(assets/'cover.svg').write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#16191b"/><g transform="translate(80 128) scale(4)">{logo}</g></svg>''')
+base = '/assets/apps/doww/'
+app = '/doww/app/'
+name = 'https://sawwaudio.github.io'
+def asset(f):
+    return versioned(base+f)
 
-from build_family import appbar
-for lang in ('ja','en'):
-    ja = lang == 'ja'
-    def tr(a,b):
+def page(ja):
+    lang = 'ja' if ja else 'en'
+    def t(a,b):
         return a if ja else b
-    path = tr('/doww/', '/en/doww/')
-    alt = tr('/en/doww/', '/doww/')
-    title = tr('四つ打ちの低音楽器','Four-on-the-floor instrument')
-    lead = tr('キックの余韻を、ベースが受け取る。','Where the kick ends, the bass begins.')
-    desc = tr('太鼓の一打、チェロの弦、ビブラフォンの響き。実録音からキック、ベース、ミドルを作り、同じテンポでグルーヴを変えていく。','A drum strike, a plucked cello string and a ringing vibraphone. Shape real recordings into kick, bass and midrange, then change the groove without changing tempo.')
-    sections = [
-        ('01','KICK + BASS',tr('一打の長さを決める','Shape the tail'),tr('「余韻連動」をオンにすると、ベースの入りに合わせてキックの尾が短くなります。原音、深海、弓弦など9つの質感を同じフレーズで聴き比べられます。','Turn on tail linking to shorten the kick as the bass enters. Compare nine textures on the same phrase, from the original recording to a bowed string.')),
-        ('02','BREAK',tr('8秒で景色を変える','An eight-second transition'),tr('120 BPMでシーンCからスタート。1小節鳴らし、次の2小節は「残響」で一打を残す。6秒目でBの四つ打ちに着地。6種類のブレイクを使って、8部のセットをつなぎます。','Start scene C at 120 BPM. Play one bar, then let the first hit echo for two bars. At six seconds, land on the pulse of scene B. Six breaks connect the eight parts of a set.')),
-        ('03','MATHESIS',tr('反復に揺れを作る','Vary the repetition'),tr('数式の動きを音の変化に使います。演奏の設定を保存し、音声はFLACで書き出せます。','Use mathematical patterns to vary the sound. Save your settings and export audio as FLAC.'))]
-    rows = ''.join(f'<article><b>{n}　{tag}</b><h2>{h}</h2><p>{d}</p></article>' for n,tag,h,d in sections)
-    out = root/path.strip('/')
-    out.mkdir(parents=True, exist_ok=True)
-    score = ''
-    for bar, (name, color, levels) in enumerate([
-        ('C', '#ff814f', [1,.9,1,.9]), ('FX', '#c4a5fa', [1,.75,.56,.42]),
-        ('FX', '#c4a5fa', [.32,.24,.18,.13]), ('B', '#83dfca', [1,1,1,1])]):
-        strokes = ''
-        for beat, level in enumerate(levels):
-            x = beat * 64 + 2
-            strokes += f'<path transform="translate({x} 36) scale(1 {level})" d="M0 0Q4 -60 10 0T21 0T30 0T39 0T47 0T55 0H64" stroke="{color}" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'
-        score += f'<div class="measure"><span>0{bar*2}s<br>{name}</span><svg viewBox="0 0 260 72" aria-hidden="true">{strokes}</svg></div>'
-    doc = f'''<!doctype html>
+    path = t('/doww/', '/en/doww/')
+    alt = t('/en/doww/', '/doww/')
+    title = t('四つ打ちの低音楽器','A four-on-the-floor instrument')
+    desc = t('太鼓、弦、生き物の声。実録音からキックとベースを作り、同じテンポのままグルーヴを変える。','Turn recorded drums, strings and animal calls into kick and bass. Change the groove without changing the tempo.')
+    song = t('潮の目','Tidal Seam')
+    play = t('再生','Play')
+    launch = t('DOWWを開く','Open DOWW')
+    start = f'<a class="ignite" href="{app}">{launch} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 16 16 4M4 4H16V16" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>'
+    lanes = ''
+    for k,source in [('DOWW',t('キック、チェロ、雷雨','Kick, cello, thunder')),('SAE',t('落葉、カホン、ダルブッカ、弓弾きビブラフォン','Leaves, cajón, darbuka, bowed vibes')),('SSA',t('ビブラフォン、マリンバ','Vibraphone, marimba'))]:
+        lanes += f'''<button type="button" class="lane" aria-pressed="true" data-part="{k.lower()}-loop"><b>{k}</b><span>{source}</span><canvas aria-hidden="true"></canvas><i>ON</i></button>'''
+    cuts = ''
+    for n, label, blurb in [
+        ('01',t('残響','Echo'),t('キックの一打が遠のく。チェロとビブラフォンの隙間から、6秒目に四つ打ちが戻る。','A single hit echoes between cello and vibraphone. The four-to-the-floor pulse comes back at six seconds.')),
+        ('02',t('黒猫','Black cat'),t('黒猫の声を約4オクターブ下げ、20インチの大太鼓とつなぐ。裏拍にはムビラ。','A cat call drops about four octaves into a 20-inch bass drum, with mbira on the offbeats.')),
+        ('03',t('上昇','Ascent'),t('フレームドラムにオルガンの足鍵盤。音程と明るさが4秒かけて滑らかに上がる。','Frame drum and organ pedals. Listen for a smooth four-second rise in pitch and brightness.'))]:
+        cuts += f'''<div class="cut"><button class="round" aria-label="{label} · {play}" data-clip="{n}"></button><div><h3>{label}</h3><p>{blurb}</p></div><canvas aria-hidden="true"></canvas><time>0:08</time>
+        <audio preload="none" src="{base}{n}.flac"></audio></div>'''
+    panels = ''
+    for i,(k,tag,h,d,link) in enumerate([
+        ('live','LIVE',t('キックからベースへ','From kick to bass'), t('「低音」で弾力や弓弦など9種類の質感を選びます。「余韻連動」をオンにすると、ベースが入る直前にキックの尾が短くなります。','Pick one of nine textures in 低音. Turn on 余韻連動 to shorten the kick just before the bass comes in.'),''),
+        ('break','BREAK',t('次の一拍を待たせる','Delay the downbeat'),t('「残響」を2小節、着地先をBにして「試す」。抜き、残響、落下、上昇、連打、静止の6通りで次の展開を呼び込めます。','Try a two-bar echo (残響) into B with 試す. Choose a dropout, echo, fall, rise, roll or tape stop to lead into the next scene.'),'#break'),
+        ('math','MATHESIS',t('数式を指で弾く','Play a curve'),t('BASSを選び、図の上をゆっくりなぞります。周期をずらして、同じ小節の中で音が重なる場所を動かせます。','Choose BASS and trace the diagram. Shift the cycles to move the point where the sounds meet within a bar.'),'#mathesis'),
+        ('set','SET',t('8部をつないで演奏する','Build a longer set'),t('A〜Dの4シーンをもとに、導入から余韻までを組みます。120 BPMなら1周4分16秒から68分16秒。気に入ったところでHOLD。','Arrange four scenes across eight parts. A cycle runs from 4:16 to 68:16 at 120 BPM. Use HOLD to stay in a part.'),'')]):
+        panels+=f'''<details class="touritem" name="tour" data-view="{k}" {"open" if i==0 else ""}><summary><span>{tag}</span>{h}</summary><p>{d}</p><a href="{app}{link}">{t('演奏画面へ','Open instrument')} ↗</a></details>'''
+    faq = ''
+    for q,a in [
+        (t('iPhoneやiPadでも演奏できますか？','Can I play on iPhone or iPad?'),t('SafariでDOWWを開き、本体音量を下げて「再生」を押します。共有メニューの「ホーム画面に追加」から直接起動できます。演奏中は画面を開いたままにしてください。','Open DOWW in Safari. Lower device volume and tap 再生. Use Share → Add to Home Screen for quick access. Keep the screen active while playing. The instrument controls are in Japanese.')),
+        (t('オフラインで使うには？','Can I play offline?'),t('最初はオンラインで開きます。初期音色を先に読み込み、275点の録音は「音作り」か楽器名を押したときに取得します。ライブ前に音源の準備を済ませ、機内モードで再起動して確かめてください。','Start online. The initial sounds load first. Tap 音作り or an instrument name to fetch all 275 recordings. Before a show, reopen in airplane mode to check the cache.')),
+        (t('持ち込んだ録音はどこに残りますか？','Where do my recordings go?'),t('音声の処理は端末内で行います。録音を取り込んだ場合は「保存」から演奏設定も書き出してください。設定JSONに録音のファイル名と音声が含まれるので、共有の際はご注意ください。','Processing runs on your device. Export your settings after importing audio. The JSON can include the recording and its filename, so check before sharing.')),
+        (t('演奏を保存して別の曲に使えますか？','Can I reuse a performance?'),t('「保存」からループやブレイクをFLACで書き出せます。SETの書き出しは現在の16小節です。カエル、ミツバチ、Yamaha C5にはCC BY 3.0の表示が必要です。「音作り」のSOURCESで出典を確認できます。','Export loops and breaks as FLAC from 保存. SET exports the current 16 bars. Credit the frog, bee and Yamaha C5 recordings under CC BY 3.0 if used. See SOURCES in 音作り.')),
+        (t('音が出ないときは？','What if I hear nothing?'),t('「音声」から試聴して、端末の消音設定とBluetoothの出力先を確認してください。低音は小さなスピーカーで聴き取りにくいため、音量を急に上げず、ヘッドホンでもお試しください。','Try the 音声 test and check mute and Bluetooth routing. Small speakers can hide bass. Try headphones before raising the volume.'))]:
+        faq+=f'<details><summary>{q}</summary><p>{a}</p></details>'
+    nav = appbar(lang,'doww').replace('</div></nav>',f'<a class="locale" href="{alt}" hreflang="{t("en","ja")}"><b>{t("EN","日本語")}</b></a></div></nav>')
+    return protect(f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c0d0f">
 <title>DOWW — {title} | saww</title><meta name="description" content="{desc}">
-<link rel="canonical" href="https://sawwaudio.github.io{path}"><link rel="alternate" hreflang="{tr('en','ja')}" href="https://sawwaudio.github.io{alt}">
-<link rel="icon" href="/assets/apps/doww/favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css">
-<style>
-body{{background:#151719;color:#f6f4eb}}main,footer{{width:min(1080px,90%);margin:auto}}
-.intro,footer{{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #393c3e}}main a,footer a{{color:#88dfc9;display:inline-flex;align-items:center;min-height:44px}}
-.showcase{{display:grid;grid-template-columns:1.45fr 1fr;gap:6%;align-items:center;padding:5% 0}}
-.showcase h1{{margin:0 0 32px}}.showcase h1 img{{width:min(100%,460px);height:auto}}
-figure{{margin:0;background:#101214;border-radius:20px;border:1px solid #383c40;padding:7%;min-width:0}}
-figcaption,.measure{{display:flex;justify-content:space-between;align-items:center;gap:8px;font:bold 14px monospace;color:#e7e7e2}}
-.measure{{border-top:1px solid #303538;padding:22px 0;display:grid;grid-template-columns:3em 1fr}}
-figure svg{{width:100%;height:auto;display:block}}figcaption{{padding-bottom:24px;color:#83dfca}}.measure:last-child{{padding-bottom:0}}
-main p{{font-size:17px;line-height:1.9;color:#c5c8c8;max-width:31em}}.showcase h2{{font-size:clamp(25px,2.4vw,36px);line-height:1.45;letter-spacing:-.04em;text-wrap:balance}}
-main .launch{{color:#17191b;background:#ff814f;font-size:16px;font-weight:bold;border-radius:32px;padding:14px 26px;margin-top:18px;text-decoration:none}}main .launch:hover{{background:#ffab80;color:#16191b}}main small{{display:block;margin-top:10px;color:#b4b9b9}}
-.details{{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:44px 0;border-block:1px solid #393c3e}}
-article b,.intro b{{color:#ff9468;font: bold 14px monospace;letter-spacing:.06em}}article h2{{font-size:23px;margin:16px 0}}article p{{font-size:16px}}
-@media(max-width:740px){{.showcase,.details{{grid-template-columns:1fr;gap:32px}}.showcase{{padding:36px 0}}.showcase h1 img{{width:82%}}.intro{{padding:8px 0}}main p{{font-size:16px}}}}
-</style></head><body>{strip_nav('saww',lang=lang)}{appbar(lang,'doww')}
-<main><div class="intro"><b>saww　/　{title}</b><a href="{alt}">{tr('English','日本語')}</a></div>
-<section class="showcase"><div><h1><img src="/assets/apps/doww/wordmark.svg" alt="DOWW" width="460" height="100"></h1>
-<h2>{lead}</h2><p>{desc}</p><a class="launch" href="#break">{tr('8秒の演奏例を読む','Explore the eight-second break')} ↓</a>
-<small>{tr('開発中の楽器です。一般配布はまだ始まっていません。','In development. The instrument is not yet available to the public.')}</small></div>
-<figure><figcaption><span>01 — 04</span><span>120 BPM　4/4</span></figcaption>{score}</figure></section>
-<section class="details" id="break">{rows}</section></main><footer><a href="/saww/#doww">← saww</a><a href="{tr('/','/en/')}#connect">{tr('アプリ一覧','All apps')} →</a></footer></body></html>'''
-    (out/'index.html').write_text(protect(doc))
-    sitemap = root/'sitemap.xml'
-    xml = sitemap.read_text()
-    loc = f'<loc>https://sawwaudio.github.io{path}</loc>'
+<link rel="canonical" href="{name}{path}"><link rel="alternate" hreflang="ja" href="{name}/doww/"><link rel="alternate" hreflang="en" href="{name}/en/doww/">
+<meta property="og:title" content="DOWW — {title}"><meta property="og:image" content="{name}{base}share.png"><meta property="og:description" content="{desc}"><meta property="og:url" content="{name}{path}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{base}favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="{asset('doww.css')}">
+<script defer src="{asset('vision.js')}"></script><script defer src="{asset('signal.js')}"></script><script defer src="{asset('player.js')}"></script>
+</head><body><a class="skip" href="#listen">{t('曲を聴く','Listen')}</a>{strip_nav('saww',lang=lang)}{nav}
+<main>
+<div class="wrap" id="listen">
+<div class="mast">
+<div class="maincopy"><h1><img src="{base}wordmark.svg" width="480" height="104" alt="DOWW"><span>{title}{t('。','')}</span></h1>
+<p>{desc}</p><div class="calls">{start}<button class="hear" data-main><i class="mark"></i><span>{t('曲を聴く','Play track')}</span></button></div>
+<small>{t('登録不要　·　ブラウザーで演奏　·　FLAC書き出し','No sign-up　·　Play in your browser　·　FLAC export')}</small></div>
+<figure class="knot"><canvas width="920" height="920" id="art" aria-label="{t('曲の低音、中音、高音で変わる立体の結び目','A torus knot driven by three frequency bands')}"></canvas>
+<figcaption><a href="#vision">AXIOM VISION</a>　/　TORUS KNOT</figcaption>
+<button id="motion" aria-label="{t('映像の動き','Visual motion')}" aria-pressed="true">MOTION</button></figure></div>
+<div class="transport">
+<button class="round" data-main aria-label="{play} · {song}"></button><div class="song"><b>{song}</b><small>DOWW × SAE × SSA</small></div>
+<div class="scrub"><canvas id="master" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="{t('再生位置','Track position')}" value="0" min="0" max="64" step="0.05"></div>
+<time id="clock">0:00 / 1:04</time>
+<a class="file" href="{base}tidal-seam.flac" download="saww - Tidal Seam.flac" aria-label="{t('潮の目をFLACで保存','Download Tidal Seam in FLAC')}">FLAC ↓</a>
+<audio id="maintrack" preload="none" src="{base}tidal-seam.flac"></audio></div>
+<div class="subline"><span>{t('小さな音量からお聴きください。','Start at a low volume.')}</span><span>120 BPM　 /　 G MINOR　 /　 32 BARS</span></div>
+<p id="err" role="status"></p>
+</div>
+<nav class="jump"><div class="wrap"><img src="{base}wordmark.svg" width="102" height="22" alt="DOWW"><a href="#listen">{t('曲','Track')}</a><a href="#mix">{t('ミックス','Mix')}</a><a href="#sounds">{t('試聴','Sounds')}</a><a href="#tour">{t('演奏','Play')}</a><a href="#faq">FAQ</a><a class="direct" href="{app}">{t('開く','Launch')} ↗</a></div></nav>
+<section id="mix"><div class="wrap split"><div><b class="cap">01　/　{t("潮の目","TIDAL SEAM")}　　00:16 – 00:24</b>
+<h2>{t('3台を、聴き分ける。','Hear the three instruments.')}</h2>
+<p>{t('16秒目で、キックに2オクターブ下げた雷雨が重なります。SAEとSSAをオフにして、その一打を聴いてみてください。葉擦れとマリンバを一つずつ戻すと、同じ4小節の聴こえ方が変わります。','At 16 seconds the kick picks up a thunderstorm pitched down two octaves. Mute SAE and SSA to hear it. Bring back the rustle of leaves, then the marimba, one at a time.')}</p>
+<div class="marks"><button data-jump="24">0:24　{t('ブレイク','Break')} ▶</button><button data-jump="32">0:32　{t('四つ打ちに戻る','Re-entry')} ▶</button></div></div>
+<div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>{t('ループ再生','Play loop')}</span></button><span>04 BARS　/　120 BPM</span></div>{lanes}<small role="status" id="mixstatus">{t('各段をタップしてオン・オフ','Tap a row to turn a part on or off')}</small></div></div></section>
+<section id="sounds"><div class="wrap"><b class="cap">02　/　DOWW SOLO</b><h2>{t('低音の手触り。','Bass in three textures.')}</h2>
+<p>{t('同じ120 BPM、各8秒。音量をそろえた3つの演奏です。','Three loudness-matched performances. Eight seconds each at 120 BPM.')}</p>{cuts}</div></section>
+<section id="tour"><div class="wrap showcase">
+<div><b class="cap">03　/　LIVE PERFORMANCE</b><h2>{t('手元で、展開を変える。','Shape the next bar.')}</h2>{panels}</div>
+<figure class="phone"><img id="panelpic" src="{base}live.webp" alt="DOWW LIVE" width="780" height="1688" loading="lazy"></figure></div>
+<div class="wrap split maker"><img src="{base}edit.webp" width="1280" height="820" loading="lazy" alt="DOWW Kick Maker">
+<div><b class="cap">KICK MAKER</b><h2>{t('録音の中から、低音を探す。','Find the bass inside a recording.')}</h2><p>{t('「音作り」で太鼓の打点と、オクターブを下げた音を組み合わせます。50分類、275点の楽器の録音に、自分のFLACも重ねられます。','Open 音作り to combine a drum attack with a recording shifted down in octaves. Explore 275 instrumental recordings in 50 categories and layer in your own FLAC.')}</p>{start}</div></div></section>
+<section id="vision"><div class="wrap"><b class="cap">04　/　AXIOM VISION</b><h2>{t('同じ一打を、ふたつの形で。','One hit, two geometries.')}</h2><p>{t('「残響」をAXIOM VISIONで再生した映像から。ページ冒頭の結び目は、TORUS KNOTの数式をもとに「潮の目」の低域・中域・高域で動きます。','Frames from Echo played through AXIOM VISION. The opening visual adapts the TORUS KNOT equations to three bands of Tidal Seam.')}</p>
+<div class="frames">{''.join(f'<figure><img width="1280" height="720" loading="lazy" src="{base}gallery-{i}-0.webp" alt="{label}"><figcaption>{label}</figcaption></figure>' for i,label in [(21,'TORUS KNOT'),(17,'HOPF MAP')])}</div>
+<a class="out" href="https://sawwwvision.github.io/axiom-vision/">{t('AXIOM VISIONを開く','Open AXIOM VISION')} ↗</a></div></section>
+<section id="faq"><div class="wrap split"><div><b class="cap">05　/　FAQ</b><h2>{t('演奏の前に。','Before you play.')}</h2></div><div>{faq}
+<details><summary>{t('楽曲と録音のクレジット','Music and recording credits')}</summary>
+<p>{t('「潮の目」はDOWW、SAE、SSAで制作したオリジナル曲です。個別の試聴3点はDOWWの演奏です。','Tidal Seam is an original track produced with DOWW, SAE and SSA. The three solo clips use DOWW.')}</p>
+<p>CC0 · Austin McMahon / Versilian Studios &amp; Karoryfer Samples (Virtuosity Drums), Karoryfer Samples (Unruly Drums), Versilian Studios LLC / VSCO-2-CE &amp; VCSL contributors, Wilfredor (forest leaves), <a href="https://commons.wikimedia.org/wiki/File:Black_cat_sound_begging_the_foods.flac">매일 누군가가 도둑맞을 때마다</a> (black cat).<br>Public domain · <a href="https://archive.org/details/thunderstorm2005-06-06.flac24">Matt DeNardo, Thunderstorm: Arlington, VA</a>.</p></details></div></div></section>
+<div class="wrap end"><img src="{base}wordmark.svg" alt="DOWW" width="240" height="52">{start}</div>
+</main><footer><div class="wrap">{footcol(lang)}<a href="/saww/">saww ↗</a></div></footer>{strip_nav('saww',bottom=True,lang=lang)}</body></html>''')
+
+for code in ('ja','en'):
+    sub = 'doww' if code=='ja' else 'en/doww'
+    out=root/sub
+    out.mkdir(parents=True,exist_ok=True)
+    (out/'index.html').write_text(page(code=='ja'))
+    sitemap=root/'sitemap.xml'
+    xml=sitemap.read_text()
+    loc=f'<loc>{name}/{sub}/</loc>'
     if loc not in xml:
         sitemap.write_text(xml.replace('</urlset>', f'<url>{loc}</url>\n</urlset>'))
