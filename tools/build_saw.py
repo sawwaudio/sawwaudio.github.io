@@ -209,11 +209,14 @@ def header(active, path):
     cart_current = ' aria-current="page"' if path == "cart/" else ""
     cart = f'<a class="cartlink" href="{BASE}cart/" aria-label="カート"{cart_current}><span>Cart</span><b data-cart-count hidden>0</b></a>'
     staging = ('<div class="staging">検証用プレビューです。現在の公式サイトは <a href="https://saw-saww-official.com/">saw-saww-official.com</a>。</div>' if STAGING else "")
-    return f"""{staging}{strip_nav("saw")}{categories("saw", BASE + path)}
+    shop_categories = categories("saw", BASE + path)
+    return f"""{staging}{strip_nav("saw")}
 <header class="hd"{" data-home" if not path else ""}><div class="wrap">
 {wordmark()}
+{shop_categories}
 <nav class="nav" aria-label="サイト内メニュー">{nav_links()}</nav>
-<details class="menu"><summary aria-label="メニュー">Menu</summary><nav class="drawer" aria-label="サイト内メニュー">{nav_links(show_description=True)}</nav></details>
+<details class="menu"><summary aria-label="メニュー">Menu</summary>
+<div class="shop-menu">{shop_categories}<nav class="drawer" aria-label="サイト内メニュー">{nav_links(show_description=True)}</nav></div></details>
 {cart}
 <span data-saw-language hidden></span>
 </div></header>
@@ -633,7 +636,7 @@ def build_food():
 <section class="taste-field" id="farm">
 <div class="taste-language"><span data-saw-language hidden></span></div>
 <img src="{BASE}assets/izu/leaves.webp" alt="{IZU_PHOTOS["leaves"]}" width="1108" height="1477" fetchpriority="high">
-<div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
+<div class="wrap"><div class="field-brand"><strong>伊寿</strong><span>味覚</span><p class="taste-mark">saw</p></div><h1>{e(food["title"])}</h1>
 <div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
 <section class="wrap taste-intro farm-portrait">{izu_photo("harvest", "伊寿")}<div><span class="kicker">畑の近況</span><h2>伊豆で、自然農にふれる。</h2>
@@ -1411,11 +1414,21 @@ def build_brand_roots():
         canonical = urljoin(CANONICAL, brand["path"])
         robots = '<meta name="robots" content="noindex,nofollow">' if STAGING else ""
         media = {"saww": featured_film(S["visualFilm"], excerpt=True), "sawww": visual_demo}
-        sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
+        if key in media:
+            sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
 {brand_intro(brand)}
 </div>
-{media[key] if key in media else sense_plate(key)}
+{media[key]}
 </div></section>"""
+        else:
+            photo = FUJI if key == "yu" else "ridge"
+            plate_title = "花の形を変える" if key == "yu" else "線の重なりを変える"
+            sections = f"""<section class="landscape-intro">
+<img src="{BASE}assets/izu/{photo}.webp" alt="{IZU_PHOTOS[photo]}" width="1108" height="1477" fetchpriority="high">
+<div class="wrap">{brand_intro(brand)}</div>
+</section>
+<details class="plate-study"><summary class="wrap">{plate_title}</summary>
+{sense_plate(key)}</details>"""
         sections += saww_sections() if key == "saww" else {"sawww": visual, "sou": body, "yu": play}[key]
         topics = {"saww": "DJ・即興演奏・音響生成と出演予定", "sawww": "映像・ウェブとロゴのデザイン・絵",
                   "sou": "伊豆の国市のマッサージとヨガ", "yu": "Serenaとプライベートツアー"}

@@ -203,6 +203,22 @@ class SawPreview(unittest.TestCase):
         self.assertIn('"shippingFee": 500', (SAW / "assets/catalog.js").read_text())
         self.assertIn("この香りに合わせたMix · From Furniture to Ambient", home)
 
+    def test_sense_entrances(self):
+        for page in ("index.html", "products/yadom/13/index.html", "cart/index.html"):
+            head = (SAW / page).read_text().split('<header class="hd"', 1)[1].split("</header>", 1)[0]
+            categories = re.findall(r'<nav class="sense-categories".*?</nav>', head)
+            self.assertEqual(len(categories), 2)
+            self.assertEqual(categories[0], categories[1])
+            self.assertIn(categories[1], head.split('<div class="shop-menu">')[1])
+            self.assertIn('data-cart-count', head.split('</details>')[-1])
+        for key, image in (("yu", "fuji"), ("sou", "ridge")):
+            html = (ROOT / key / "index.html").read_text()
+            intro = html.split('class="landscape-intro">')[1].split("</section>")[0]
+            self.assertIn(f'assets/izu/{image}.webp', intro)
+            plate = html.split('class="plate-study">')[1].split("</details>")[0]
+            self.assertIn(f'data-plate="{key}"', plate)
+            self.assertIn('type="range"', plate)
+
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
         pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou", "yu")}
