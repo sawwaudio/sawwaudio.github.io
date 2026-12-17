@@ -255,7 +255,7 @@ class SawPreview(unittest.TestCase):
         self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
-            "saww": ["SAE", "SSA", "DAWW", "DJ"],
+            "saww": ["SAE", "SSA", "DOWW", "DAWW", "DJ"],
             "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
@@ -590,7 +590,7 @@ class SawPreview(unittest.TestCase):
             page = path.read_text()
             appbar = page.split('id="appbar"', 1)[1].split("</nav>", 1)[0]
             self.assertIn('href="/saw/"', page)
-            self.assertEqual(re.findall(r"<b>([^<]+)</b>", appbar), ["SAE", "SSA", "DAWW", "DJ"])
+            self.assertEqual(re.findall(r"<b>([^<]+)</b>", appbar), ["SAE", "SSA", "DOWW", "DAWW", "DJ"])
             self.assertIn('id="sister"', page)
             self.assertIn('id="pricing"', page)
 
