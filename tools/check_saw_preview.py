@@ -395,6 +395,19 @@ class SawPreview(unittest.TestCase):
             self.assertIn('rel="apple-touch-icon"', html)
             self.check_png_size(ROOT / f"assets/apps/{mark}.png", "1200x630")
 
+    def test_saw_bookmark_fallbacks(self):
+        icons = SAW / "assets/icons"
+        crest = (icons / "apple-touch-icon.png").read_bytes()
+        self.assertNotEqual(crest, (ROOT / "assets/apps/sae/apple-touch-icon.png").read_bytes())
+        self.assertEqual((icons / "kamon-180.png").read_bytes(), crest)
+        self.assertIn('href="/saw/assets/icons/kamon-180.png"', (SAW / "index.html").read_text())
+        for directory in (ROOT, SAW):
+            for name in ("apple-touch-icon.png", "apple-touch-icon-precomposed.png", "apple-touch-icon-180x180.png"):
+                self.assertEqual((directory / name).read_bytes(), crest)
+            ico = (directory / "favicon.ico").read_bytes()
+            for size in (16, 32, 48):
+                self.assertIn((icons / f"favicon-{size}.png").read_bytes(), ico)
+
     def test_bookmark_identity(self):
         names = {"": "SAE", "saw": "saw", "saww": "saww", "sawww": "sawww",
                  "saw/food": "伊寿", "sou": "颯", "yu": "遊", "doww/app": "DOWW",
