@@ -105,15 +105,24 @@ def publisher():
     return {"@type": "Organization", "@id": CANONICAL + "#organization", "name": "saw", "url": CANONICAL}
 
 
+def sense_icons(key):
+    directory = {"saww": "/assets/apps/sae", "sawww": "/assets/apps/axiom"}.get(key, f"{BASE}assets/icons/{key}")
+    return (f'<link rel="icon" type="image/svg+xml" sizes="any" href="{directory}/favicon.svg">'
+            f'<link rel="apple-touch-icon" sizes="180x180" href="{directory}/apple-touch-icon.png">')
+
+
 def saw_icons(path):
     if path.startswith("food/"):
-        return f'<link rel="icon" href="{BASE}assets/favicon.png" type="image/png">'
+        return sense_icons("food")
     return icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96))
 
 
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
     canon = CANONICAL + path
     full = title if title.startswith(("saw", "伊寿")) else f"{title} | saw"
+    label = {"": "saw", "food/": "伊寿", "products/yadom/": "ヤードム", "products/perfume/": "香水"}.get(path, title.split(" | ")[0])
+    if path.startswith(("products/yadom/", "products/perfume/")) and path.count("/") == 3:
+        label = re.sub(r"^(Yadom Premium|Perfume) ", "", label)
     # Safari also crops the link preview to a square in the share sheet.
     image_size = ""
     if not og_image:
@@ -127,7 +136,9 @@ def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noind
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{e(full)}</title>
+<title>{e(label)}</title>
+<meta name="apple-mobile-web-app-title" content="{e(label)}">
+<meta name="application-name" content="{e(label)}">
 <meta name="description" content="{e(desc)}">
 {robots}
 <link rel="canonical" href="{e(canon)}">
@@ -1290,9 +1301,7 @@ def sense_share(key, title, description, canonical):
         return ""
     directory, image = assets[key]
     base = f"/assets/apps/{directory}/"
-    return f"""<link rel="icon" type="image/svg+xml" sizes="any" href="{base}favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="{base}apple-touch-icon.png">
-<meta property="og:type" content="website">
+    return f"""<meta property="og:type" content="website">
 <meta property="og:url" content="{e(canonical)}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
@@ -1389,7 +1398,10 @@ def build_brand_roots():
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
+<title>{e(brand["name"])}</title>
+<meta name="apple-mobile-web-app-title" content="{e(brand["name"])}">
+<meta name="application-name" content="{e(brand["name"])}">
+{sense_icons(key)}
 {structured_data([metadata])}
 <meta name="description" content="{e(brand["intro"])}">
 {robots}

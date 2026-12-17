@@ -395,11 +395,30 @@ class SawPreview(unittest.TestCase):
             self.assertIn('rel="apple-touch-icon"', html)
             self.check_png_size(ROOT / f"assets/apps/{mark}.png", "1200x630")
 
+    def test_bookmark_identity(self):
+        names = {"": "SAE", "saw": "saw", "saww": "saww", "sawww": "sawww",
+                 "saw/food": "伊寿", "sou": "颯", "yu": "遊", "doww/app": "DOWW",
+                 "saw/products/yadom/13": "13 SLEEP", "saw/products/perfume/01": "01 NIGHT"}
+        for lang in ("", "en/"):
+            for path, name in (("axiom-vision", "SAV"), ("daww", "DAWW"), ("doww", "DOWW"), ("download", "SAE")):
+                names[lang + path] = name
+        for path, name in names.items():
+            with self.subTest(path=path):
+                page = ROOT / path / "index.html"
+                head = page.read_text().split("</head>")[0]
+                self.assertIn(f"<title>{name}</title>", head)
+                for tag in ("apple-mobile-web-app-title", "application-name"):
+                    self.assertIn(f'name="{tag}" content="{name}"', head)
+                icons = re.findall(r'<link rel="apple-touch-icon"[^>]*href="([^"]+)"', head)
+                self.assertEqual(len(icons), 1)
+                icon = icons[0]
+                self.check_png_size((ROOT if icon.startswith("/") else page.parent) / icon.lstrip("/"), "180x180")
+
     def test_browser_icons(self):
         sets = (
             ("saw", "saw/assets/icons", "saw.webmanifest", ("saw", "saw/products/yadom/13", "saw/products/perfume/01")),
             ("DAWW", "assets/apps/daww", "site.webmanifest", ("daww", "en/daww")),
-            ("AXIOM VISION", "assets/apps/axiom", "site.webmanifest", ("axiom-vision", "en/axiom-vision")),
+            ("SAV", "assets/apps/axiom", "site.webmanifest", ("axiom-vision", "en/axiom-vision")),
         )
         for name, directory, manifest, pages in sets:
             folder = ROOT / directory

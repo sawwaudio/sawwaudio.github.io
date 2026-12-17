@@ -175,10 +175,12 @@ def axv_screens(t, wh):
 
 def app_identity(head, key, name):
     # The shared template belongs to SAE. Bookmarks must identify this app instead.
+    label = "SAV" if key == "axv" else "DAWW"
+    head = head.replace('name="application-name" content="SAE"', f'name="application-name" content="{label}"')
     directory = "/assets/apps/" + ("axiom" if key == "axv" else "daww")
     head = re.sub(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>', '', head)
     head = re.sub(r'<meta name="apple-mobile-web-app-title"[^>]*>',
-                  icon_links(directory) + f'<meta name="apple-mobile-web-app-title" content="{e(name)}">', head)
+                  icon_links(directory) + f'<meta name="apple-mobile-web-app-title" content="{label}">', head)
     head = re.sub(r'<meta property="og:site_name"[^>]*>',
                   f'<meta property="og:site_name" content="{e(name)}">', head)
     return head
@@ -205,7 +207,7 @@ def page(lang, key, slug):
                       f'<meta property="og:image" content="{SITE}assets/apps/daww/share-d.png">', head)
         head = re.sub(r'<meta property="og:image:alt"[^>]*>',
                       '<meta property="og:image:alt" content="DAWW">', head)
-    head = re.sub(r'<title>.*?</title>', '<title>' + e(t['title']) + '</title>', head, count=1, flags=re.S)
+    head = re.sub(r'<title>.*?</title>', '<title>' + ('SAV' if key == 'axv' else 'DAWW') + '</title>', head, count=1, flags=re.S)
     for name in ('description',):
         head = re.sub(r'<meta name="%s" content="[^"]*">' % name, '<meta name="%s" content="%s">' % (name, e(t['desc'])), head, count=1)
     head = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % (SITE + path.lstrip('/')), head, count=1)

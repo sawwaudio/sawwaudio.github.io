@@ -53,7 +53,8 @@ def page(ja):
     return protect(f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c0d0f">
-<title>DOWW — {title} | saww</title><meta name="description" content="{desc}">
+<title>DOWW</title><meta name="apple-mobile-web-app-title" content="DOWW"><meta name="application-name" content="DOWW">
+<link rel="apple-touch-icon" sizes="180x180" href="/doww/app/icon-180.png"><meta name="description" content="{desc}">
 <link rel="canonical" href="{name}{path}"><link rel="alternate" hreflang="ja" href="{name}/doww/"><link rel="alternate" hreflang="en" href="{name}/en/doww/">
 <meta property="og:title" content="DOWW — {title}"><meta property="og:image" content="{name}{base}share.png"><meta property="og:description" content="{desc}"><meta property="og:url" content="{name}{path}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{base}favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="{asset('doww.css')}">

@@ -144,7 +144,7 @@ def head(t,title,desc,path,ja,en,ld):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{e(title)}</title>
+<title>SAE</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{path.lstrip('/')}">
 <link rel="alternate" hreflang="ja" href="{SITE}{ja.lstrip('/')}"><link rel="alternate" hreflang="en" href="{SITE}{en.lstrip('/')}"><link rel="alternate" hreflang="x-default" href="{SITE}{ja.lstrip('/')}">
@@ -153,7 +153,7 @@ def head(t,title,desc,path,ja,en,ld):
 <meta property="og:type" content="website"><meta property="og:site_name" content="saww audio ecosystem"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}{path.lstrip('/')}"><meta property="og:image" content="{SITE}assets/apps/sae/share-sae.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="saww audio ecosystem"><meta property="og:locale" content="{'ja_JP' if t['lang']=='ja' else 'en_US'}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="/assets/icon-site-small.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-site-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=site"><meta name="apple-mobile-web-app-title" content="{'SAWW 公式サイト' if t['lang']=='ja' else 'SAWW site'}">
+<link rel="icon" type="image/svg+xml" href="/assets/apps/sae/favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apps/sae/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="SAE"><meta name="application-name" content="SAE">
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=3">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
