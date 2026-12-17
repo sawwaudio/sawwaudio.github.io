@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-/mnrg3QxJ4/mugKqW2QfdSKJcSsEviZ+Vexa7+M96gA=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-cCHFx2fqaX8Ut1FdRdd+qYha/efcJUKllQkUPL1+jXU=' 'sha256-EPaY44dZIFHare1DDvaRROBInomnqSzNmKMi0eg9f6c='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-f0gEpMwOhaxyfDuRdfOZf8vlZFaKNcmbG+YYA9Vx7YI=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-cCHFx2fqaX8Ut1FdRdd+qYha/efcJUKllQkUPL1+jXU=' 'sha256-EPaY44dZIFHare1DDvaRROBInomnqSzNmKMi0eg9f6c='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
 <script>
 window.addEventListener('error',function(e){
  const go=document.getElementById('go')
@@ -1008,7 +1008,7 @@ header{padding-bottom:6px}
    <div id="pads" aria-label="ミドルの演奏鍵盤"></div>
    <div id="macros"></div>
   </div>
-  <div class="statusline"><span id="stageMsg">「低音」で質感を選び、BREAK で次の展開へ。SET は8部を通して演奏します。</span><button id="addApp" hidden data-app="f699dcf53da95cb8b4ce7b4ead651ae692ae84904caabb2d24bf498c0ce5e019">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
+  <div class="statusline"><span id="stageMsg">「低音」で質感を選び、BREAK で次の展開へ。SET は8部を通して演奏します。</span><button id="addApp" hidden data-app="3c2f9dde3b75c43d029cbcb21a2e29b87cd441554f893107c72f907f61bdce16">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
  </div>
  <dialog id="stageModal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="modalX" aria-label="閉じる">×</button></div><div id="modalBody"></div></dialog>
 </main>
@@ -1501,7 +1501,7 @@ function dowwRecorded(x,sr,size,real){
  const mode=x.motion||0,depth=dowwLimit(x.depth,0,12,7)/12
  const glide=Math.min(size*.78,sr*(.12+.0016*dowwLimit(x.tail,0,100,18)))
  const smart=x.probe===1&&x.phase==='lock'
- const ref=frequency(x.key),flex=x.down===recordings[x.drum].down
+ const ref=frequency(x.key),flex=smart&&(x.down??1)===(recordings[x.drum]||recordings[0]).down
  const native=smart?dowwProbe(drum,speed,ref,flex,true):{start:0,rate:speed}
  const input=smart&&user?dowwProbe(real,speed,ref,false,true):null
  const support=smart&&user?new Float32Array(size):null
@@ -1520,7 +1520,7 @@ function dowwRecorded(x,sr,size,real){
  dowwLowPass(low,sr,dowwLimit(x.focus,45,240,110))
  if(x.drum>=3||x.down>1||x.extract===1||smart)dowwRumble(low,sr)
  if(support){
-  dowwLowPass(support,sr,x.focus);dowwRumble(support,sr)
+  dowwLowPass(support,sr,dowwLimit(x.focus,45,240,110));dowwRumble(support,sr)
   const d=dowwAlign(low,support,sr,sr*.059,Math.min(Math.round(sr/ref),Math.floor(size*.15)))
   for(let i=0;i<size;i++)low[i]+=support[i+d]||0
  }
@@ -1581,7 +1581,7 @@ function dowwFusion(x,sr,b,base,real){
  const count=base.length,span=Math.ceil(.023*sr)
  const attack=new Float32Array(count),low=new Float32Array(count+span)
  const shell=dowwHit(x.skin-1),source=dowwHit(x.drum,pulse.take)
- const info=recordings[x.drum],root=frequency(x.key)
+ const info=recordings[x.drum]||recordings[0],root=frequency(x.key)
  const user=real?.length?dowwLimit(x.personal,0,80,70)*.01:0
  const down=dowwLimit(x.down,1,6,info.down)
  const shift=2**-down,nominal=(info.pitches?.[pulse.take]||info.hz)*2**-info.down
