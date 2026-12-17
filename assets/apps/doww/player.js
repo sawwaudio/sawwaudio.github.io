@@ -14,9 +14,55 @@
  const media=[main,...cuts.map(c=>c.a)]
  const comparison=cuts.find(c=>c.btn.dataset.clip==='low-extraction-ab').a
  const six=cuts.find(c=>c.btn.dataset.clip==='six-lines').a
+ const movie=one('#movie'),watch=one('#watch'),picture=one('.filmimage'),movieStatus=one('#movieStatus')
+ const narrow=matchMedia('(max-width:620px)')
+ // FLAC owns the clock. The inline edits contain no audio stream.
+ let following=false,playID=0
+ function alignMovie(force=false){
+  if(!movie.readyState||movie.seeking)return
+  const d=six.currentTime-movie.currentTime
+  if(force||Math.abs(d)>.14)movie.currentTime=six.currentTime
+  else if(following)movie.playbackRate=1+Math.max(-.04,Math.min(.04,d*.7))
+ }
+ function followMovie(){
+  const src=narrow.matches?movie.dataset.tall:movie.dataset.wide
+  if(movie.getAttribute('src')!==src||movie.error){
+   picture.classList.remove('ready')
+   movie.src=src
+  }
+  const id=++playID
+  following=true
+  movie.muted=true
+  movieStatus.textContent=''
+  movie.play().catch(e=>{
+   if(id!==playID||e.name==='AbortError')return
+   following=false
+   picture.classList.remove('ready')
+   movieStatus.textContent=tr('動画を読み込めません。音声だけで再生します。','Video unavailable. Playing the audio only.')
+  })
+ }
+ movie.onplaying=()=>{
+  if(!following){movie.pause();return}
+  alignMovie()
+  picture.classList.add('ready')
+ }
+ six.onseeking=()=>alignMovie(true)
+ six.onplaying=()=>{if(movie.paused&&following)followMovie();else alignMovie()}
+ six.onwaiting=()=>{if(following&&movie.readyState>=2)movie.pause()}
+ six.addEventListener('pause',()=>{
+  following=false;playID++;movie.pause()
+  movieStatus.textContent=''
+  if(!six.currentTime||six.ended)picture.classList.remove('ready')
+ })
+ narrow.addEventListener('change',()=>{
+  if(!six.paused)followMovie()
+  else picture.classList.remove('ready')
+ })
+ watch.onclick=()=>play(six)
  const steps=all('[data-six]'),sixNow=one('#sixNow'),intro=sixNow.textContent
  let currentStep=-2
  function showStep(){
+  if(following)alignMovie()
   const n=six.paused&&six.currentTime===0?-1:Math.min(steps.length-1,Math.floor(six.currentTime/4))
   if(currentStep===n)return
   currentStep=n
@@ -117,11 +163,19 @@
    if(a.readyState>0)a.currentTime=at
    else a.onloadedmetadata=()=>{a.currentTime=at;a.onloadedmetadata=null}
   }
-  a.play().catch(e=>showError(e,a))
+  if(a===six)followMovie()
+  a.play().catch(e=>{
+   if(a===six&&e.name!=='AbortError'){following=false;movie.pause();movieStatus.textContent=tr('音声を再生できません。','Audio playback failed.')}
+   showError(e,a)
+  })
  }
  for(const a of media){
   const sync=()=>{
    const on=!a.paused
+   if(a===six){
+    state(watch,on,on?tr('一時停止','Pause'):tr('動画を再生','Play film'))
+    one('time',watch).textContent=time(Math.ceil(16-six.currentTime))
+   }
    if(a===main)for(const b of all('[data-main]'))state(b,on,on?tr('一時停止','Pause'):tr('曲を聴く','Play track'))
    else{const c=cuts.find(c=>c.a===a);state(c.btn,on,one('h3',c.el).textContent+' '+(on?tr('一時停止','Pause'):tr('再生','Play')))}
    refresh()

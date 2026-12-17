@@ -145,3 +145,64 @@ html[lang=en] .ignite svg{width:16px}
 .cues button[aria-current=true]{color:var(--gold2);border-color:var(--gold);background:#2a1e1b}
 @media(max-width:740px){.cues{grid-template-columns:repeat(2,1fr)}.cues button{padding:10px 8px;font-size:14px}.cues small{margin-right:7px;font-size:11px}}
 @media(max-width:365px){.cues small{display:block;margin:0 0 4px}}
+
+/* Scene C. The inline edit follows the original FLAC player. */
+.watchlink{display:inline-flex;align-items:center;gap:11px;color:var(--gold2);min-height:46px;font-size:15px;font-weight:650;margin:0 0 10px}
+.watchlink b{color:var(--dim);font:13px var(--mono)}
+.watchlink .mark{height:12px;width:11px}
+.maincopy .calls{margin-bottom:6px}
+.filmgrid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);column-gap:4%;align-items:center}
+.filmintro{grid-column:2;grid-row:1;align-self:end}
+#six .filmintro h2{font-size:clamp(26px,2.6vw,38px);text-wrap:balance}
+.filmintro p{margin:14px 0 0;font-size:16px;line-height:1.8}
+.filmstage{grid-column:1;grid-row:1/3;scroll-margin-top:82px}
+.filmimage{width:100%;aspect-ratio:16/9;position:relative;border-radius:16px;overflow:hidden;outline:1px solid var(--line2);background:#090a0b}
+.filmimage :is(video,img,button,picture){position:absolute;inset:0;width:100%;height:100%;display:block}
+.filmimage :is(video,img){object-fit:contain}
+.filmimage video{opacity:0;pointer-events:none}
+.filmimage.ready video{opacity:1}
+.filmimage.ready picture{visibility:hidden}
+#watch{display:flex;align-items:center;justify-content:center;isolation:isolate;gap:10px;font-size:15px;font-weight:700;color:var(--ink);background:#06050826}
+#watch:before{content:'';position:absolute;z-index:-1;background:#111215f5;border:1px solid #ffffff61;border-radius:40px;width:193px;height:55px;box-shadow:0 5px 20px #0008}
+#watch:focus-visible{outline:3px solid var(--gold2);outline-offset:-4px}
+#watch .mark{color:var(--gold)}
+#watch time{font-size:12px}
+#watch.playing:not(:focus-visible){opacity:0}
+@media(hover:hover){#watch:hover:before{border-color:var(--gold)}}
+#movieStatus:not(:empty){font-size:14px;color:var(--gold2);padding-top:8px}
+.filmpanel{grid-column:2;align-self:start}
+.filmpanel .cut:first-of-type{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;padding:16px 0}
+.filmpanel .cut div{grid-column:2/4}
+.filmpanel .cut canvas{height:28px;grid-column:2}
+.filmpanel .cut h3{font-size:18px;margin:0}
+.filmpanel .cut p{font-size:14px;line-height:1.6}
+.filmpanel .cues{grid-template-columns:repeat(2,1fr);margin:0}
+.filmpanel .cues button{font-size:14px;padding:8px 11px;min-height:46px}
+.filmpanel .cues small{font-size:12px;margin-right:8px}
+.filmfiles,.filmfiles div,.filmfiles a{display:flex;align-items:center;flex-wrap:wrap}
+.filmfiles{justify-content:space-between;margin:19px 0 0;column-gap:18px}
+.filmfiles div{gap:0 22px}
+.filmfiles a{font-size:15px;min-height:44px;color:var(--gold2)}
+.filmfiles span{font:12px var(--mono);letter-spacing:.05em;color:var(--dim)}
+#six .moviecredit{margin:0 0 25px;color:var(--dim);font-size:13px;line-height:1.7;max-width:none}
+@media(max-width:1020px){
+ .filmgrid{display:block;max-width:760px;margin:auto}
+ .filmintro{margin-bottom:24px}
+ .filmpanel .cues{grid-template-columns:repeat(4,1fr)}
+ .filmpanel .cues button{text-align:center}
+ .filmpanel .cut:first-of-type{border:0;margin:0;padding:15px 0}
+ .filmfiles{margin:25px auto 6px;max-width:760px}
+ #six .moviecredit{max-width:760px;margin-inline:auto}
+}
+@media(max-width:620px){
+ .filmimage{aspect-ratio:9/16;width:min(100%,max(205px,calc(56.25svh - 151px)));margin:auto;border-radius:12px}
+ .filmpanel .cues{gap:5px}
+ .filmpanel .cues small{display:block;margin:0 0 4px}
+ .filmpanel .cues button{font-size:12px;padding:7px 0}
+ .filmfiles div{gap:0 17px}
+ .filmfiles a{font-size:14px}
+ #watch:before{width:min(90%,178px);height:48px}
+ #watch{font-size:14px}
+ .filmstage{scroll-margin-top:-10px}
+ .filmintro{margin-bottom:19px}
+}

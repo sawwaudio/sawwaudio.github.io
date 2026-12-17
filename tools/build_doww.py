@@ -20,7 +20,7 @@ def page(ja):
     path = t('/doww/', '/en/doww/')
     alt = t('/en/doww/', '/doww/')
     title = t('四つ打ちの低音楽器','A four-on-the-floor instrument')
-    desc = t('太鼓、弦、生き物の声。実録音からキックとベースを作り、同じテンポのままグルーヴを変える。','Turn recorded drums, strings and animal calls into kick and bass. Change the groove without changing the tempo.')
+    desc = t('太鼓や弦、生き物の実録音から作るキック、ベース2本、ミドル3本。テンポを保ったまま、6本を出し入れして演奏できます。','Shape recorded drums, strings and animal calls into one kick, two bass lines and three mid parts. Bring each part in and out without changing the tempo.')
     song = t('潮の目','Tidal Seam')
     play = t('再生','Play')
     launch = t('DOWWを開く','Open DOWW')
@@ -69,6 +69,7 @@ def page(ja):
 <div class="mast">
 <div class="maincopy"><h1><img src="{base}wordmark.svg" width="480" height="104" alt="DOWW"><span>{title}{t('。','')}</span></h1>
 <p>{desc}</p><div class="calls">{start}<button class="hear" data-main><i class="mark"></i><span>{t('曲を聴く','Play track')}</span></button></div>
+<a class="watchlink" href="#film"><i class="mark" aria-hidden="true"></i>{t('6本を重ねる演奏を見る','Watch the six parts come in')} <b>0:16</b></a>
 <small>{t('登録不要　·　ブラウザーで演奏　·　FLAC書き出し','No sign-up　·　Play in your browser　·　FLAC export')}</small></div>
 <figure class="knot"><canvas width="920" height="920" id="art" aria-label="{t('曲の低音、中音、高音で変わる立体の結び目','A torus knot driven by three frequency bands')}"></canvas>
 <figcaption><a href="#vision">AXIOM VISION</a>　/　TORUS KNOT</figcaption>
@@ -89,10 +90,22 @@ def page(ja):
 <div class="marks"><button data-jump="16">0:16　{t('雷雨とキック','Thunder and kick')} ▶</button><button data-jump="32">0:32　{t('四つ打ち','Four on the floor')} ▶</button></div></div>
 <div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>{t('ループ再生','Play loop')}</span></button><span>04 BARS　/　120 BPM</span></div>{lanes}<small role="status" id="mixstatus">{t('各段をタップしてオン・オフ','Tap a row to turn a part on or off')}</small></div></div></section>
 <section id="sounds"><div class="wrap">
-<div id="six"><b class="cap">02　/　SCENE C　　 120 BPM</b>
+<div id="six"><div class="filmgrid">
+<div class="filmintro"><b class="cap">02　/　SCENE C　　 120 BPM</b>
 <h2>{t('キック1本、ベース2本、ミドル3本。','One kick, two bass lines, three mid parts.')}</h2>
-<p>{t('チェロの合間にオルガンが答え、ムビラが裏から刻みます。最後に、弓で弾いたビブラフォンが短い音の隙間をつなぎます。','The organ answers the cello, then the mbira fills the gaps. A bowed vibraphone holds a note across the shorter hits.')}</p>
-{six}<div class="cues">{steps}</div>{matched}
+<p>{t('チェロの合間にオルガンが答え、ムビラが刻みを加えます。最後に、弓で弾いたビブラフォンの長い音が重なります。','The organ answers the cello. The mbira adds a pulse, then the bowed vibraphone holds a note across the shorter hits.')}</p></div>
+<figure class="filmstage" id="film">
+<div class="filmimage">
+<picture><source media="(max-width: 620px)" srcset="{asset('scene-c-portrait.webp')}"><img src="{asset('scene-c-landscape.webp')}" width="1280" height="720" alt="" loading="lazy"></picture>
+<video id="movie" preload="none" muted playsinline disablepictureinpicture aria-hidden="true" data-wide="{asset('scene-c-landscape-inline.mp4')}" data-tall="{asset('scene-c-portrait-inline.mp4')}"></video>
+<button type="button" id="watch" aria-label="{t('シーンCの演奏動画を再生','Play scene C video')}"><i class="mark"></i><span>{t('動画を再生','Play film')}</span><time>0:16</time></button>
+</div>
+<figcaption id="movieStatus" role="status"></figcaption></figure>
+<div class="filmpanel">{six}<div class="cues">{steps}</div></div>
+</div>
+<div class="filmfiles"><span>AXIOM VISION　/　TORUS KNOT</span><div><a href="{base}scene-c-landscape.mp4" download>{t('横動画','Landscape')}　16:9 ↓</a><a href="{base}scene-c-portrait.mp4" download>{t('縦動画','Portrait')}　9:16 ↓</a></div></div>
+<p class="moviecredit">{t('保存用動画はフルHD、音声はFLACです。動画の音が出ない場合はこのページの再生ボタンでお聴きください。','Full HD downloads contain FLAC audio. If your player is silent, play the film on this page.')}</p>
+{matched}
 <p>{t('LIVEのシーンCで、BASS 2、MID 2、MID 3の順にタップすると、同じ重ね方を試せます。','Try it in LIVE. Select scene C and tap BASS 2, MID 2 and MID 3 in that order.')}</p>
 <div class="downloads"><a class="out" download href="{base}six-lines.flac">{t('6本の演奏','Six parts')}　FLAC ↓</a><a class="out" download href="{base}six-lines-ab.flac">{t('音量をそろえた比較','Matched A/B')}　FLAC ↓</a></div></div>
 <div id="compare"><b class="cap">A/B　　 120 BPM</b>
