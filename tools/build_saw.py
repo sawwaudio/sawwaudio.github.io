@@ -117,6 +117,12 @@ def build_bookmark_fallbacks():
     icons = OUT / "assets/icons"
     crest = (icons / "apple-touch-icon.png").read_bytes()
     (icons / "kamon-180.png").write_bytes(crest)
+    # Older SAE landing pages advertised these origin-wide icon URLs.
+    # Keep the dedicated SAE app icons and visible wordmark separate.
+    for legacy, current in (("favicon-site-32.png", "favicon-32.png"),
+                            ("icon-site-small.svg", "favicon.svg"),
+                            ("icon-site-512.png", "icon-512.png")):
+        (ROOT / "assets" / legacy).write_bytes((icons / current).read_bytes())
     sizes = (16, 32, 48)
     images = [(icons / f"favicon-{size}.png").read_bytes() for size in sizes]
     header = struct.pack("<HHH", 0, 1, len(images))
