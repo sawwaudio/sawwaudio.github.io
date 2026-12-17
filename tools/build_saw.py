@@ -332,10 +332,12 @@ def product_gallery(images, sizes, name, series="saw"):
 </div>"""
 
 
-def visual(p, big=False):
+def visual(p, big=False, *, guide=False):
     im = img_of(p)
     if im:
-        if big:
+        if guide:
+            sizes = "(min-width: 1200px) 350px, (min-width: 960px) 28vw, (min-width: 720px) 38vw, 34vw"
+        elif big:
             sizes = "(min-width: 1200px) 532px, (min-width: 900px) 45vw, calc(100vw - 48px)"
         else:
             desktop = "180px" if p["category"] == "yadom" else "275px"
@@ -398,11 +400,11 @@ def scent_explorer():
         mixes = [mix for mix in S["mixes"] if key in mix["pairs"]]
         mix_links = "".join(f'<a href="/saww/#{e(mix["id"])}">この香りに合わせたMix · {e(mix["title"])}</a>' for mix in mixes)
         panels.append(f"""<article class="scent-panel" id="scent-{key}">
-<div class="scent-art">{visual(product)}</div>
+<div class="scent-art">{visual(product, guide=True)}</div>
 <div class="scent-copy">
-<p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
+<header class="scent-heading"><p class="scent-series">{e(product["series"])} {e(product["sku"])}</p>
 <h3>{e(name)}</h3>
-<p class="scent-theme">{e(product["themeJa"])}</p>
+<p class="scent-theme">{e(product["themeJa"])}</p></header>
 {f'<p>{e(product["description"])}</p>' if product["verified"]["ingredients"] else ""}
 <p class="scent-scene">{e(product["scene"])}</p>
 <div class="scent-action"><span class="scent-price">{yen(product["price"])}</span>
@@ -414,7 +416,7 @@ def scent_explorer():
         tabs.append(f"""<button type="button" role="tab" id="pick-{key}" aria-controls="scent-{key}" aria-selected="{str(index == 0).lower()}" tabindex="{0 if index == 0 else -1}" aria-label="{label}">
 <span class="scent-swatch" style="--scent-color:{e(product["colorHex"])}" aria-hidden="true"></span><span><small>{e(product["sku"])}</small><strong>{e(name)}</strong></span></button>""")
     return f"""<section class="sec scent-section" id="explore" aria-labelledby="explore-title"><div class="wrap">
-<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">香りを選ぶ</h2><p class="lead">使う場面から、ヤードムと香水を見比べる。</p></div><a class="more" href="{BASE}products/">商品一覧</a></div>
+<div class="sec-hd"><div><span class="kicker">Scent Guide</span><h2 class="h-ja" id="explore-title">香りを選ぶ</h2><p class="lead">番号を選んで、香りを見比べる。</p></div><a class="more" href="{BASE}products/">商品一覧</a></div>
 <div class="scent-explorer" data-scent-explorer>
 <div class="scent-tabs" role="tablist" aria-label="香りを切り替える" hidden>{"".join(tabs)}</div>
 <div class="scent-panels">{"".join(panels)}</div>
@@ -560,11 +562,11 @@ def build_home():
 
 <section class="sec" id="business"><div class="wrap">
 <h2 class="h2">香りの仕事を相談する</h2>
-<div class="grid g3" style="margin-top:20px">
-<a class="card" id="space" href="{BASE}space/"><div class="body"><span class="nm">SCENT FOR SPACE</span><span class="th">イベント・クラブ・サロン・個人宅の香り</span></div></a>
-<a class="card" href="{BASE}business/"><div class="body"><span class="nm">WHOLESALE / OEM</span><span class="th">商品の取り扱い・オリジナル製品の相談</span></div></a>
-<a class="card" href="{BASE}business/collaboration/"><div class="body"><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域と</span></div></a>
-</div>
+<nav class="scent-services" aria-label="香りの仕事">
+<a id="space" href="{BASE}space/"><span lang="en">SCENT FOR SPACE</span><strong>店舗・イベント・自宅の香り</strong></a>
+<a href="{BASE}business/"><span lang="en">WHOLESALE / OEM</span><strong>商品の仕入れ・オリジナル製品の開発</strong></a>
+<a href="{BASE}business/collaboration/"><span lang="en">COLLABORATION</span><strong>アーティスト・ブランド・地域との協働</strong></a>
+</nav>
 <div class="links"><a id="philosophy" href="{BASE}about/">sawについて</a><a id="research" href="{BASE}research/">植物研究</a><a id="sound" href="/saww/#mixes">香りと音の制作事例</a></div>
 </div></section>
 
