@@ -139,7 +139,10 @@ def build_bookmark_fallbacks():
 def saw_icons(path):
     if path.startswith("food/"):
         return sense_icons("food")
-    return icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96), touch="kamon-180.png")
+    # WebKit ranks larger touch icons first, with precomposed winning ties.
+    crest = versioned(f"{BASE}assets/icons/icon-512.png")
+    return (f'<link rel="apple-touch-icon-precomposed" type="image/png" sizes="512x512" href="{crest}">\n'
+            + icon_links(f"{BASE}assets/icons", "saw.webmanifest", (16, 32, 48, 96), touch="kamon-180.png"))
 
 
 def head(title, desc, path, og_type="website", jsonld=None, og_image=None, noindex=False, og_alt="saw | 植物は使える"):
