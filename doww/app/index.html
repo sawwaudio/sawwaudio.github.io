@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-f0gEpMwOhaxyfDuRdfOZf8vlZFaKNcmbG+YYA9Vx7YI=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-cCHFx2fqaX8Ut1FdRdd+qYha/efcJUKllQkUPL1+jXU=' 'sha256-EPaY44dZIFHare1DDvaRROBInomnqSzNmKMi0eg9f6c='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-DiWsMRg6whY4YXqsMkNvyCD+Ys5QTzf+mJMcgya3oKc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-f0gEpMwOhaxyfDuRdfOZf8vlZFaKNcmbG+YYA9Vx7YI=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-EgSDKtw+gLB1ADv6EKNjN6SisNZz4yS76SZUx9ZBca8=' 'sha256-8YerPn60z79rc66SVekjxiXlJhMzMuyCfr9F5axOQ9I='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
 <script>
 window.addEventListener('error',function(e){
  const go=document.getElementById('go')
@@ -819,56 +819,21 @@ header{padding-bottom:6px}
  #stage #texOpen{padding:0 4px}
 }
 
+#stage .audioShelf :is(#texOpen,#mxOpen){min-height:44px}
+@media(min-width:370px) and (max-width:740px){
+ #stage .audioShelf :is(#texOpen,#mxOpen){flex:1;max-width:172px}
+}
 #stage .wordmark .logo{display:block;width:168px;height:auto;flex-shrink:1}
 #stage #audioHelp summary b{display:none}
-#stage #breakOpen{background:#302825;color:#ffa178;border-color:#735044;min-height:36px;font:700 13px var(--mono);letter-spacing:.07em}
-#stage #breakOpen[aria-expanded=true],#stage #breakOpen.queued{border-color:var(--fire);color:#ff956d;background:#432d26}
-#stage #breakOpen.active,#stage #breakFire{background:var(--fire);color:#191612;border-color:#ff9b73;font-weight:700}
-#stage #breakDesk{border-radius:11px;border:1px solid #694e42;background:linear-gradient(120deg,#312925,#25282b);margin:4px 0 9px;padding:10px;display:grid;grid-template-columns:1.1fr 1fr;gap:10px 18px;align-items:center}
-#stage #breakDesk[hidden]{display:none}
-#stage #breakGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-#stage #breakGrid button{font-size:14px;min-height:44px;padding:0 2px}
-#stage #breakGrid .on{border-color:#ff9c79;background:#553325;color:#ffad87}
-#stage #breakGrid .on:disabled{opacity:1}
-#stage .breakGo,#stage .breakInfo{display:flex;align-items:center;gap:9px}
-#stage .breakGo label{display:flex;align-items:center;min-width:0;gap:5px;color:#eadcd4;font-size:12px;white-space:nowrap;letter-spacing:0}
-#stage .breakGo label:nth-child(2){flex:1}
-#stage .breakGo select{min-width:0;min-height:44px;flex:1;background:#191d1e;font-size:14px;padding:0 6px}
-#stage #breakFire{min-height:44px;min-width:92px;font-size:14px}
-#stage #breakTo{width:100%;text-overflow:ellipsis}
-#stage .breakInfo{grid-column:1/-1;justify-content:space-between;font-size:13px;color:#ddd2cb}
-#stage #breakStatus{color:#ffad86;font-variant-numeric:tabular-nums}
-@media(max-width:1030px){
- #stage #breakDesk{display:block}
- #stage .breakGo,#stage .breakInfo{margin-top:7px}
- #stage .breakGo label:first-child{flex:1}
-}
 @media(max-width:740px){
  #stage .wordmark .logo{width:120px}
- #stage #breakOpen{padding:0 7px;letter-spacing:.02em;font-size:12px}
  #stage #audioHelp summary b{display:inline;font-weight:500}
  #stage #audioHelp summary span{display:none}
- #stage #breakDesk{padding:7px}
- #stage #breakGrid{gap:4px}
- #stage #breakGrid button{font-size:13px;min-height:40px}
- #stage .breakGo label{gap:3px;font-size:11px}
- #stage .breakGo label:first-child{flex:.8}
- #stage .breakGo{gap:5px}
- #stage .breakGo select{padding:0 2px;font-size:13px}
- #stage #breakFire{min-width:76px;padding:0 4px;font-size:13px}
- #stage .breakInfo{display:block;font-size:12px}
- #stage #breakStatus{display:block;margin-top:4px}
- #stage.focus.breakView .mixHead .tonePick{display:none}
- #stage.focus.breakView .mixHead .ch{min-height:55px}
- #stage.focus.breakView #pads button{min-height:54px}
 }
 @media(max-width:385px){
  #stage .wordmark .logo{width:106px}
- #stage #breakOpen{font-size:11px;padding:0 6px}
  #stage #texOpen{gap:4px}
  #stage #mxOpen{padding-inline:5px;font-size:10px}
- #stage .breakGo label{display:grid;grid-template-columns:100%}
- #stage .breakGo{align-items:end}
 }
 #stage #addApp{margin-left:auto;flex-shrink:0;min-height:37px;font-size:12px;color:var(--mint);background:#1c2928;border-color:#405b53;padding:0 9px}
 #stage #modalBody .logo{width:168px;height:auto;margin:6px 0}
@@ -893,9 +858,6 @@ header{padding-bottom:6px}
  #stage :is(#handover,#probe){padding-inline:7px;gap:6px}
 }
 
-#stage #breakGrid button:nth-child(-n+3){color:#ffb995;border-color:#805642;min-height:44px}
-#stage #breakGrid button:nth-child(-n+3).on{color:#171310;background:#ff935f}
-#stage #breakGrid button[aria-pressed=true]{border-color:#ffaf86}
 #probeRow{align-items:center;margin:10px 0;flex-wrap:wrap}
 #makerProbe.on{background:#82dfc0;color:#142622}
 #probeReadout{font:12px/1.55 var(--mono);color:var(--muted);flex:1;min-width:124px}
@@ -925,7 +887,6 @@ header{padding-bottom:6px}
   </section>
   <button id="phoneStatus" hidden style="width:100%;white-space:normal;margin-bottom:14px;color:#80eacd"></button><div class="audioShelf">
    <button id="texOpen" aria-controls="texPanel" aria-expanded="false"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 8v4m4-8v12m4-15v18m4-14v10m4-8v6m4-5v4"/></svg><span>低音</span><b id="texName">原音</b></button>
-   <button id="breakOpen" aria-controls="breakDesk" aria-expanded="false">BREAK</button>
    <button id="mxOpen" aria-expanded="false" aria-controls="mxPanel"><svg viewBox="0 0 28 22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="14" cy="11" rx="13" ry="5.2" transform="rotate(33 14 11)"/><ellipse cx="14" cy="11" rx="13" ry="5.2" transform="rotate(-33 14 11)"/></g></svg>MATHESIS<i></i><span id="mxToggle">⌄</span></button>
    <span id="signalHint" role="status" hidden></span>
    <details id="audioHelp">
@@ -940,17 +901,6 @@ header{padding-bottom:6px}
     </div>
    </details>
   </div>
-  <section id="breakDesk" aria-label="ブレイクから次の展開へ" hidden>
-   <div id="breakGrid"></div>
-   <div class="breakGo">
-    <label>長さ<select id="breakBars" aria-label="ブレイクの小節数">
-     <option value="1">1小節</option><option value="2" selected>2小節</option><option value="4">4小節</option><option value="8">8小節</option>
-    </select></label>
-    <label>着地<select id="breakTo" aria-label="ブレイク後の展開"></select></label>
-    <button id="breakFire">ブレイク</button>
-   </div>
-   <div class="breakInfo"><span id="breakHint"></span><b id="breakStatus" role="status"></b></div>
-  </section>
   <section id="texPanel" aria-label="キックとベースの質感" hidden>
    <div id="texGrid"></div>
    <div class="texFoot"><span id="texHint"></span><label>質感の深さ<input type="range" min="0" max="100" id="texDepth"><output id="texVal"></output></label></div>
@@ -1008,7 +958,7 @@ header{padding-bottom:6px}
    <div id="pads" aria-label="ミドルの演奏鍵盤"></div>
    <div id="macros"></div>
   </div>
-  <div class="statusline"><span id="stageMsg">「低音」で質感を選び、BREAK で次の展開へ。SET は8部を通して演奏します。</span><button id="addApp" hidden data-app="3c2f9dde3b75c43d029cbcb21a2e29b87cd441554f893107c72f907f61bdce16">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
+  <div class="statusline"><span id="stageMsg">「低音」で質感を選択。再生中に A〜D を押すと次の小節で切り替わります。</span><button id="addApp" hidden data-app="5b8885225cb65b5fcf72488f2cb0dd334b87efda724535386db8d931371a1652">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
  </div>
  <dialog id="stageModal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="modalX" aria-label="閉じる">×</button></div><div id="modalBody"></div></dialog>
 </main>
@@ -4274,243 +4224,6 @@ function setShape(tracks,cue){
  return out
 }
 
-// DOWW live breaks. Re-read the frozen scene, never synthesize new sounds.
-// Each call needs only that scene and the bar index, including for long cues.
-const breakTypes=[
- {id:'space',name:'間',hint:'キックを引き、裏のベースを残す。最後の半拍はミドルの余韻だけ。'},
- {id:'back',name:'裏',hint:'2拍目のキックを手前へ。浮いた拍をベースが受ける。'},
- {id:'relay',name:'先取り',hint:'最後の小節で次のミドル、次のベースの順に入れる。'},
- {id:'cut',name:'抜き',hint:'キックを抜き、ベースとミドルの掛け合いでつなぐ。'},
- {id:'echo',name:'残響',hint:'頭の一打を残し、付点8分の反復を暗く溶かす。'},
- {id:'dive',name:'落下',hint:'四つ打ちの上をベースとミドルが滑らかに沈む。'},
- {id:'rise',name:'上昇',hint:'音程を持ち上げながら、こもった響きを開く。'},
- {id:'roll',name:'連打',hint:'録音の打点を8分、16分、32分へ細かく刻む。'},
- {id:'stop',name:'静止',hint:'テープのように減速し、最後の1拍を空ける。'}
-]
-const breakShape=(()=>{
- const sr=48000
- const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u)
- // A 2-pole high-pass protects against the subsonic shift in falling
- // playback rates. The low-pass precedes upward transposition.
- function filter(x,f,high){
-  const c=Math.tan(Math.PI*f/sr),d=1/(1+Math.SQRT2*c+c*c)
-  const b=high?d:d*c*c,h=high?-2:2,a=2*(c*c-1)*d,e=1-2*Math.SQRT2*c*d
-  let z=0,w=0
-  for(let i=0;i<x.length;i++){
-   const u=b*x[i],v=u+z
-   z=h*u-a*v+w;w=u-e*v;x[i]=v
-  }
-  return x
- }
- function cut(x,y,r,o,t){
-  if(r===0)return
-  const n=x.length,shift=(o*3)%8,delay=Math.round(n*3/16)
-  for(let j=0;j<16;j++){
-   const pos=(j+shift)%8
-   const accent=pos===0||pos===3||pos===6
-   const lev=r===1?(accent?1:.76):(accent?.38:1)
-   const start=Math.round(j*n/16),end=Math.round((j+1)*n/16)
-   for(let i=start;i<end;i++){
-    const u=(o+i/n)/t
-    const v=r===1?x[i]:.86*x[i]+(i>=delay?.34*x[i-delay]:0)
-    y[i]=v*(1-(1-lev)*ease((i-start)/720)*ease((end-i)/720))*(.85+.15*u)
-   }
-  }
- }
- function echo(x,y,r,o,t){
-  const n=x.length,span=Math.round(n*3/16),send=x.slice()
-  // Gate the return after beat one on the kick, after the second beat
-  // on bass, keeping a little of the MID line alive behind its shadows.
-  const gate=r===0?.24:r===1?.49:.70
-  for(let i=0;i<n;i++)send[i]*=ease((gate-i/n)/.045)
-  const warm=filter(send.slice(),[530,710,1700][r],false)
-  const dark=filter(warm.slice(),[130,270,790][r],false)
-  for(let i=0;i<n;i++){
-   const u=(o+i/n)/t
-   let v=send[i]*(1-.30*u)
-   if(i>=span)v+=warm[i-span]*(.68-.15*u)
-   if(i>=2*span)v+=dark[i-2*span]*.48
-   if(i>=3*span)v+=dark[i-3*span]*.32
-   if(i>=4*span)v+=dark[i-4*span]*.22
-   if(i>=5*span)v+=dark[i-5*span]*.12
-   y[i]=v*(r===0?.94-.64*u:.93-.16*u)
-  }
- }
- function sweep(x,y,r,o,t,id){
-  const n=x.length,rise=id==='rise',stop=id==='stop'
-  const src=rise?filter(filter(x.slice(),6200,false),6200,false):x
-  const start=o/t,delta=1/(n*t)
-  let pos=0,z=0,w=0
-  // Integrate the speed instead of multiplying an absolute sample index.
-  // The kick restarts on quarter notes, except on the final tape slowdown.
-  for(let beat=0;beat<4;beat++){
-   const first=Math.round(beat*n/4),last=Math.round((beat+1)*n/4)
-   const locked=!r&&!stop
-   if(locked)pos=first
-   for(let i=first;i<last;i++){
-    const u=start+i*delta,s=ease(u)
-    const k=Math.floor(pos),f=pos-k
-    let v=src[k]+(src[(k+1)%n]-src[k])*f
-    let rate
-    if(stop){
-     // On long breaks save the steep slowdown for the last bar:
-     // otherwise the final complete bar can fall beneath audibility.
-     const brake=.18*s+.82*ease((o+i/n-t+1.07)/.97)
-     rate=1-.97*brake
-     v*=ease((rate-.07)/.35)
-    }else if(rise){
-     rate=r===0?1+.38*s:.88+1.01*s
-    }else{
-     rate=r===0?1-.24*s:1-(r===1?.40:.54)*s
-    }
-    if(locked)v*=ease((i-first)/60)*ease((last-i)/660)*ease((last-pos)/540)
-    // Sweep the opening with two stable one-pole stages. Lowering their
-    // cutoff during a fall keeps the return quiet enough for the downbeat.
-    const bright=rise?s:1-s
-    const a=(r===2?.034:.018)+.74*bright*bright
-    z+=a*(v-z);w+=a*(z-w)
-    y[i]=w
-    pos+=rate
-    if(pos>=n)pos=locked?n-1:pos-n
-   }
-  }
- }
- function roll(x,y,r,o,t){
-  const n=x.length
-  // Use the earliest strong sixteenth as the head of the roll. A
-  // silent or late first step must not turn the roll into a blank bar.
-  let peak=0,head=0
-  for(let j=0;j<16;j++){
-   const first=Math.round(n*j/16),last=Math.round(n*(j+1)/16)
-   let energy=0
-   for(let i=first;i<last;i++)energy+=x[i]*x[i]
-   if(energy>peak*1.16){head=first;peak=energy}
-  }
-  for(let beat=0;beat<4;beat++){
-   const u=(o+beat/4)/t
-   const reps=u<.48?2:u<.75?4:8
-   for(let j=0;j<reps;j++){
-    const first=Math.round(n*(beat+j/reps)/4),last=Math.round(n*(beat+(j+1)/reps)/4)
-    const gain=(j===0?.97:j%2?.54:.73)*(1-.25*u)
-    const wet=r===0?1:r===1?.24+.45*u:.32+.53*u
-    for(let i=first;i<last;i++){
-     const v=x[(i-first+head)%n]*gain*ease((i-first)/78)*ease((last-i)/510)
-     y[i]=v*wet+x[i]*(1-wet)
-    }
-   }
-  }
- }
- // Phrase breaks: shape the parts on their own grid. Never detune a bass
- // note or feed the sub into a delay. The new scene answers before bar one.
- function phrase(x,y,r,o,t,id,p,dest){
-  const n=x.length, last=o===t-1, u=(o+1)/t, quarter=n/4
-  const at=j=>Math.round(n*(j+(j%2)*(p.swing||0)*.0021)/16)
-  const rise=(i,start,duration)=>ease((i-start)/duration)
-  // Taper the end of a beat, not the front of the next transient.
-  const ramp=Math.min(1680,Math.round(n/45))
-  if(r===0){
-   const patterns={
-    space:last?[.88,0,0,0]:u<.5?[1,.78,.96,.83]:[1,.84,.89,0],
-    relay:last?[.94,.8,.64,0]:[1,.83,.94,o%2?.42:.83],
-    back:last?[.90,0,.71,0]:[1,0,.89,o%2?.67:0]
-   }
-   const gains=patterns[id]
-   for(let b=0;b<4;b++){
-    const first=at(4*b),end=at(4*b+4),g=gains[b]*(1-u*.09)
-    for(let i=first;i<end;i++)y[i]=x[i]*g*ease((end-1-i)/ramp)*ease((i-first)/36)
-   }
-   if(id==='back'){
-    // Pick up the *actual* second beat on the swung sixteenth before it.
-    // If the player left that hit empty, leave the hole in the score.
-    for(const b of [1,3]){
-     if(b===3&&(last||o%2))continue
-     const first=at(b*4),to=at(b*4-(o%2||last?1:2)),len=first-to+Math.round(.32*quarter)
-     for(let j=0;j<len;j++){
-      const i=to+j
-      const w=ease(j/48)*ease((len-1-j)/ramp)
-      y[i]=y[i]*(1-w)+w*x[first+j]*(b===1?.63:.48)
-     }
-    }
-   }
-   return
-  }
-  const target=dest?.length===n?dest:x
-  const shift=r===1?Math.round((p.kit?.shift||0)*48):0
-  const fade=last?at(id==='space'?14:15)+shift:n
-  const entry=at(r===2?6:12)+shift
-  for(let j=0;j<16;j++){
-   const a=at(j),z=at(j+1)
-   const ghost=(j+o*3)%8
-   const loud=ghost===2||ghost===5||ghost===7
-   for(let i=a;i<z;i++){
-    const v=(o+i/n)/t
-    let gain=1, next=0
-    if(id==='space'){
-     // The middle recedes first, leaving the offbeat bass exposed.
-     if(r===2)gain=.92-.67*ease(v)
-     else gain=.94-.22*ease(v)*(!loud?1:0)*ease((i-a)/650)*ease((z-i)/650)
-    }else if(id==='relay'){
-     if(last){
-      next=rise(i,entry-ramp*1.5,ramp*1.5)
-      gain=r===1?1-.25*next:.86+.09*next
-     }else gain=r===1?1-.18*v:.95-.53*v
-    }else{
-     // Bass leaves space around the displaced kick, MID answers.
-     const off=i-at(4-(o%2||last?1:2))
-     const dip=ease(1+off/850)*ease(1-off/(quarter*.46))
-     gain=r===1?(.96-.14*v)*(1-.65*dip):.67+.22*ease(v)
-    }
-    if(last){
-     if(id==='space')gain*=1-(r===1?1:.6)*rise(i,fade-ramp,ramp)
-     else if(r===1)gain*=1-rise(i,n-ramp*2,ramp*1.8)
-    }
-    y[i]=gain*((1-next)*x[i]+next*target[i])
-   }
-  }
- }
- return function breakShape(tracks,{id,offset,total},p,landing=null){
-  const musical=id==='space'||id==='back'||id==='relay'
-  const n=tracks[0].length,last=offset===total-1
-  const rest={cut:1/16,echo:1/32,dive:1/8,rise:1/16,roll:1/32,stop:1/4}
-  const end=last&&!musical?n-Math.round(n*rest[id]):n
-  const fade=musical?224:last?Math.min(2048,Math.round(n*.018)):480
-  const out=[]
-  for(let r=0;r<3;r++){
-   const x=tracks[r],y=new Float32Array(n)
-   if(musical)phrase(x,y,r,offset,total,id,p,landing?.[r])
-   else if(id==='cut')cut(x,y,r,offset,total)
-   else if(id==='echo')echo(x,y,r,offset,total)
-   else if(id==='roll')roll(x,y,r,offset,total)
-   else sweep(x,y,r,offset,total,id)
-   // A tape slowdown sends much of the bass below 20 Hz. Use a
-   // steeper high-pass here only, before windowing and DC correction.
-   if(id==='stop'&&r<2){
-    for(let j=0;j<3;j++)filter(y,33,true)
-   }else if(!musical&&(id!=='cut'||r))filter(y,r===2?63:26,true)
-   let sum=0,area=0
-   for(let i=0;i<end;i++){
-    const taper=ease(i/48)*ease((end-1-i)/fade)
-    sum+=y[i]*taper;area+=taper
-   }
-   const dc=sum/area
-   for(let i=0;i<end;i++)y[i]=(y[i]-dc)*ease(i/48)*ease((end-1-i)/fade)
-   y.fill(0,end);out.push(y)
-  }
-  // One trim shared by the three tracks, valid for every mute combination.
-  const [a,b,c]=out
-  let peak=.4599999
-  for(let i=0;i<end;i++){
-   const x=a[i],y=b[i],z=c[i]
-   peak=Math.max(peak,(x>0?x:0)+(y>0?y:0)+(z>0?z:0),(x<0?-x:0)+(y<0?-y:0)+(z<0?-z:0))
-  }
-  if(peak>.4599999){
-   const gain=.4599999/peak
-   for(const y of out)for(let i=0;i<end;i++)y[i]*=gain
-  }
-  return out
- }
-})()
-
 // DOWW 04 • A performance consists of four independently editable 16-step bars.
 // Store the score, not generated audio. Every stem has exactly the same clock.
 function stageFactory(){
@@ -4982,7 +4695,7 @@ window.phoneStart(()=>{
   return
  }
  const names=['KICK','BASS','MID'],colors=['#ff794b','#64dcbf','#bba2ff']
- const scenes=['Intro','Drive','Flow','Break'],scale=[0,3,5,7,10,12,15,17]
+ const scenes=['Intro','Drive','Flow','Pulse'],scale=[0,3,5,7,10,12,15,17]
  const letter=i=>'ABCD'[i],msg=t=>$('stageMsg').textContent=t
  const add=(host,tag,cls='',label='')=>{
   const el=document.createElement(tag);el.className=cls;el.textContent=label
@@ -4996,9 +4709,8 @@ window.phoneStart(()=>{
  }
  const compare=(r,v)=>{r.value=v;r.style.setProperty('--v',100*v/(+r.max)+'%')}
  const validTexture=t=>t===undefined||t&&lowTextures.some(s=>s.id===t.id)&&valid(t.depth,0,100)
- const validBreak=s=>s===undefined||s&&breakTypes.some(t=>t.id===s.id)&&[1,2,4,8].includes(s.total)&&
-  typeof s.to==='string'&&/^(auto|c[0-3]|s[0-7])$/.test(s.to)
- const validProject=q=>q?.schema==='saww-doww-stage-1'&&mathValid(q.math)&&setValid(q.liveSet)&&validTexture(q.texture)&&(q.handover===undefined||valid(q.handover,0,1))&&validBreak(q.transition)&&valid(q.bpm,75,165)&&valid(q.key,0,11)&&valid(q.swing,0,60)&&valid(q.tone,0,100)&&valid(q.space,0,100)&&
+ // Older projects may carry an inactive transition field. Preserve it on round trips.
+ const validProject=q=>q?.schema==='saww-doww-stage-1'&&mathValid(q.math)&&setValid(q.liveSet)&&validTexture(q.texture)&&(q.handover===undefined||valid(q.handover,0,1))&&valid(q.bpm,75,165)&&valid(q.key,0,11)&&valid(q.swing,0,60)&&valid(q.tone,0,100)&&valid(q.space,0,100)&&
   checkPatch(q.kit,q.kit?.i)&&valid(q.kit.i,0,3)&&ints(q.gains,3,n=>valid(n,0,100))&&ints(q.enabled,3,n=>typeof n==='boolean')&&
   ints(q.voices,3,(n,i)=>valid(n,i===2?1:0,saeBank.length))&&ints(q.order,16,n=>valid(n,0,3))&&
   ints(q.scenes,4,s=>ints(s,3,(t,i)=>ints(t?.steps,16,z=>valid(z,0,100))&&ints(t?.notes,16,z=>valid(z,i===2?-12:-7,i===2?24:19))))
@@ -5103,7 +4815,6 @@ window.phoneStart(()=>{
   const mode=$('setMode')
   mode.onclick=()=>{
    if(running)advance()
-   bridge=null
    if(setOn){
     leaveSet();bar=0
     msg('このシーンを繰り返します。')
@@ -5120,7 +4831,6 @@ window.phoneStart(()=>{
    const b=button('setSlots','','',()=>{
     if(running){
      advance()
-     if(bridge){routeBreak('s'+i);return}
      jump=jump===i?null:i
      plan()
      msg(jump===null?'移動の予約を解除しました。':'次の小節から '+setParts[sequence()[i].part].name)
@@ -5188,7 +4898,6 @@ window.phoneStart(()=>{
   const shape=()=>project.texture||{id:'dry',depth:85}
   $('texOpen').onclick=()=>{
    const open=$('texPanel').hidden
-   if(open&&!$('breakDesk').hidden)$('breakOpen').click()
    $('texPanel').hidden=!open
    $('texOpen').setAttribute('aria-expanded',String(open))
    panel.classList.toggle('texView',open)
@@ -5245,120 +4954,6 @@ window.phoneStart(()=>{
    el.style.setProperty('--done',100*partBar/(16*s.repeat)+'%')
   })
   $('setRead').textContent=jump!==null?'次 '+setParts[list[jump].part].name:two(partBar+1)+' / '+list[partIndex].repeat*16+' 小節'
- }
- // One cue per downbeat. Never advance a break from the animation loop.
- // offset -1 is an armed break, zero is its first audible bar.
- let bridge=null
- const breakLaunch=location.hash==='#break'||['/play','/play.html'].includes(location.pathname)
- const defaultBreak={id:'relay',total:2,to:breakLaunch&&scene!==1?'c1':'auto'}
- const specBreak=()=>project.transition||defaultBreak
- const breakTargets=['auto','c0','c1','c2','c3',...Array.from({length:8},(_,i)=>'s'+i)]
- function destination(t,source=scene){
-  if(t==='auto'){
-   if(setOn)t='s'+((partIndex+1)%8)
-   else if(chain){
-    const n=(Math.floor(bar/4)*4+4)%16
-    return {scene:project.order[n],song:n,label:'SONG '+two(n+1)}
-   }else t='c'+((source+1)%4)
-  }
-  const i=+t[1]
-  if(t[0]==='s'){
-   const cue=setCue(project,i,0,setOn?round+(i<=partIndex?1:0):0)
-   return {scene:cue.scene,cue,label:setParts[cue.part].name}
-  }
-  return {scene:i,label:letter(i)+' '+scenes[i]}
- }
- function routeBreak(to){
-  if(!bridge)return
-  bridge.to=to
-  plan();sync()
- }
- function updateBreak(fields){
-  if(running)advance()
-  checkpoint();project.transition={...specBreak(),...fields}
-  if(bridge){
-   if(bridge.offset<0)Object.assign(bridge,fields)
-   else if(fields.to)bridge.to=fields.to
-   if(running)plan()
-  }
-  sync();keep()
- }
- function setupBreak(){
-  const to=$('breakTo')
-  to.add(new Option('自動','auto'))
-  const sceneGroup=add(to,'optgroup');sceneGroup.label='シーン'
-  scenes.forEach((s,i)=>sceneGroup.append(new Option(letter(i)+' '+s,'c'+i)))
-  const group=add(to,'optgroup');group.label='SET'
-  setParts.forEach((s,i)=>group.append(new Option(s.name,'s'+i)))
-  to.onchange=()=>updateBreak({to:to.value})
-  $('breakBars').onchange=e=>updateBreak({total:+e.target.value})
-  for(const type of breakTypes){
-   const b=button('breakGrid','',type.name,()=>updateBreak({id:type.id}))
-   b.dataset.id=type.id;b.title=type.hint
-  }
-  $('breakOpen').onclick=()=>{
-   const show=$('breakDesk').hidden
-   if(show&&!$('texPanel').hidden)$('texOpen').click()
-   if(show&&!$('mxPanel').hidden)mx.open(false)
-   $('breakDesk').hidden=!show
-   $('breakOpen').setAttribute('aria-expanded',show)
-   panel.classList.toggle('breakView',show)
-   syncBreak()
-  }
-  $('breakFire').onclick=async()=>{
-   if(arming)return
-   if(running)advance()
-   if(bridge){
-    if(bridge.offset<0){bridge=null;msg('ブレイクの予約を解除しました。')}
-    else {bridge.end=true;msg('次の小節で着地します。')}
-    plan();sync();return
-   }
-   const settings=specBreak()
-   // Capture an already cued scene or section as the destination if the
-   // performer hasn't specified one. A later tap can redirect the landing.
-   let to=settings.to
-   if(to==='auto'&&jump!==null)to='s'+jump
-   if(to==='auto'&&request!==null)to='c'+request
-   jump=request=null
-   bridge={...settings,to,source:scene,offset:-1,end:false}
-   if(running)plan()
-   else await playLoop()
-   sync()
-  }
- }
- function syncBreak(){
-  const s=bridge||specBreak(),dest=destination(s.to,s.source??scene)
-  const playing=!!bridge&&bridge.offset>=0,waiting=!!bridge&&!playing
-  const type=breakTypes.find(b=>b.id===s.id)
-  $('breakOpen').classList.toggle('queued',waiting)
-  $('breakOpen').classList.toggle('active',playing)
-  $('breakOpen').textContent=playing?'BREAK '+(s.offset+1)+'/'+s.total:waiting?'予約中':'BREAK'
-  $('breakBars').value=s.total
-  $('breakBars').disabled=playing
-  $('breakTo').value=s.to
-  const list=sequence()
-  list.forEach((v,i)=>{const item=$('breakTo').options[i+5];item.textContent=two(i+1)+' '+setParts[v.part].name})
-  for(const b of $('breakGrid').children){press(b,b.dataset.id===type.id);b.disabled=playing}
-  $('breakFire').textContent=playing?'次で着地':waiting?'予約取消':running?'次で入る':'試す'
-  $('breakFire').disabled=arming||!!bridge?.end
-  $('breakHint').textContent=bridge?'着地先は再生中も変更できます。':type.hint
-  $('breakStatus').textContent=(playing?type.name+' '+(s.offset+1)+'/'+s.total:waiting?'次で入る':running?'次の小節から':'1小節後に開始')+'  ／  着地 '+dest.label
-  if(bridge){
-   buttons.forEach((b,i)=>b.classList.toggle('queued',!dest.cue&&dest.scene===i))
-   setButtons.forEach((b,i)=>b.classList.toggle('queued',dest.cue?.slot===i))
-  }
- }
- function exportBreak(){
-  const s=bridge||specBreak(),idx=s.source??scene,base=tracksFor(idx)
-  const dest=destination(s.to,idx),raw=tracksFor(dest.scene)
-  const n=base[0].length,pcm=new Float32Array(n*(s.total+2))
-  const landing=dest.cue?setShape(raw,dest.cue):raw
-  const write=(a,k)=>pcm.set(stageBounce(project,[a],[0]),k*n)
-  write(base,0)
-  for(let offset=0;offset<s.total;offset++)write(breakShape(base,{...s,offset},project,landing),offset+1)
-  write(landing,s.total+1)
-  download(performanceFLAC(pcm,project.kit),'audio/flac','saww-DOWW-Break-'+s.id+'-'+s.total+'-'+project.bpm+'.flac')
-  modal.close();msg('元のシーン1小節、ブレイク、着地1小節を保存しました。')
  }
  function startCompiler(){
   if(engine)return
@@ -5468,16 +5063,11 @@ window.phoneStart(()=>{
   })
  }
  // A live release change must not retire the old sound until *all three*
- // new buffers are ready. Allocation and SET/BREAK processing can take
+ // new buffers are ready. Allocation and SET processing can take
  // longer than the lookahead on a busy device. Read the clock afterwards.
- function prepareLoop(idx,cue=null,fx=null){
+ function prepareLoop(idx,cue=null){
   const base=tracksFor(idx)
-  let pickup
-  if(fx?.id==='relay'&&fx.offset===fx.total-1){
-   const dest=destination(fx.to,idx),v=tracksFor(dest.scene)
-   pickup=dest.cue?setShape(v,dest.cue):v
-  }
-  const audio=fx?breakShape(base,fx,project,pickup):cue?setShape(base,cue):base
+  const audio=cue?setShape(base,cue):base
   const routing=audio.map(y=>{
    const buf=ctx.createBuffer(1,y.length,SR);buf.copyToChannel(y,0)
    const n=ctx.createBufferSource(),g=ctx.createGain()
@@ -5485,7 +5075,7 @@ window.phoneStart(()=>{
    n.onended=()=>{g.disconnect();n.disconnect()}
    return {n,g}
   })
-  return {scene:idx,routing,audio,cue,fx}
+  return {scene:idx,routing,audio,cue}
  }
  function startLoop(unit,at,phase=0,fade=0){
   unit.at=at
@@ -5520,18 +5110,13 @@ window.phoneStart(()=>{
   if(!running)return
   if(next&&next.at<=ctx.currentTime+.003){advance();if(next)return}
   unschedule()
-  let fx=null,landing=null
-  if(bridge){
-   if(!bridge.end&&bridge.offset+1<bridge.total)fx={...bridge,offset:bridge.offset+1}
-   else landing=destination(bridge.to,bridge.source)
-  }
-  const cue=bridge?(landing?.cue??null):(setOn?cueAfter():null)
-  const target=fx?.source??landing?.scene??cue?.scene??request??(chain?project.order[(bar+1)%16]:scene)
+  const cue=setOn?cueAfter():null
+  const target=cue?.scene??request??(chain?project.order[(bar+1)%16]:scene)
   const at=origin+duration
   if(at<ctx.currentTime+.003)return
-  next={scene:target,at,unit:null,cue,fx,landing}
-  if(fx||live.fx||cue||live.cue||target!==scene){
-   next.unit=startLoop(prepareLoop(target,cue,fx),at)
+  next={scene:target,at,unit:null,cue}
+  if(cue||live.cue||target!==scene){
+   next.unit=startLoop(prepareLoop(target,cue),at)
    for(const {g} of live.routing)g.gain.setValueAtTime(0,at)
   }
  }
@@ -5544,7 +5129,7 @@ window.phoneStart(()=>{
   if(rendered[scene]?.stamp!==stamps[scene])return
   const nearBoundary=()=>origin+duration-ctx.currentTime<.060
   if(nearBoundary()){refillTimer=setTimeout(refill,68);return}
-  const unit=prepareLoop(scene,live.cue,live.fx)
+  const unit=prepareLoop(scene,live.cue)
   // Leave the planned downbeat intact if preparation ran into its window.
   if(nearBoundary()){refillTimer=setTimeout(refill,68);return}
   const now=ctx.currentTime,at=Math.max(now+.024,startedAt+.018)
@@ -5556,7 +5141,7 @@ window.phoneStart(()=>{
   retire(previous,at,.014)
   duration=unit.audio[0].length/SR
   origin=at-played*duration
-  if(live.cue||live.fx)paintStage()
+  if(live.cue)paintStage()
   plan()
  }
  function advance(){
@@ -5566,14 +5151,7 @@ window.phoneStart(()=>{
   if(to?.unit){retire(live,ctx.currentTime);live=to.unit}
   scene=to?.scene??scene
   duration=live.routing[0].n.buffer.duration
-  if(to?.fx&&bridge){
-   bridge.offset=to.fx.offset
-  }else if(to?.landing){
-   bridge=null;request=null;leaveSet();chain=to.landing.song!=null
-   if(to.cue){setOn=true;land(to.cue)}
-   else bar=to.landing.song??0
-   msg('着地  ·  '+to.landing.label)
-  }else if(to?.cue&&setOn){
+  if(to?.cue&&setOn){
    if(jump===to.cue.slot)jump=null
    land(to.cue)
   }else if(request!=null){chain=false;request=null;bar=0;msg(letter(scene)+'  ·  '+scenes[scene]+' を繰り返します。')}
@@ -5599,7 +5177,6 @@ window.phoneStart(()=>{
    if(chain)scene=project.order[0]
    bar=0;request=null
    if(setOn)land(cueHere())
-   if(bridge)bridge.source=scene
    const initial=prepareLoop(scene,setOn?cueHere():null)
    duration=initial.audio[0].length/SR
    origin=ac.currentTime+.032;startedAt=origin
@@ -5618,11 +5195,10 @@ window.phoneStart(()=>{
  function halt(){
   ++padId;++token;running=arming=false;clearTimeout(refillTimer);clearInterval(timer);cancelAnimationFrame(frame)
   if(ctx){unschedule();retire(live,ctx.currentTime,.012);stopPad()}
-  live=null;request=null;jump=null;bridge=null;step=-1;screenPower();transport();sync();paintStage();clock(-1)
+  live=null;request=null;jump=null;step=-1;screenPower();transport();sync();paintStage();clock(-1)
  }
  function choose(i){
   if(running)advance()
-  if(bridge){routeBreak('c'+i);return}
   leaveSet()
   if(running){
    request=i;plan()
@@ -5636,7 +5212,7 @@ window.phoneStart(()=>{
  $('go').onclick=playLoop
  $('chain').onclick=()=>{
   if(running)advance()
-  bridge=null;leaveSet();chain=!chain;request=null
+  leaveSet();chain=!chain;request=null
   if(chain){
    if(running)bar=15
    else{bar=0;scene=project.order[0];paintStage()}
@@ -5669,7 +5245,7 @@ window.phoneStart(()=>{
  function paintStage(){
   const c=$('stCanvas')
   let buf=rendered[scene]?.audio
-  if((live?.cue||live?.fx)&&running)buf=live.audio
+  if(live?.cue&&running)buf=live.audio
   else if(setOn&&!running&&buf)buf=setShape(buf,cueHere())
   if(!buf||!c.clientWidth||panel.hidden)return
   const d=Math.min(2.5,devicePixelRatio||1)
@@ -5789,7 +5365,7 @@ window.phoneStart(()=>{
  function sync(){
   signal();transport();press($('chain'),chain);deckSync()
   $('order').hidden=!chain
-  $('stStatus').textContent=bridge?(bridge.offset<0?'BREAK 待機':'BREAK '+(bridge.offset+1)+'/'+bridge.total):setOn?'SET '+two(partIndex+1)+' · '+letter(scene):request!=null?'NEXT  '+letter(request):chain?'SONG  '+letter(scene):'SCENE  '+letter(scene)
+  $('stStatus').textContent=setOn?'SET '+two(partIndex+1)+' · '+letter(scene):request!=null?'NEXT  '+letter(request):chain?'SONG  '+letter(scene):'SCENE  '+letter(scene)
   $('stBpm').value=project.bpm;$('stKey').value=project.key
   $('undoStage').disabled=!undoStack.length
   buttons.forEach((el,i)=>{press(el,scene===i);el.classList.toggle('queued',request===i)})
@@ -5804,7 +5380,7 @@ window.phoneStart(()=>{
   }
   for(const key of Object.keys(macro)){compare(macro[key],project[key]);$('v'+key).textContent=project[key]}
   pads.forEach((el,i)=>el.textContent=pitchAt(2,scale[i]))
-  syncBreak();refreshGains();mx.sync()
+  refreshGains();mx.sync()
  }
  function modalOpen(title){
   $('modalTitle').textContent=title
@@ -6012,7 +5588,6 @@ window.phoneStart(()=>{
    button(host,'','SET  ·  今の16小節 FLAC',slotFile).id='setFile'
    add(host,'p','','SET は今の展開の16小節分を保存。セット全体の構成は「演奏設定を保存」に含まれます。')
   }
-  button(host,'','BREAK  ·  前後各1小節付き FLAC',exportBreak).id='breakFile'
   button(host,'','シーン '+letter(scene)+'  ·  1小節 FLAC',()=>flacExport(false)).id='loopFile'
   const select=add(host,'select');select.setAttribute('aria-label','書き出すパート')
   names.forEach((n,j)=>select.add(new Option(n+'  ·  16小節',j)))
@@ -6104,8 +5679,6 @@ window.phoneStart(()=>{
    '「低音」からキックとベースの質感を変更。深さ0%または原音で元に戻せます。テンポと打ち込みは変わりません。',
    '「低音」の余韻連動は、ベースの打ち込みに合わせてキックの余韻を短くします。初期シーン C でオンとオフを聴き比べてください。4シーン共通で、ベースをミュートしても効きます。',
    '録音解析 ON では音の頭と持続を別々に調べます。手動でオクターブを指定すると、その値を優先します。OFF は従来の音です。',
-   '「先取り」は着地先のミドルを最後の小節の2拍目裏、ベースを4拍目から入れます。「間」は余韻を残してキックを減らし、「裏」は2拍目をずらします。',
-   'BREAK はつなぎの種類、長さ、着地先を選びます。「次で入る」で次の小節からブレイク。「試す」は1小節再生してから入ります。途中で A〜D や SET の展開を押すと行き先を変更できます。',
    'SET は8部を通して繰り返します。展開名で次の小節から移動。HOLD は今の展開を繰り返します。長さと順番を「構成」で変更できます。SET の下の時間は停止中は1周の目安、再生中は経過時間です。',
    'MATHESIS で数学を演奏します。ON にして、音を変えるパートを選び、図をなぞってください。「位相の庭」なら横で周期比、縦で余韻が動きます。閉じても効果は続きます。OFF で原音に戻ります。',
    '4シーン試奏で A〜D に別の数式を設定できます。元のリズムと音色はそのままです。戻すボタンで取り消せます。',
@@ -6146,10 +5719,7 @@ window.phoneStart(()=>{
  window.dowwSuspend=()=>{suspend();prevSuspend()}
  window.addEventListener('pagehide',suspend)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
- setupDeck();setupBreak()
- $('mxOpen').addEventListener('click',()=>{
-  if(!$('breakDesk').hidden)$('breakOpen').click()
- })
+ setupDeck()
  const mx=mountMath({
   state:()=>({project,scene,running}),checkpoint,keep,rebuild,msg,compare,add,paintStage,
   showDemo:()=>{if(!running&&!chain)choose(1)}
@@ -6173,9 +5743,9 @@ window.phoneStart(()=>{
  if(location.hash==='#edit'){panel.hidden=true;editor.hidden=false;paint()}
  else {
   openStage()
-  if(breakLaunch&&$('mxPanel').hidden){
-   $('focusLive').click();$('breakOpen').click()
-   msg('「試す」で今のシーンを1小節鳴らしてからブレイクに入ります。')
+  // Old performance bookmarks open the normal live deck without starting audio.
+  if(location.hash==='#break'||['/play','/play.html'].includes(location.pathname)){
+   if($('focusLive').getAttribute('aria-pressed')!=='true')$('focusLive').click()
   }
  }
 })()

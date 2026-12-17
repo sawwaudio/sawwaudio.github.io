@@ -32,20 +32,12 @@ def page(ja):
         duration = '0:16' if n=='low-extraction-ab' else '0:08'
         return f'''<div class="cut"><button class="round" aria-label="{label} · {play}" data-clip="{n}"></button><div><h3>{label}</h3><p>{blurb}</p></div><canvas aria-hidden="true"></canvas><time>{duration}</time>
         <audio preload="none" src="{base}{n}.flac"></audio></div>'''
-    breaks = ''.join(cut(*clip) for clip in [
-        ('relay',t('先取り','Pickup'),t('4.75秒で次のシーンのミドルが入り、5.5秒でベースが追いつく。最後にキックが戻る。','The next scene arrives in pieces. Its midrange comes in at 4.75 seconds and its bass at 5.5. The kick returns last.')),
-        ('space',t('間','Space'),t('キックを3発、次の小節は1発。最後の半拍に残るミドルを聴いてみてください。','Three kicks, then just one in the next bar. Listen for the midrange carrying the last half beat.')),
-        ('back',t('裏','Displacement'),t('2拍目のキックを手前にずらす。最初は8分、次の小節はスウィングの効いた16分。','The second kick arrives an eighth note early. In the next bar it moves closer to the beat, a swung sixteenth ahead.')),
-        ('01',t('残響　/　従来','Echo　/　Original'),t('最初の一打を繰り返し、戻る直前で全パートを止める。','The first hit repeats. All parts cut out just before the return.'))])
     comparison = cut('low-extraction-ab',t('低音の比較','Bass comparison'),'<span id="abNow" role="status">'+t('A　従来　→　B　録音解析','A　Original　→　B　Analysis')+'</span>')
     cues = ''.join(f'<button data-cue="{n*4}"><small>0:{n*4:02}</small>{label}</button>' for n,label in enumerate([t('黒猫','Cat'),t('雷雨','Thunder'),t('ハンドベル','Handbell'),t('チェロ合奏','Ensemble')]))
-    cuts = ''.join(cut(*clip) for clip in [
-        ('02',t('黒猫','Black cat'),t('黒猫の声を約4オクターブ下げ、20インチの大太鼓とつなぐ。裏拍にはムビラ。','A cat call drops about four octaves into a 20-inch bass drum, with mbira on the offbeats.')),
-        ('03',t('上昇','Ascent'),t('フレームドラムにオルガンの足鍵盤。音程と明るさが4秒かけて滑らかに上がる。','Frame drum and organ pedals. Listen for a smooth four-second rise in pitch and brightness.'))])
+    solo = cut('02',t('黒猫','Black cat'),t('黒猫の声を約4オクターブ下げ、20インチの大太鼓とつなぐ。裏拍にはムビラ。','A cat call drops about four octaves into a 20-inch bass drum, with mbira on the offbeats.'))
     panels = ''
     for i,(k,tag,h,d,link) in enumerate([
         ('live','LIVE',t('キックからベースへ','From kick to bass'), t('「低音」で弾力や弓弦など9種類の質感を選びます。「余韻連動」をオンにすると、ベースが入る直前にキックの尾が短くなります。','Pick one of nine textures in 低音. Turn on 余韻連動 to shorten the kick just before the bass comes in.'),''),
-        ('break','BREAK',t('次の音を先に出す','Play a pickup'),t('「先取り」を2小節、着地先をBにして「試す」。次のベースが先に聞こえたら、同じ着地先で「間」や「裏」に替えてみましょう。全9種類。','Select 先取り and try a two-bar pickup into B with 試す. Listen for the incoming bass. Keep B as your destination and try 間 or 裏 next. Nine breaks are available.'),'#break'),
         ('math','MATHESIS',t('数式を指で弾く','Play a curve'),t('BASSを選び、図の上をゆっくりなぞります。周期をずらして、同じ小節の中で音が重なる場所を動かせます。','Choose BASS and trace the diagram. Shift the cycles to move the point where the sounds meet within a bar.'),'#mathesis'),
         ('set','SET',t('8部をつないで演奏する','Build a longer set'),t('A〜Dの4シーンをもとに、導入から余韻までを組みます。120 BPMなら1周4分16秒から68分16秒。気に入ったところでHOLD。','Arrange four scenes across eight parts. A cycle runs from 4:16 to 68:16 at 120 BPM. Use HOLD to stay in a part.'),'')]):
         panels+=f'''<details class="touritem" name="tour" data-view="{k}" {"open" if i==0 else ""}><summary><span>{tag}</span>{h}</summary><p>{d}</p><a href="{app}{link}">{t('演奏画面へ','Open instrument')} ↗</a></details>'''
@@ -54,7 +46,7 @@ def page(ja):
         (t('iPhoneやiPadでも演奏できますか？','Can I play on iPhone or iPad?'),t('SafariでDOWWを開き、本体音量を下げて「再生」を押します。共有メニューの「ホーム画面に追加」から直接起動できます。演奏中は画面を開いたままにしてください。','Open DOWW in Safari. Lower device volume and tap 再生. Use Share → Add to Home Screen for quick access. Keep the screen active while playing. The instrument controls are in Japanese.')),
         (t('オフラインで使うには？','Can I play offline?'),t('最初はオンラインで開きます。初期音色を先に読み込み、275点の録音は「音作り」か楽器名を押したときに取得します。ライブ前に音源の準備を済ませ、機内モードで再起動して確かめてください。','Start online. The initial sounds load first. Tap 音作り or an instrument name to fetch all 275 recordings. Before a show, reopen in airplane mode to check the cache.')),
         (t('持ち込んだ録音はどこに残りますか？','Where do my recordings go?'),t('音声の処理は端末内で行います。録音を取り込んだ場合は「保存」から演奏設定も書き出してください。設定JSONに録音のファイル名と音声が含まれるので、共有の際はご注意ください。','Processing runs on your device. Export your settings after importing audio. The JSON can include the recording and its filename, so check before sharing.')),
-        (t('演奏を保存して別の曲に使えますか？','Can I reuse a performance?'),t('「保存」からループやブレイクをFLACで書き出せます。SETの書き出しは現在の16小節です。カエル、ミツバチ、Yamaha C5にはCC BY 3.0の表示が必要です。「音作り」のSOURCESで出典を確認できます。','Export loops and breaks as FLAC from 保存. SET exports the current 16 bars. Credit the frog, bee and Yamaha C5 recordings under CC BY 3.0 if used. See SOURCES in 音作り.')),
+        (t('演奏を保存して別の曲に使えますか？','Can I reuse a performance?'),t('「保存」からループをFLACで書き出せます。SETの書き出しは現在の16小節です。カエル、ミツバチ、Yamaha C5にはCC BY 3.0の表示が必要です。「音作り」のSOURCESで出典を確認できます。','Export loops as FLAC from 保存. SET exports the current 16 bars. Credit the frog, bee and Yamaha C5 recordings under CC BY 3.0 if used. See SOURCES in 音作り.')),
         (t('音が出ないときは？','What if I hear nothing?'),t('「音声」から試聴して、端末の消音設定とBluetoothの出力先を確認してください。低音は小さなスピーカーで聴き取りにくいため、音量を急に上げず、ヘッドホンでもお試しください。','Try the 音声 test and check mute and Bluetooth routing. Small speakers can hide bass. Try headphones before raising the volume.'))]:
         faq+=f'<details><summary>{q}</summary><p>{a}</p></details>'
     nav = appbar(lang,'doww').replace('</div></nav>',f'<a class="locale" href="{alt}" hreflang="{t("en","ja")}"><b>{t("EN","日本語")}</b></a></div></nav>')
@@ -89,30 +81,27 @@ def page(ja):
 <section id="mix"><div class="wrap split"><div><b class="cap">01　/　{t("潮の目","TIDAL SEAM")}　　00:16 – 00:24</b>
 <h2>{t('3台を、聴き分ける。','Hear the three instruments.')}</h2>
 <p>{t('16秒目で、キックに2オクターブ下げた雷雨が重なります。SAEとSSAをオフにして、その一打を聴いてみてください。葉擦れとマリンバを一つずつ戻すと、同じ4小節の聴こえ方が変わります。','At 16 seconds the kick picks up a thunderstorm pitched down two octaves. Mute SAE and SSA to hear it. Bring back the rustle of leaves, then the marimba, one at a time.')}</p>
-<div class="marks"><button data-jump="24">0:24　{t('ブレイク','Break')} ▶</button><button data-jump="32">0:32　{t('四つ打ちに戻る','Re-entry')} ▶</button></div></div>
+<div class="marks"><button data-jump="16">0:16　{t('雷雨とキック','Thunder and kick')} ▶</button><button data-jump="32">0:32　{t('四つ打ち','Four on the floor')} ▶</button></div></div>
 <div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>{t('ループ再生','Play loop')}</span></button><span>04 BARS　/　120 BPM</span></div>{lanes}<small role="status" id="mixstatus">{t('各段をタップしてオン・オフ','Tap a row to turn a part on or off')}</small></div></div></section>
-<section id="sounds"><div class="wrap"><div id="breaks"><b class="cap">02　/　BREAKS　　 120 BPM</b>
-<h2>{t('戻りの一拍を、どう作るか。','Four ways back to the beat.')}</h2>
-<p>{t('2秒でブレイクに入り、6秒で次のシーンへ。前後の演奏と音量をそろえました。キックが抜けている間も、足で拍を刻んでみてください。','The break starts at 2 seconds. The next scene lands at 6. Each clip has the same lead-in and return, matched for loudness. Keep tapping as the kick drops out.')}</p>
-{breaks}<a class="out" href="{app}#break">{t('DOWWでブレイクを試す','Try the breaks in DOWW')} ↗</a></div>
-<div id="compare"><b class="cap">02　/　A + B　　 120 BPM</b>
+<section id="sounds"><div class="wrap">
+<div id="compare"><b class="cap">02　/　A/B　　 120 BPM</b>
 <h2>{t('録音のどこを、低音にするか。','Where does the bass live?')}</h2>
 <p>{t('各素材の最初の2秒は従来の音、次の2秒は録音の中から低音が続く位置を探し、位相を合わせた音です。音量をそろえています。','Each pair plays the original for two seconds, then the same bar with the new analysis for two seconds. It looks for sustained lows and aligns their phase. Loudness is matched.')}</p>
 {comparison}<div class="cues">{cues}</div>
 <p>{t('「雷雨」では、キックの後に残る低い響きに注目。25〜100 Hzで最も強い成分が84 Hzから44 Hzに移ります。「黒猫」では低域の量はほとんど変わりません。DOWWの「低音」で「録音解析」をオンにすると試せます。','Try Thunder. The strongest component between 25 and 100 Hz shifts from 84 to 44 Hz. Cat changes very little in bass level. In DOWW, open 低音 and turn on 録音解析.')}</p>
 <a class="out" download href="{base}low-extraction-ab.flac">{t('比較音源を保存','Download comparison')}　FLAC · 24 bit · 48 kHz ↓</a></div>
-<div id="textures"><b class="cap">02　/　DOWW SOLO</b><h2>{t('低音の手触り。','Two bass textures.')}</h2>{cuts}</div></div></section>
+<div id="textures"><b class="cap">DOWW SOLO　/　120 BPM</b>{solo}</div></div></section>
 <section id="tour"><div class="wrap showcase">
 <div><b class="cap">03　/　LIVE PERFORMANCE</b><h2>{t('手元で、展開を変える。','Shape the next bar.')}</h2>{panels}</div>
-<figure class="phone"><img id="panelpic" src="{asset('live.webp')}" data-live="{asset('live.webp')}" data-break="{asset('break.webp')}" alt="DOWW LIVE" width="780" height="1688" loading="lazy"></figure></div>
+<figure class="phone"><img id="panelpic" src="{asset('live.webp')}" data-live="{asset('live.webp')}" data-math="{asset('math.webp')}" data-set="{asset('set.webp')}" alt="DOWW LIVE" width="780" height="1688" loading="lazy"></figure></div>
 <div class="wrap split maker"><img src="{asset('edit.webp')}" width="1280" height="820" loading="lazy" alt="DOWW Kick Maker">
 <div><b class="cap">KICK MAKER</b><h2>{t('録音の中から、低音を探す。','Find the bass inside a recording.')}</h2><p>{t('「音作り」で太鼓の打点と、オクターブを下げた音を組み合わせます。50分類、275点の楽器の録音に、自分のFLACも重ねられます。','Open 音作り to combine a drum attack with a recording shifted down in octaves. Explore 275 instrumental recordings in 50 categories and layer in your own FLAC.')}</p>{start}</div></div></section>
-<section id="vision"><div class="wrap"><b class="cap">04　/　AXIOM VISION</b><h2>{t('同じ一打を、ふたつの形で。','One hit, two geometries.')}</h2><p>{t('「残響」をAXIOM VISIONで再生した映像から。ページ冒頭の結び目は、TORUS KNOTの数式をもとに「潮の目」の低域・中域・高域で動きます。','Frames from Echo played through AXIOM VISION. The opening visual adapts the TORUS KNOT equations to three bands of Tidal Seam.')}</p>
+<section id="vision"><div class="wrap"><b class="cap">04　/　AXIOM VISION</b><h2>{t('同じ一打を、ふたつの形で。','One hit, two geometries.')}</h2><p>{t('DOWWの演奏をAXIOM VISIONで映像にしました。ページ冒頭の結び目は、TORUS KNOTの数式をもとに「潮の目」の低域・中域・高域で動きます。','Frames from a DOWW performance visualized in AXIOM VISION. The opening visual adapts the TORUS KNOT equations to three bands of Tidal Seam.')}</p>
 <div class="frames">{''.join(f'<figure><img width="1280" height="720" loading="lazy" src="{base}gallery-{i}-0.webp" alt="{label}"><figcaption>{label}</figcaption></figure>' for i,label in [(21,'TORUS KNOT'),(17,'HOPF MAP')])}</div>
 <a class="out" href="https://sawwwvision.github.io/axiom-vision/">{t('AXIOM VISIONを開く','Open AXIOM VISION')} ↗</a></div></section>
 <section id="faq"><div class="wrap split"><div><b class="cap">05　/　FAQ</b><h2>{t('演奏の前に。','Before you play.')}</h2></div><div>{faq}
 <details><summary>{t('楽曲と録音のクレジット','Music and recording credits')}</summary>
-<p>{t('「潮の目」はDOWW、SAE、SSAで制作したオリジナル曲です。ブレイクと低音の試聴音源はDOWWの演奏です。','Tidal Seam is an original track produced with DOWW, SAE and SSA. The break and bass clips use DOWW.')}</p>
+<p>{t('「潮の目」はDOWW、SAE、SSAで制作したオリジナル曲です。低音の比較と「黒猫」はDOWWの演奏です。','Tidal Seam is an original track produced with DOWW, SAE and SSA. The bass comparison and Black Cat were recorded with DOWW.')}</p>
 <p>CC0 · Austin McMahon / Versilian Studios &amp; Karoryfer Samples (Virtuosity Drums), Karoryfer Samples (Unruly Drums), Versilian Studios LLC / VSCO-2-CE &amp; VCSL contributors, Wilfredor (forest leaves), <a href="https://commons.wikimedia.org/wiki/File:Black_cat_sound_begging_the_foods.flac">매일 누군가가 도둑맞을 때마다</a> (black cat).<br>Public domain · <a href="https://archive.org/details/thunderstorm2005-06-06.flac24">Matt DeNardo, Thunderstorm: Arlington, VA</a>.</p></details></div></div></section>
 <div class="wrap end"><img src="{base}wordmark.svg" alt="DOWW" width="240" height="52">{start}</div>
 </main><footer><div class="wrap">{footcol(lang)}<a href="/saww/">saww ↗</a></div></footer>{strip_nav('saww',bottom=True,lang=lang)}</body></html>''')

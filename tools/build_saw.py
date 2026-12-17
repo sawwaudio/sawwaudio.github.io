@@ -1151,7 +1151,7 @@ def saww_sections():
     return f"""<div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
-<div><p class="lead">実録音からキックとベースを作る、四つ打ちの低音楽器。テンポを保ったまま、余韻とブレイクで次の展開へ移ります。</p>
+<div><p class="lead">太鼓や弦、動物の声からキックとベースを作る、四つ打ちの低音楽器。キックの余韻とベースの入りを合わせて、グルーヴを変えます。</p>
 <div class="hero-cta"><a class="btn" href="/doww/">DOWW公式サイト</a><a class="hero-secondary" href="/doww/app/">ブラウザーで演奏 ↗</a></div>
 <p class="app-note"><a href="/doww/#listen">SAE・SSA・DOWWの共演「潮の目」を聴く →</a></p></div></div></section>
 <section class="sec soft feature" id="daww"><div class="wrap split">

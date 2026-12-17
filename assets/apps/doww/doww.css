@@ -132,8 +132,8 @@ body footer .wrap{display:block}body footer nav{margin-bottom:22px}
 html[lang=en] a,html[lang=en] button{font-family:var(--jp),"DejaVu Sans",sans-serif}
 html[lang=en] .ignite svg{width:16px}
 @media(max-width:380px){html[lang=en] .calls a,html[lang=en] .calls button{gap:7px}}
-#breaks,#compare,#textures{scroll-margin-top:86px}
-#compare,#textures{margin-top:clamp(50px,7vw,100px)}
+#compare,#textures{scroll-margin-top:86px}
+#textures{margin-top:clamp(42px,5vw,72px)}
 #sounds .out,#abNow{color:var(--gold2)}
 #sounds .out{margin-top:10px}
 .cues{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 24px}
