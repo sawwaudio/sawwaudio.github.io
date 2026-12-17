@@ -1123,6 +1123,11 @@ def saww_sections():
         for post in S["sawwInstagram"]
     )
     return f"""<div id="apps">{features}
+<section class="sec feature" id="doww"><div class="wrap split">
+<h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
+<div><p class="lead">実録音からキックとベースを作る、四つ打ちの低音楽器。テンポを保ったまま、余韻とブレイクで次の展開へ移ります。</p>
+<div class="hero-cta"><a class="btn" href="/doww/">DOWW公式サイト</a></div>
+<p class="app-note">開発中のため、演奏は本人限定です。</p></div></div></section>
 <section class="sec soft feature" id="daww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/daww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DAWW</span></h2>
 <div><p class="lead">SAEやSSAで録った音をトラックに並べ、選んだ区間を繰り返し聴きながら一曲に仕上げます。</p>

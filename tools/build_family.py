@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""saww のアプリ 4 つ（SAE・SSA・DAWW・AXIOM VISION）を、公式サイトのどのページからも行き来できるようにする
+"""saww のアプリ 5 つ（SAE・SSA・DOWW・DAWW・AXIOM VISION）を、公式サイトのどのページからも行き来できるようにする
 （2026-12-12、オーナー「全てのサイト類を見直して綺麗に回遊出来るように俯瞰して再構築」）。
 
 python3 tools/build_products.py && python3 tools/build_family.py   ← この順で流す（何度流しても同じ結果）
 - 見出しのすぐ下に「アプリ」バー（スマホでは上のメニューが隠れるため、ここが行き来の入口になる）。いまのページに印。
 - 各ページの下（フッターの前）に「saww のアプリ」の欄（画像つき。いまのアプリは除く）。トップは #connect を作り直す。
-- フッターの「姉妹アプリ」の列を「アプリ」にして、4 つを同じ順で並べる。
+- フッターの「姉妹アプリ」の列を「アプリ」にして、同じ順で並べる。
 - CSS は assets/site.css の末尾（/* family */ 以降）に入れ、読み込みの ?v= を上げる。
 """
 import os, re, html, json
@@ -23,6 +23,7 @@ APPS = {
   ('saw', 'saw', 'saw', '植物は使える', '/saw/', '/saw/assets/og.png', '植物から香りをつくるブランド。ヤードムと香水、空間の香り、音楽と研究。saww のアプリはここから生まれました。'),
   ('sae', 'saww audio ecosystem', 'SAE', '自然を楽器にする', '/', '/assets/v/humpback.webp', '自然の録音を、触って鳴らす楽器に。ルーパー・サンプラー・ペダルで音を作ります。'),
   ('ssa', 'sound archeology', 'SSA', '名曲を、実録の楽器で鳴らす', SSA + 'home.html?' + UTM, SSA_MEDIA, '著作権の切れた名曲を、実際に録音された楽器の音で鳴らして、変えて、重ねます。'),
+  ('doww', 'DOWW', 'DOWW', '四つ打ちの低音楽器', '/doww/', '/assets/apps/doww/cover.svg', '実録音のキックとベースを重ね、同じテンポのままブレイクで展開を変えます。開発中。'),
   ('daww', 'DAWW', 'DAWW', '素材を、曲に仕上げる', '/daww/', '/assets/p/daww-session-ja.webp', 'SAE と SSA で作った音を、トラックに並べ、エフェクトとオートメーションで曲にします。'),
   ('axv', 'AXIOM VISION', 'AXIOM VISION', '音を形にする', '/axiom-vision/', '/assets/p/axv-poster.webp', '鳴らしている音を受け取って、目に見える形にします。そのままリール動画に。'),
  ],
@@ -30,13 +31,14 @@ APPS = {
   ('saw', 'saw', 'saw', 'Plants are useful', '/saw/', '/saw/assets/og.png', 'The plant and scent brand behind saww: Yadom inhalers, perfume, scent for spaces, music and research (Japanese).'),
   ('sae', 'saww audio ecosystem', 'SAE', 'Nature as an instrument', '/en/', '/assets/v/humpback.webp', 'Field recordings become instruments you can touch. Make sound with the looper, sampler and pedals.'),
   ('ssa', 'sound archeology', 'SSA', 'Masterpieces on real instruments', SSA + 'en/home.html?' + UTM, SSA_MEDIA, 'Play public-domain masterpieces with real recorded instruments, then change and layer them.'),
+  ('doww', 'DOWW', 'DOWW', 'Four-on-the-floor instrument', '/en/doww/', '/assets/apps/doww/cover.svg', 'Shape recorded sound into kicks and bass. Change the groove with breaks at a steady tempo. In development.'),
   ('daww', 'DAWW', 'DAWW', 'Turn your material into a track', '/en/daww/', '/assets/p/daww-session-en.webp', 'Arrange what you make in SAE and SSA on tracks, and finish it with effects and automation.'),
   ('axv', 'AXIOM VISION', 'AXIOM VISION', 'Giving sound a form', '/en/axiom-vision/', '/assets/p/axv-poster.webp', 'Takes the sound you play and turns it into shapes you can see, ready for a reel.'),
  ],
 }
 TX = {
- 'ja': dict(bar='saw のサイト', fam_k='saww のアプリ', fam_h='作る、仕上げる、形にする。', flow=['SAE・SSA で音を作る', 'DAWW で曲に仕上げる', 'AXIOM VISION で形にする'], open='くわしく見る', foot='saww のアプリ', here='いまのページ'),
- 'en': dict(bar='saw sites', fam_k='saww apps', fam_h='Make it, finish it, give it form.', flow=['Make sound in SAE and SSA', 'Finish it in DAWW', 'Give it form in AXIOM VISION'], open='Learn more', foot='saww apps', here='This page'),
+ 'ja': dict(bar='saw のサイト', fam_k='saww のアプリ', fam_h='作る、仕上げる、形にする。', flow=['SAE・SSA・DOWW で音を作る', 'DAWW で曲に仕上げる', 'AXIOM VISION で形にする'], open='くわしく見る', foot='saww のアプリ', here='いまのページ'),
+ 'en': dict(bar='saw sites', fam_k='saww apps', fam_h='Make it, finish it, give it form.', flow=['Make sound in SAE, SSA and DOWW', 'Finish it in DAWW', 'Give it form in AXIOM VISION'], open='Learn more', foot='saww apps', here='This page'),
 }
 PAGES = [('index.html', 'ja', 'sae'), ('en/index.html', 'en', 'sae'), ('daww/index.html', 'ja', 'daww'), ('en/daww/index.html', 'en', 'daww'),
          ('axiom-vision/index.html', 'ja', 'axv'), ('en/axiom-vision/index.html', 'en', 'axv'), ('download/index.html', 'ja', None), ('en/download/index.html', 'en', None)]
@@ -50,7 +52,7 @@ def appbar(lang, cur):
         entries = [("axv" if i == 0 else target, label, "", "/sawww/" + target)
                    for i, (target, label) in enumerate(zip(targets, labels))]
     else:
-        entries = [(k, short, tag, u) for k, _, short, tag, u, _, _ in APPS[lang] if k in ("sae", "ssa", "daww")]
+        entries = [(k, short, tag, u) for k, _, short, tag, u, _, _ in APPS[lang] if k in ("sae", "ssa", "doww", "daww")]
         entries.append(("dj", "DJ", "DJ Mix", "/saww/#mixes"))
     items = "".join(f'<a href="{e(url)}"{" aria-current=page" if key == cur else ""}><b>{e(label)}</b><span>{e(tag)}</span></a>'
                     for key, label, tag, url in entries)
@@ -202,7 +204,7 @@ def run():
         else:
             j = h.index('</main>')
             h = h[:j] + family(lang, cur) + h[j:]
-        # フッター「姉妹アプリ」→「アプリ」（4 つを同じ順で）
+        # フッター「姉妹アプリ」→「アプリ」（同じ順で）
         h = re.sub(r'<div><h4>(?:姉妹アプリ|Sister app|saww のアプリ|saww apps|アプリ|Apps)</h4><nav>(?:(?!</nav>).)*?(?:sound-archeology|/daww/)(?:(?!</nav>).)*</nav></div>', footcol(lang), h, count=1, flags=re.S)
         open(p, 'w', encoding='utf-8').write(protect(h))
         print('family', path)
