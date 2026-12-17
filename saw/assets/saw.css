@@ -642,7 +642,6 @@ html:has(.taste){scroll-padding-top:0}
 .field-nav{display:flex;gap:12px 22px;flex-wrap:wrap;margin-top:16px}
 .field-nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:1px solid;font:650 14px/1.5 var(--ui)}
 .field-nav a:hover{border-bottom-width:3px}
-.fuji-landscape img{width:100%;border-radius:var(--r-s)}
 #tour .story-fold{margin:16px 0 22px}
 #tour summary{font-size:14px;min-height:54px}
 #tour .ig{margin:0 auto 20px}
@@ -844,4 +843,26 @@ html:has(.taste){scroll-padding-top:0}
 @media(min-width:680px){
  .web-rates>div{grid-template-columns:minmax(0,1fr) auto}
  .web-fee{grid-area:1/2/3/3;flex-direction:column;align-items:flex-end;justify-content:center;padding-top:0}
+}
+
+/* 伊豆の畑、富士山と海 */
+.taste-field img{object-position:center 67%}
+.trail-cards img[src$="/izu/fuji-small.webp"]{object-position:center 91%}
+.trail-cards img[src$="/izu/leaves-small.webp"]{object-position:center 77%}
+.izu-photo{display:block;cursor:zoom-in;position:relative}
+.izu-photo img{display:block;width:100%;height:auto;border-radius:var(--r-s)}
+.izu-photo::after{content:"＋";position:absolute;right:9px;bottom:9px;background:#101311ab;color:white;border-radius:50%;width:28px;height:28px;text-align:center;font:16px/28px system-ui}
+.farm-portrait{align-items:center;gap:clamp(20px,6vw,84px)}
+.farm-portrait .izu-photo{max-width:480px}
+.fuji-pair{display:grid;grid-template-columns:1.65fr 1fr;align-items:end;gap:clamp(8px,1vw,18px)}
+.izu-album{padding-bottom:clamp(44px,7vw,96px)}
+.izu-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1vw,16px);margin-top:18px}
+.yoga-sky img{aspect-ratio:5/4;object-fit:cover;object-position:center 72%}
+@media(max-width:899px){
+ .izu-strip{grid-template-columns:repeat(3,1fr)}
+ .farm-portrait .izu-photo{justify-self:center}
+}
+@media(max-width:540px){
+ .izu-strip{grid-template-columns:repeat(2,1fr)}
+ .taste-field{min-height:112vw}
 }
