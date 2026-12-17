@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><!-- site-policy -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://sawwaudio.github.io/sound-archeology/; media-src 'self' https://sawwaudio.github.io/sound-archeology/; frame-src https://www.instagram.com https://www.youtube-nocookie.com; connect-src 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="tdm-reservation" content="1">
+<meta name="tdm-policy" content="https://sawwaudio.github.io/audio-ecosystem/ai-policy.html">
+<!-- /site-policy -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="canonical" href="https://sawwaudio.github.io/saww/sae-20261218/">
+<link rel="icon" href="cover.jpg">
+<meta name="description" content="sawwの映像アルバム『SAE 2026.12.18』。森の葉音から柏の虫の声まで、15曲と映像をつないだ51分22秒。">
+<meta property="og:title" content="SAE 2026.12.18 — saww">
+<meta property="og:type" content="music.album">
+<meta property="og:url" content="https://sawwaudio.github.io/saww/sae-20261218/">
+<meta property="og:image" content="https://sawwaudio.github.io/saww/sae-20261218/cover.jpg">
+<meta property="og:description" content="森の葉音から柏の虫の声まで。全15曲をつなぐ映像アルバム。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070b0c">
+<title>SAE 2026.12.18 — saww</title>
+<style>
+:root{color-scheme:dark;--ink:#fcf8ed;--sun:#ffd196;--mist:#a9bebb;--wave:#9bdaca;--line:#283335;--bg:#070b0c;--roman:"Hiragino Sans","Noto Sans CJK JP","DejaVu Sans",sans-serif;--mono:ui-monospace,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 system-ui,var(--roman);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+h1,h2,p,ol{margin:0;padding:0}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;min-height:44px;background:none;color:inherit;cursor:pointer;font:inherit;border:0;text-decoration:none;touch-action:manipulation}
+button{min-width:44px}
+button:disabled{opacity:.3;cursor:default}
+button:not(:disabled):active{opacity:.7}
+:focus-visible{outline:2px solid var(--wave);outline-offset:3px}
+button svg{width:20px;height:20px;fill:currentColor}
+[hidden]{display:none!important}
+nav,.controls,.spool,.trackhead,.names{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav,.inner,.below{max-width:1060px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+nav{padding-top:env(safe-area-inset-top);color:var(--mist);font-size:13px;letter-spacing:.015em}
+main{min-height:90vh}
+#stage{position:relative;background:var(--bg);z-index:3}
+#frame{display:grid;place-items:center;background:#000;position:relative;overflow:hidden}
+#screen{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:65vh;max-height:65svh;object-fit:contain;cursor:pointer;touch-action:manipulation}
+.inner{padding-top:14px;padding-bottom:12px}
+h1{font:600 clamp(19px,4.8vw,25px)/1.25 system-ui,var(--roman);letter-spacing:-.03em;text-wrap:balance}
+#no,time,.num,#total{font:12px/1.4 var(--mono);white-space:nowrap;color:var(--mist)}
+#no{color:var(--sun)}
+.spool{gap:13px}
+#elapsed{color:var(--sun)}
+.scrub{height:44px;position:relative;flex:1;--pct:0%;isolation:isolate}
+.scrub:before,#ticks{position:absolute;inset:20px 0;height:4px}
+.scrub:before{content:"";background:linear-gradient(90deg,var(--sun) var(--pct),#596664 var(--pct))}
+.scrub:after{content:"";position:absolute;top:17px;width:10px;height:10px;left:clamp(0px,var(--pct) - 5px,100% - 10px);background:var(--ink);border-radius:50%;pointer-events:none}
+#ticks b{position:absolute;width:2px;height:7px;top:-2px;background:var(--bg);border-top:1px solid var(--mist)}
+#seek{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0;touch-action:pan-y}
+.scrub:focus-within{outline:1px solid var(--wave)}
+.controls{gap:4px}
+#toggle{border-radius:50%;width:48px;height:48px;background:var(--ink);color:#0c1213}
+#toggle .pause,.playing #toggle .play,.close,.theatre .expand{display:none}
+.playing #toggle .pause,.theatre .close{display:block}
+#prev{margin-right:5px}
+#next{margin-left:5px}
+#full{color:var(--mist)}
+#msg{font-size:13px;color:var(--sun);padding-top:6px}
+#msg:empty{display:none}
+#flash{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;max-width:90%;color:var(--ink);font-size:14px;text-align:center}
+#flash:empty{display:none}
+.trackhead{margin-top:16px;margin-bottom:10px}
+h2{font-size:17px;letter-spacing:-.02em}
+#top{color:var(--wave);font-size:13px}
+ol{list-style:none}
+li{border-top:1px solid var(--line)}
+.track{display:grid;grid-template-columns:28px 1fr 50px;gap:12px;justify-items:start;text-align:left;padding:12px 0;width:100%}
+.track time{justify-self:end}
+.track b{font-size:15px;font-weight:560}
+.track[aria-current=true]{background:linear-gradient(90deg,#152524,transparent);color:var(--sun)}
+.track[aria-current=true] .num{color:var(--sun)}
+.track .num{justify-self:center}
+footer{padding-block:22px max(32px,env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mist)}
+footer a{color:var(--wave)}
+@media(hover:hover){button:not(:disabled):hover,a:hover{color:var(--sun)}#toggle:hover{color:#030607;background:var(--sun)}}
+@media(max-width:370px){.controls{gap:0}#prev,#next{margin:0}#toggle{width:44px;height:44px}}
+@media(min-width:740px){#list{columns:2;column-gap:50px}li{break-inside:avoid}#no,time,.num,#total{font-size:13px}.inner{padding-top:20px}.controls{gap:12px}}
+@media(max-width:740px) and (min-height:680px){#stage{position:sticky;top:0}}
+@media(max-height:510px) and (orientation:landscape){#screen{max-height:57vh;max-height:57svh}.inner{padding-block:5px}.spool{margin-block:-4px}h1{font-size:17px}}
+body.theatre{overflow:hidden;background:black}
+.theatre #stage,#stage:fullscreen{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;background:#000;z-index:10;display:grid;align-items:center}
+.theatre #stage,.theatre #frame{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.theatre #frame{width:100%;height:100%}
+.theatre #screen{width:100%;height:100%;max-height:none;object-fit:contain}
+.theatre .inner{position:absolute;left:0;right:0;bottom:0;padding-top:36px;padding-bottom:max(12px,env(safe-area-inset-bottom));padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right));background:linear-gradient(transparent,#050707cd 34%,#050707ed);max-width:none;transition:opacity .26s}
+.theatre.quiet .inner{opacity:0;pointer-events:none}
+.theatre.quiet #screen{cursor:none}
+@media(prefers-reduced-motion:reduce){.theatre .inner{transition:none}}
+nav{height:auto;min-height:72px;justify-content:flex-start;gap:16px}
+nav img{border-radius:4px}
+nav a{font-weight:640;color:var(--ink);font-size:16px}
+nav h1{margin-right:auto;font-size:clamp(15px,4vw,19px);color:var(--ink);display:flex;align-items:center;gap:12px}
+nav .credits{font-size:13px;font-weight:480;color:var(--wave)}
+#name{font-size:clamp(17px,4.4vw,23px);font-weight:590}
+#list li{scroll-margin-top:8px}
+.track b small{color:var(--mist);display:block;font-weight:400;font-size:12px;margin-top:2px}
+#still{position:absolute;height:100%;width:100%;object-fit:contain;cursor:pointer}
+#badge{position:absolute;pointer-events:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#070b0c99;border:1px solid #fff9;backdrop-filter:blur(8px)}
+#badge svg{width:26px;height:26px;fill:var(--ink)}
+.playing #badge,#flash:not(:empty)~#badge{display:none}
+#motion{color:var(--wave);margin-left:auto;font-size:13px}
+#motion[aria-pressed=false]{color:var(--mist)}
+#trilogy{display:flex;width:100%;margin-top:0;min-height:62px;padding:10px 0;justify-content:space-between;border-block:1px solid var(--line);text-align:left;color:var(--wave);font-size:15px;font-weight:600}
+#trilogy span{color:var(--mist);font:12px var(--mono)}
+@media(max-width:380px){nav{gap:8px}nav h1{gap:6px}nav img{width:29px;height:29px}nav .credits{font-size:12px}}
+@media(max-height:480px) and (orientation:landscape){nav{min-height:44px}}
+</style>
+</head>
+<body>
+<nav><a href="/saww/">← saww</a><h1 lang="en"><img src="cover.jpg" width="40" height="40" alt="">SAE 2026.12.18</h1><a class="credits" href="credits.html">クレジット</a></nav>
+<main>
+<audio src="album.m4a" preload="none" playsinline></audio>
+<section id="stage" aria-label="映像プレーヤー">
+<div id="frame">
+<canvas id="screen" width="1280" height="720" role="img" aria-label="SAE 2026.12.18 の映像"></canvas>
+<img id="still" hidden src="cover.jpg" alt="">
+<div id="flash" role="status">映像を読み込んでいます…</div>
+<span id="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3L22 12L6 21Z"/></svg></span>
+</div>
+<div class="inner" hidden>
+<div class="names"><h2 id="name" lang="en"></h2><span id="no"></span></div>
+<div class="spool">
+<time id="elapsed">0:00</time>
+<div class="scrub"><div id="ticks"></div><input type="range" min="0" max="1" value="0" step=".05" id="seek" aria-label="アルバムの再生位置"></div>
+<time id="total"></time>
+</div>
+<div class="controls">
+<button aria-label="前の曲" id="prev"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4H7V20H4ZM20 4V20L8 12Z"/></svg></button>
+<button aria-label="再生" id="toggle"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="play" d="M6 3L22 12L6 21Z"/><path class="pause" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+<button aria-label="次の曲" id="next"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4H17V20H20ZM4 4V20L16 12Z"/></svg></button>
+<button id="motion" aria-pressed="true">映像 ON</button>
+<button id="full" aria-label="全画面にする"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-width="2" fill="none"><path class="expand" d="M9 4H4V9M15 4H20V9M20 15V20H15M9 20H4V15"/><path class="close" d="M4 9H9V4M15 4V9H20M20 15H15V20M9 20V15H4"/></g></svg></button>
+</div>
+<p id="msg" role="status"></p>
+</div>
+</section>
+<div class="below">
+<button id="trilogy" hidden lang="en">▶ Submerged Steps Ⅰ–Ⅲ <span>10:20</span></button>
+<div class="trackhead" hidden><h2 lang="en">Tracks</h2><button id="top">最初から再生</button></div>
+<ol id="list"></ol>
+<footer><a href="/saww/">← saww</a><span>saww audio ecosystem</span></footer>
+</div>
+</main>
+<noscript>映像と曲の選択には JavaScript が必要です。<audio preload="none" src="album.m4a" controls></audio></noscript>
+<script src="wood.js"></script>
+<script src="water.js"></script>
+<script src="dusk.js"></script>
+<script src="film.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

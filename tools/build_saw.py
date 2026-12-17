@@ -1192,7 +1192,14 @@ def saww_sections():
         f'<div class="links"><a href="{e(post["url"])}">Instagramで投稿を見る</a></div></div></article>'
         for post in S["sawwInstagram"]
     )
-    return f"""<div id="apps">{features}
+    return f"""<section class="sec saww-section" id="album"><div class="wrap">
+<a href="/saww/sae-20261218/" style="display:grid;grid-template-columns:min(36%,310px) minmax(0,1fr);align-items:center;gap:clamp(16px,5vw,72px);text-decoration:none">
+<img src="/saww/sae-20261218/cover.jpg" alt="" width="1080" height="1080" loading="lazy" style="border-radius:var(--r-s)">
+<div><span class="kicker" lang="en">Album</span>
+<h2 class="h-en" lang="en" style="font-size:clamp(23px,6.5vw,76px);line-height:1.15;margin-top:6px">SAE 2026.12.18</h2>
+<p lang="en" style="font:600 12px/1.5 var(--ui);color:var(--sub);letter-spacing:.08em;margin:10px 0 clamp(14px,2vw,28px)">15 TRACKS · 51:22</p>
+<span class="btn small">▶ 再生</span></div></a></div></section>
+<div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
 <div><p class="lead">太鼓や弦、動物の声からキックとベースを作る、四つ打ちの低音楽器。キックの余韻とベースの入りを合わせて、グルーヴを変えます。</p>
