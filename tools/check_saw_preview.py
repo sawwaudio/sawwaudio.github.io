@@ -338,7 +338,16 @@ class SawPreview(unittest.TestCase):
             for brand, anchor in links:
                 self.assertIn(f'id="{anchor}"', pages[brand])
             if origin != "yu":
-                self.assertIn('href="/yu/#tour"><img src="/saw/assets/fuji-tour.webp"', trail)
+                self.assertIn('href="/yu/#tour"><img src="/saw/assets/izu/fuji-small.webp"', trail)
+
+    def test_izu_photographs(self):
+        tour = (ROOT / "yu/index.html").read_text()
+        pages = tour + (SAW / "food/index.html").read_text() + (ROOT / "sou/index.html").read_text()
+        self.assertIn('property="og:image" content="https://sawwaudio.github.io/saw/assets/izu/fuji.webp"', tour)
+        for name in build_saw.IZU_PHOTOS:
+            self.assertIn(f"/saw/assets/izu/{name}.webp", pages)
+            for suffix in ("", "-small"):
+                self.assertTrue((SAW / "assets/izu" / f"{name}{suffix}.webp").is_file())
 
     def test_kamon_share_image(self):
         shared = f'{PUBLIC_URL}assets/icons/share-kamon.png'
@@ -458,7 +467,7 @@ class SawPreview(unittest.TestCase):
         self.assertIn('href="https://lin.ee/Qe5cvtY" rel="noopener">LINEで日程', touch)
         self.assertIn("発送のご相談", (SAW / "about/index.html").read_text())
         tour = play.split('id="tour"', 1)[1].split("</section>", 1)[0]
-        self.assertIn('src="/saw/assets/fuji-tour.webp"', tour)
+        self.assertIn('src="/saw/assets/izu/fuji.webp"', tour)
         self.assertIn(f'href="{build_saw.S["visual"]["fujiSite"]}"', tour)
         self.assertIn(f'href="{build_saw.S["visual"]["fuji"]}"', tour)
         self.assertNotIn('href=', tour.split("伊豆周辺のプライベートツアー", 1)[1])

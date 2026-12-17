@@ -547,6 +547,31 @@ def build_home():
     page("", "saw | 嗅覚・ヤードム、香水、空間の香り演出", brand["intro"], "", c, jsonld=[org, site])
 
 
+# The pink summit is the primary Fuji photograph across the six senses.
+FUJI = "fuji"
+IZU_PHOTOS = {
+    "harvest": "雪の富士山を背に、伊豆の畑で土を掘る二人",
+    "leaves": "伊豆の畑で陽を受ける野菜の葉脈",
+    "fuji": "雪の山頂が紅く染まる富士山",
+    "mist": "霞の向こうに浮かぶ富士山",
+    "coast": "岬の先に広がる青い海と小島",
+    "moon": "雲の上の青空に浮かぶ月",
+    "clouds": "海の上で赤く染まる雲",
+    "sun": "太陽から海面に伸びる光",
+    "ridge": "山の稜線と雲の間にのぞく太陽",
+    "horizon": "水平線に重なる太陽",
+    "trees": "木立の間に残る橙色の光",
+}
+
+
+def izu_photo(name, section, sizes="(min-width:900px) 44vw, 92vw"):
+    src = f"{BASE}assets/izu/{name}"
+    width, height = (1087, 1447) if name == "harvest" else (1108, 1477)
+    return (f'<a class="izu-photo" data-landscape="{section}" href="{src}.webp">'
+            f'<img src="{src}.webp" srcset="{src}-small.webp 480w, {src}.webp {width}w" sizes="{sizes}" '
+            f'width="{width}" height="{height}" loading="lazy" alt="{IZU_PHOTOS[name]}"></a>')
+
+
 def build_food():
     food = S["food"]
     notes = {n["id"]: n for n in S["plantNotes"]}
@@ -559,18 +584,19 @@ def build_food():
         for member in food["members"]
     )
     name = e(next(b["name"] for b in S["brandSites"] if b["id"] == "taste"))
-    intro = head(f"{name} | 味覚・伊豆の畑", food["description"], "food/", og_image=urljoin(CANONICAL, "assets/izu-field.webp"))
+    intro = head(f"{name} | 味覚・伊豆の畑", food["description"], "food/", og_image=urljoin(CANONICAL, "assets/izu/leaves.webp"), og_alt=IZU_PHOTOS["leaves"])
+    intro = intro.replace("</head>", viewer_assets() + "</head>")
     write("food/", intro + f"""
 <header>{strip_nav("taste")}{categories("taste")}</header>
 <main id="main" class="taste">
 <section class="taste-field" id="farm">
 <div class="taste-language"><span data-saw-language hidden></span></div>
-<img src="{BASE}assets/izu-field.webp" alt="" width="1792" height="1088" fetchpriority="high">
+<img src="{BASE}assets/izu/leaves.webp" alt="{IZU_PHOTOS["leaves"]}" width="1108" height="1477" fetchpriority="high">
 <div class="wrap"><p class="taste-mark">saw</p><h1>{e(food["title"])}</h1>
 <div class="field-nav"><a href="#box">野菜BOX ↓</a><a href="#curry">カレー研究 ↓</a></div></div>
 </section>
-<section class="wrap taste-intro"><div><span class="kicker">畑の近況</span><h2>伊豆で、自然農にふれる。</h2></div>
-<p class="lead">{e(food["description"])}</p></section>
+<section class="wrap taste-intro farm-portrait">{izu_photo("harvest", "伊寿")}<div><span class="kicker">畑の近況</span><h2>伊豆で、自然農にふれる。</h2>
+<p class="lead">{e(food["description"])}</p></div></section>
 <section id="box" class="taste-box"><div class="wrap split">
 <img src="{BASE}assets/izu-box.webp" alt="季節の野菜を詰め合わせたイメージ" width="992" height="1248" loading="lazy">
 <div><span class="kicker">{e(food["boxStatus"])}</span><h2 class="h2">季節の野菜BOX</h2>
@@ -1178,9 +1204,9 @@ def more_senses(key):
         "saw": ("#explore", "植物から香りを選ぶ", "/saw/assets/products/perfume-forest.webp"),
         "saww": ("#mixes", "香水に合わせたDJ Mix", "/saw/assets/sound/from-furniture-to-ambient.webp"),
         "sawww": ("#design", "家紋がひらく映像", "/saw/assets/kamon.svg"),
-        "taste": ("#curry", "伊豆野菜のカレー研究", "/saw/assets/izu-box.webp"),
+        "taste": ("#farm", S["food"]["title"], "/saw/assets/izu/leaves-small.webp"),
         "sou": ("#massage", "身体の柔らかさを探る", ""),
-        "yu": ("#tour", "富士山周辺を旅する", "/saw/assets/fuji-tour.webp"),
+        "yu": ("#tour", "富士山周辺を旅する", f"/saw/assets/izu/{FUJI}-small.webp"),
     }
     first = {
         "saw": ("saww", "taste"), "saww": ("saw", "sawww"), "sawww": ("saww", "yu"),
@@ -1254,6 +1280,11 @@ aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーシ�
 def sense_share(key, title, description, canonical):
     # A separate full-bleed image prevents Safari from falling back to the
     # root site's favicon or cropping art from the page.
+    if key == "yu":
+        return (f'<meta property="og:type" content="website"><meta property="og:url" content="{e(canonical)}">'
+                f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">'
+                f'<meta property="og:image" content="{urljoin(canonical, BASE)}assets/izu/{FUJI}.webp">'
+                f'<meta property="og:image:alt" content="{IZU_PHOTOS[FUJI]}">')
     assets = {"saww": ("sae", "share-sae.png"), "sawww": ("axiom", "share-axiom.png")}
     if key not in assets:
         return ""
@@ -1311,13 +1342,14 @@ def build_brand_roots():
 {ipad_drawings()}</div></div></section>
 """
     play += f"""<section class="sec feature" id="tour"><div class="wrap split">
-<a class="fuji-landscape" href="{e(art["fujiSite"])}" aria-label="富士山ツアー公式サイトへ">
-<img src="{BASE}assets/fuji-tour.webp" alt="山頂に笠雲がかかる富士山と裾野" width="870" height="600" loading="lazy"></a>
+<div class="fuji-pair">{izu_photo(FUJI, "遊", "(min-width:900px) 30vw, 56vw")}{izu_photo("mist", "遊", "(min-width:900px) 18vw, 34vw")}</div>
 <div><span class="kicker">観光　/　Private Tour</span>
 <h2 class="h2">{e(art["fujiTitle"]).replace("プライベートツアー", "<wbr>プライベートツアー")}</h2>
 <div class="links"><a href="{e(art["fujiSite"])}">富士山ツアー公式サイト ↗</a><a href="{e(art["fuji"])}">Instagram @fujiprivatetour ↗</a></div>
 <details class="story-fold"><summary>Instagramの投稿をここで見る</summary>{ig_tile(art["fuji"], art["fujiTitle"])}</details>
-<div class="region"><strong>{e(art["izuTitle"])}</strong><span>{e(art["izuStatus"])}</span></div></div></div></section>"""
+<div class="region"><strong>{e(art["izuTitle"])}</strong><span>{e(art["izuStatus"])}</span></div></div></div></section>
+<section class="wrap izu-album"><h2 class="kicker" lang="en">Izu　/　Sea &amp; Sky</h2>
+<div class="izu-strip">{''.join(izu_photo(n, "遊", "(min-width:900px) 16vw, 42vw") for n in ("coast","moon","clouds","sun","horizon","ridge"))}</div></section>"""
     body = f"""<section class="sec feature" id="massage"><div class="wrap split">
 {ig_tile(touch["post"], "柔 — JU / SOFTNESS")}
 <div><span class="kicker">マッサージ / JU</span><h2 class="h2">硬さを知り、<wbr>柔らかさを探る。</h2>
@@ -1329,8 +1361,8 @@ def build_brand_roots():
 <dt>日程</dt><dd>{e(touch["schedule"])}</dd></dl>
 <div class="hero-cta">{line_link("LINEで日程を相談する", "btn")}</div>
 </div></div></section>
-<section class="sec soft feature" id="yoga"><div class="wrap split top"><div><span class="kicker">Yoga</span><h2 class="h2">ヨガレッスン</h2></div>
-<div><p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">メールで受講を相談する</a></div></div></div></section>"""
+<section class="sec soft feature" id="yoga"><div class="wrap split"><div class="yoga-sky">{izu_photo("trees", "颯")}</div><div><span class="kicker">Yoga</span><h2 class="h2">ヨガレッスン</h2>
+<p class="lead">{e(touch["yoga"])}</p><div class="hero-cta"><a class="btn" href="{BASE}contact/?type=yoga#inquiry">メールで受講を相談する</a></div></div></div></section>"""
     for brand in S["brandSites"]:
         key = brand["id"]
         if key in ("saw", "taste"):
@@ -1361,7 +1393,7 @@ def build_brand_roots():
 {structured_data([metadata])}
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
-<link rel="canonical" href="{e(canonical)}">{sense_share(key, title, brand["intro"], canonical)}{viewer_assets() if key == "sawww" else ""}
+<link rel="canonical" href="{e(canonical)}">{sense_share(key, title, brand["intro"], canonical)}{viewer_assets() if key in ("sawww", "yu", "sou") else ""}
 <link rel="stylesheet" href="{versioned('/saw/assets/saw.css')}">
 <link rel="stylesheet" href="/assets/senses.css">
 <link rel="stylesheet" href="{versioned('/assets/language-menu.css')}">

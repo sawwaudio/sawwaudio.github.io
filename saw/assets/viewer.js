@@ -103,12 +103,16 @@
     const drawing = link.closest('.ipad-drawings');
     const movie = link === expand, crest = link.matches('.view-mark');
     const img = link.querySelector('img');
+    const landscape = link.dataset.landscape;
     const product = gallery?.dataset.title;
-    node('section').textContent = product ? gallery.dataset.series :
+    node('section').textContent = landscape ? 'saw   /   PHOTO' : product ? gallery.dataset.series :
       drawing ? 'sawww   /   DRAWING' : 'sawww   /   DESIGN';
-    node('title').textContent = movie ? 'Kamon Bloom' : drawing ? 'iPad Drawings' : product || img.alt;
+    node('title').textContent = landscape || (movie ? 'Kamon Bloom' : drawing ? 'iPad Drawings' : product || img.alt);
     node('label').textContent = gallery ? link.previousElementSibling.textContent :
-      drawing ? img.alt : movie ? '映像・無音' : 'ロゴ';
+      drawing || landscape ? img.alt : movie ? '映像・無音' : 'ロゴ';
+    const single = items.length === 1;
+    node('prev').disabled = node('next').disabled = single;
+    dialog.querySelector('output').hidden = single;
     dialog.querySelector('output').textContent = two(index + 1) + '  /  ' + two(items.length);
     palette.hidden = !crest;
     node('scale').hidden = movie;
@@ -134,7 +138,7 @@
       visual.draggable = false;
       visual.onload = render;
       visual.src = link.href;
-      if (!gallery && !drawing) visual.className = 'v-square';
+      if (!gallery && !drawing && !landscape) visual.className = 'v-square';
       stage.append(visual);
     }
     reset();
@@ -213,7 +217,7 @@
     node(actions[e.key]).click();
   };
   new ResizeObserver(render).observe(stage);
-  for (const selector of ['.yadom-gallery a', '.ipad-drawings a', '.expand-film,.view-mark,.view-logo']) {
+  for (const selector of ['[data-landscape]', '.yadom-gallery a', '.ipad-drawings a', '.expand-film,.view-mark,.view-logo']) {
     const links = [...document.querySelectorAll(selector)];
     links.forEach((link, i) => {
       link.setAttribute('aria-haspopup','dialog');
