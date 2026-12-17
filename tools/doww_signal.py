@@ -6,7 +6,7 @@ import numpy as np
 
 folder = Path(__file__).resolve().parents[1]/'assets/apps/doww'
 waves = {}
-for name in ('tidal-seam','02','low-extraction-ab','doww-loop','sae-loop','ssa-loop'):
+for name in ('tidal-seam','02','low-extraction-ab','doww-loop','sae-loop','ssa-loop','six-lines','six-lines-ab'):
     file = folder / (name+'.flac')
     if not file.exists():
         print('missing', file)

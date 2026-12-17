@@ -13,6 +13,16 @@
  const cuts=all('.cut').map(el=>({el,a:one('audio',el),btn:one('button',el),canvas:one('canvas',el)}))
  const media=[main,...cuts.map(c=>c.a)]
  const comparison=cuts.find(c=>c.btn.dataset.clip==='low-extraction-ab').a
+ const six=cuts.find(c=>c.btn.dataset.clip==='six-lines').a
+ const steps=all('[data-six]'),sixNow=one('#sixNow'),intro=sixNow.textContent
+ let currentStep=-2
+ function showStep(){
+  const n=six.paused&&six.currentTime===0?-1:Math.min(steps.length-1,Math.floor(six.currentTime/4))
+  if(currentStep===n)return
+  currentStep=n
+  steps.forEach((b,i)=>b.setAttribute('aria-current',String(i===n)))
+  sixNow.textContent=n<0?intro:(n?'＋ '+steps[n].lastChild.textContent+'　':'')+steps[n].dataset.title
+ }
  const cues=all('[data-cue]'),ab=one('#abNow'),initial=ab.textContent
  let previous=-2
  function indicate(){
@@ -57,8 +67,9 @@
   wave(one('#master'),'tidal-seam',t/64)
   if(visible&&animate&&!main.paused)drawKnot(t)
   indicate()
+  showStep()
   for(const c of cuts){
-   const duration=c.a===comparison?16:8
+   const duration=Number(c.btn.dataset.seconds)
    wave(c.canvas,c.btn.dataset.clip,c.a.currentTime/duration)
    one('time',c.el).textContent=time(Math.max(0,Math.ceil(duration-c.a.currentTime)))
   }
@@ -122,6 +133,7 @@
  for(const b of all('[data-jump]'))b.onclick=()=>{play(main,+b.dataset.jump);one('#listen').scrollIntoView()}
  for(const c of cuts)c.btn.onclick=()=>play(c.a)
  for(const b of cues)b.onclick=()=>play(comparison,+b.dataset.cue)
+ for(const b of steps)b.onclick=()=>play(six,+b.dataset.six)
  seek.oninput=()=>{const t=+seek.value
   if(main.readyState){main.currentTime=t;if(animate)drawKnot(t);refresh()}
   else play(main,t)
