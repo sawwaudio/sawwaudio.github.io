@@ -1,0 +1,126 @@
+{
+ "title": "SAE 2026.12.18",
+ "artist": "saww",
+ "tracks": [
+  {
+   "id": 21,
+   "title": "Hollow Wood Parade",
+   "ja": "木のうろのパレード",
+   "start": 0,
+   "duration": 218,
+   "bpm": 80
+  },
+  {
+   "id": 17,
+   "title": "Echoes Under Stone",
+   "ja": "石の下のこだま",
+   "start": 218,
+   "duration": 216,
+   "bpm": 112
+  },
+  {
+   "id": 9,
+   "title": "Submerged Steps Ⅰ",
+   "ja": "水底の足音 Ⅰ",
+   "start": 434,
+   "duration": 208,
+   "bpm": 120
+  },
+  {
+   "id": 16,
+   "title": "Submerged Steps Ⅱ",
+   "ja": "水底の足音 Ⅱ",
+   "start": 642,
+   "duration": 192,
+   "bpm": 120
+  },
+  {
+   "id": 20,
+   "title": "Submerged Steps Ⅲ",
+   "ja": "水底の足音 Ⅲ",
+   "start": 834,
+   "duration": 220,
+   "bpm": 120
+  },
+  {
+   "id": 28,
+   "title": "Tidal Semaphore",
+   "ja": "潮の手旗信号",
+   "start": 1054,
+   "duration": 222,
+   "bpm": 76
+  },
+  {
+   "id": 3,
+   "title": "Leeward",
+   "ja": "風下",
+   "start": 1276,
+   "duration": 104,
+   "bpm": 80
+  },
+  {
+   "id": 19,
+   "title": "Negative Depth",
+   "ja": "負の深度",
+   "start": 1380,
+   "duration": 212,
+   "bpm": 116
+  },
+  {
+   "id": 24,
+   "title": "A Door in the Current",
+   "ja": "流れの中の扉",
+   "start": 1592,
+   "duration": 204,
+   "bpm": 122
+  },
+  {
+   "id": 18,
+   "title": "Skipping the Current",
+   "ja": "流れを跳び越えて",
+   "start": 1796,
+   "duration": 195,
+   "bpm": 126
+  },
+  {
+   "id": 2,
+   "title": "Sandbars in Motion",
+   "ja": "動く砂州",
+   "start": 1991,
+   "duration": 216,
+   "bpm": 100
+  },
+  {
+   "id": 10,
+   "title": "Bells at Low Tide",
+   "ja": "干潮の鐘",
+   "start": 2207,
+   "duration": 243,
+   "bpm": 64
+  },
+  {
+   "id": 22,
+   "title": "Soft Fault Lines",
+   "ja": "やわらかな断層線",
+   "start": 2450,
+   "duration": 222,
+   "bpm": 92
+  },
+  {
+   "id": 13,
+   "title": "Headwaters",
+   "ja": "源流",
+   "start": 2672,
+   "duration": 200,
+   "bpm": 100
+  },
+  {
+   "id": 7,
+   "title": "Kashiwa Afterglow",
+   "ja": "柏の残照",
+   "start": 2872,
+   "duration": 210,
+   "bpm": 76
+  }
+ ]
+}

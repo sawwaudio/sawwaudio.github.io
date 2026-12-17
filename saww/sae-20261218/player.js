@@ -1,0 +1,217 @@
+(async function(){
+'use strict';
+const $=s=>document.querySelector(s), stage=$('#stage'), canvas=$('#screen'), audio=$('audio'), seek=$('#seek');
+const pad=n=>String(n).padStart(2,'0'), clock=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60));
+const show=s=>{$('#msg').textContent=s};
+let data;
+const ready=Promise.resolve(window.filmReady).then(()=>typeof window.paintFilm==='function',()=>false);
+try{
+  const r=await fetch('album.json',{cache:'no-store'});
+  if(!r.ok) throw Error('Album unavailable');
+  data=await r.json();
+
+}catch(err){
+  $('#flash').textContent='曲目を読み込めませんでした。ページを再読み込みしてください。';
+  return;
+}
+const songs=data.tracks,starts=[];
+let total=0;
+for(const t of songs){starts.push(total);total+=Number(t.duration)}
+const first=songs.findIndex(t=>t.title.startsWith('Submerged Steps'));
+const buttons=[];
+let motion=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=false;
+let current=-1, pending=null, last=-1, token=0, raf=0, timer=0, drag=false, failed=false;
+seek.max=total;
+$('#total').textContent=clock(total);
+const at=()=>pending??audio.currentTime;
+function display(){
+  const on=motion&&!failed;
+  $('#still').hidden=on&&loaded;
+  $('#motion').setAttribute('aria-pressed',String(on));
+  $('#motion').disabled=failed;
+  $('#motion').textContent=failed?'音声のみ':on?'映像 ON':'映像 OFF';
+}
+$('#motion').onclick=()=>{motion=!motion;display();last=-1;draw(at());wake()};
+function expose(i){
+  if(i===current)return;
+  current=i;
+  const t=songs[i];
+  $('#name').textContent=t.title;
+  $('#no').textContent=pad(i+1)+' / '+pad(songs.length);
+  $('#prev').disabled=i===0;
+  $('#next').disabled=i===songs.length-1;
+  buttons.forEach((b,j)=>b.setAttribute('aria-current',j===i));
+  if('mediaSession' in navigator && 'MediaMetadata' in window){
+    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'saww',album:data.title,artwork:[{src:'cover.jpg',type:'image/jpeg'}]});
+  }
+}
+function draw(now){
+  const t=Math.min(total,Math.max(0,now));
+  let i=songs.length-1;
+  while(i>0&&t<starts[i])i--;
+  expose(i);
+  if(!drag)seek.value=t;
+  if(Math.floor(t)!==Math.floor(last)){
+    $('#elapsed').textContent=clock(t);
+    seek.setAttribute('aria-valuetext',clock(t)+' / '+clock(total));
+  }
+  $('.scrub').style.setProperty('--pct',100*t/total+'%');
+  if(motion&&loaded&&!failed&&t!==last){
+    try{
+      window.paintFilm(canvas,data,Math.min(t,total-.001));
+    }catch(err){
+      failed=true;
+      display();
+      console.error(err);
+    }
+  }
+  last=t;
+}
+function tick(){
+  raf=0;
+  const t=at();
+  if(!drag&&Math.abs(t-last)>=(motion&&loaded&&!failed?1/31:.1))draw(t);
+  if(!audio.paused&&!document.hidden)raf=requestAnimationFrame(tick);
+}
+function loop(){
+  if(!raf&&!audio.paused&&!document.hidden)raf=requestAnimationFrame(tick);
+}
+function resize(){
+  const w=Math.max(960,Math.min(1440,Math.round(canvas.clientWidth*(devicePixelRatio||1)/16)*16));
+  if(canvas.width===w)return;
+  canvas.width=w;canvas.height=w*9/16;
+  last=-1;
+  draw(at());
+}
+function cue(t){
+  pending=Math.min(total-.01,Math.max(0,t));
+  draw(pending);
+  if(audio.readyState>0){audio.currentTime=pending;pending=null}
+}
+function problem(){
+  show('音源を読み込めません。接続を確認して、もう一度再生してください。');
+  wake();
+}
+function start(){
+  const seq=++token;
+  show('');
+  if(audio.error){pending=Math.min(total-.01,at());audio.load()}
+  audio.play().catch(e=>{if(token===seq&&e.name!=='AbortError')problem()});
+}
+function go(t){
+  cue(t);start();wake();
+}
+function toggle(){
+  if(!audio.paused)audio.pause();
+  else{if(audio.ended)cue(0);start()}
+  wake();
+}
+function focusPlayer(){
+  if(stage.getBoundingClientRect().top<-3) stage.scrollIntoView({block:'start'});
+}
+for(const [i,t] of songs.entries()){
+  const li=document.createElement('li'),button=document.createElement('button');
+  button.className='track';button.dataset.track=pad(i+1);
+  button.innerHTML='<span class="num"></span><b></b><time></time>';
+  button.querySelector('.num').textContent=pad(i+1);
+  const label=button.querySelector('b');
+  label.textContent=t.title;
+  label.lang='en';
+  if(t.ja){
+    const small=document.createElement('small');
+    small.lang='ja';
+    small.textContent=t.ja;
+    label.append(small);
+  }
+  button.querySelector('time').textContent=clock(t.duration);
+  button.onclick=()=>{go(starts[i]);focusPlayer()};
+  $('#list').append(li);li.append(button);buttons.push(button);
+  if(i){
+    const mark=document.createElement('b');
+    mark.style.left=100*starts[i]/total+'%';$('#ticks').append(mark);
+  }
+}
+function wake(){
+  document.body.classList.remove('quiet');
+  clearTimeout(timer);
+  if(!audio.paused&&!drag&&document.body.classList.contains('theatre')){
+    timer=setTimeout(()=>document.body.classList.add('quiet'),2450);
+  }
+}
+function theatre(on){
+  document.body.classList.toggle('theatre',on);
+  $('#full').setAttribute('aria-label',on?'全画面を終了':'全画面にする');
+  wake();
+  requestAnimationFrame(resize);
+}
+function fullscreen(){
+  if(document.body.classList.contains('theatre')){
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    theatre(false);
+  }else{
+    theatre(true);
+    if(stage.requestFullscreen&&document.fullscreenEnabled)stage.requestFullscreen().catch(()=>{});
+  }
+}
+document.addEventListener('fullscreenchange',()=>theatre(Boolean(document.fullscreenElement)));
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')wake()});
+stage.addEventListener('focusin',wake);
+$('#still').onclick=canvas.onclick=()=>{
+  if(document.body.classList.contains('theatre')&&document.body.classList.contains('quiet'))wake();
+  else toggle();
+};
+$('#full').onclick=fullscreen;
+$('#toggle').onclick=toggle;
+$('#prev').onclick=()=>{if(current>0)go(starts[current-1])};
+$('#next').onclick=()=>{if(current<songs.length-1)go(starts[current+1])};
+$('#top').onclick=()=>{go(0);focusPlayer()};
+$('#trilogy').onclick=()=>{go(starts[first]);focusPlayer()};
+seek.onpointerdown=()=>{drag=true;wake()};
+seek.oninput=()=>{cue(Number(seek.value));wake()};
+seek.onpointercancel=seek.onpointerup=seek.onlostpointercapture=()=>{drag=false;wake()};
+audio.onloadedmetadata=()=>{if(pending!==null)cue(pending)};
+audio.ontimeupdate=()=>{
+  if(document.hidden&&!drag){
+    let i=songs.length-1;
+    while(i>0&&at()<starts[i])i--;
+    expose(i);
+  }
+};
+audio.onplay=()=>{stage.classList.add('playing');$('#toggle').setAttribute('aria-label','一時停止');loop();wake()};
+audio.onpause=()=>{stage.classList.remove('playing');$('#toggle').setAttribute('aria-label','再生');draw(at());wake()};
+audio.onseeked=()=>draw(at());
+audio.onended=()=>{draw(total);wake()};
+audio.onwaiting=()=>{if(!audio.paused&&!audio.error)show('読み込み中…')};
+audio.onplaying=()=>{show('');loop()};
+audio.onerror=problem;
+window.addEventListener('resize',resize);
+window.addEventListener('pagehide',()=>audio.pause());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(at());loop()}});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape')theatre(false);
+  if(e.target===seek||e.target.closest('select,summary'))return;
+  if(e.key==='f')fullscreen();
+  if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();cue(at()+(e.key==='ArrowRight'?10:-10));wake();
+  }
+});
+if('mediaSession'in navigator){
+  for(const [key,id] of [['nexttrack','#next'],['previoustrack','#prev']]){
+    try{navigator.mediaSession.setActionHandler(key,()=>$(id).click())}catch{}
+  }
+}
+$('.inner').hidden=$('#trilogy').hidden=$('.trackhead').hidden=false;
+$('#flash').textContent='';
+const q=new URLSearchParams(location.search);
+const ix=Number(q.get('track'))-1;
+let initial=starts[ix]??0;
+if(q.has('trilogy'))initial=starts[first];
+if(q.has('at')&&Number.isFinite(Number(q.get('at'))))initial=Number(q.get('at'));
+display();
+cue(initial);resize();
+loaded=await ready;
+failed=!loaded;
+display();last=-1;draw(at());
+})();
