@@ -386,7 +386,9 @@ class SawPreview(unittest.TestCase):
         design = html.split('id="design"', 1)[1].split('id="art"', 1)[0]
         self.assertNotIn('デザインについて', design)
         self.assertNotIn('design-note', design)
-        self.assertEqual(design.count('class="view-logo"'), 6)
+        self.assertEqual(design.count('class="view-logo"'), 7)
+        self.assertLess(design.index('sae-20261218/cover.jpg'), design.index('bloom-square-saw.mp4'))
+        self.assertIn('class="design-link" href="/saww/sae-20261218/"', design)
         self.assertEqual(design.count('class="view-mark"'), 1)
         self.assertIn('href="/daww/"', design)
         for asset in ('icon-512.png', 'wordmark.svg'):
