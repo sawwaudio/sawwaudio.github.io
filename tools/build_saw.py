@@ -1193,12 +1193,15 @@ def saww_sections():
         for post in S["sawwInstagram"]
     )
     return f"""<section class="sec saww-section" id="album"><div class="wrap">
-<a href="/saww/sae-20261218/" style="display:grid;grid-template-columns:min(36%,310px) minmax(0,1fr);align-items:center;gap:clamp(16px,5vw,72px);text-decoration:none">
-<img src="/saww/sae-20261218/cover.jpg" alt="" width="1080" height="1080" loading="lazy" style="border-radius:var(--r-s)">
-<div><span class="kicker" lang="en">Album</span>
-<h2 class="h-en" lang="en" style="font-size:clamp(23px,6.5vw,76px);line-height:1.15;margin-top:6px">SAE 2026.12.18</h2>
-<p lang="en" style="font:600 12px/1.5 var(--ui);color:var(--sub);letter-spacing:.08em;margin:10px 0 clamp(14px,2vw,28px)">15 TRACKS · 51:22</p>
-<span class="btn small">▶ 再生</span></div></a></div></section>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;gap:clamp(22px,5vw,72px)">
+<a href="/saww/sae-20261218/" style="display:block;max-width:520px"><img src="/saww/sae-20261218/cover.jpg" alt="SAE 2026.12.18" width="1080" height="1080" loading="lazy" style="border-radius:var(--r-s);display:block;width:100%;height:auto"></a>
+<div><span class="kicker" lang="en">Film Album　/　15 Tracks　/　51:22</span>
+<h2 class="h-en" lang="en" style="font-size:clamp(32px,6vw,76px);letter-spacing:-.02em;line-height:1.13;margin:12px 0 18px">SAE 2026.12.18</h2>
+<p class="lead" style="max-width:31em;margin:0">森でキツツキが刻むリズムから、柏の夜を満たす虫の声まで。<span lang="en">saww audio ecosystem</span>で野外の録音と楽器の音を重ね、15曲をひとつの映像作品に仕立てました。</p>
+<div style="display:flex;align-items:center;gap:4px clamp(18px,3vw,32px);flex-wrap:wrap;margin-top:22px">
+<a class="btn small" href="/saww/sae-20261218/">▶ アルバムを再生</a>
+<a class="hero-secondary" href="https://www.youtube.com/@sawwaudioecosystem" target="_blank" rel="noopener noreferrer">YouTube チャンネル</a>
+</div></div></div></div></section>
 <div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
@@ -1313,7 +1316,10 @@ aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーシ�
         (S["press"]["name"], "/saw/assets/anomaly-press-print.jpg", "#press"),
         ("saw", "/saw/assets/logo.webp", "/saw/"),
     ]
-    items = [bloom]
+    jacket = '''<div class="design-piece">
+<a class="view-logo" href="/saww/sae-20261218/cover.jpg" aria-label="SAE 2026.12.18 のジャケットを拡大"><img src="/saww/sae-20261218/cover.jpg" width="1080" height="1080" alt="SAE 2026.12.18" loading="lazy"></a>
+<a class="design-link" href="/saww/sae-20261218/"><span>SAE 2026.12.18　アルバムを聴く</span></a></div>'''
+    items = [jacket, bloom]
     for name, src, url in works:
         label = ('<img src="/assets/apps/daww/wordmark.svg" width="71" height="16" alt="DAWW" loading="lazy">'
                  if name == "DAWW" else e(name))
@@ -1373,7 +1379,7 @@ def build_brand_roots():
 <div><span class="kicker">The Anomaly Press</span><h2 class="h2 identity"><img src="{BASE}assets/anomaly-press-print.jpg" width="88" height="88" alt="" loading="lazy">{e(press["name"])}</h2>
 <p class="lead">{e(press["text"])}</p><div class="links"><a href="{e(press["post"])}">Instagramで投稿を見る</a><a href="{e(press["profile"])}">{e(press["handle"])}</a></div></div></div></section>
 <section class="sec feature" id="design"><div class="wrap split top">
-<div><span class="kicker">Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
+<div><span class="kicker">Artwork, Web &amp; Logo Design</span><h2 class="h2">デザイン</h2>
 <p class="lead">{e(art["design"])}</p>
 <p class="lead">用途や届けたい相手、希望の納期や予算をお聞かせください。</p>
 <div class="hero-cta"><a class="btn" href="{BASE}contact/?type=design#inquiry">デザインを依頼する</a>{line_link("LINEで相談する ↗", "hero-secondary")}</div></div>
