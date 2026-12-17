@@ -9,6 +9,7 @@ python3 tools/build_products.py → daww/index.html・en/daww/index.html・axiom
 """
 import os, re, html
 from asset_version import versioned
+from daww_music import add_music
 from browser_icons import icon_links
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -297,7 +298,7 @@ for lang in ('ja', 'en'):
 out = {}
 for lang in ('ja', 'en'):
     pre = '' if lang == 'ja' else 'en/'
-    out[pre + 'daww/index.html'] = page(lang, 'daww', 'daww')
+    out[pre + 'daww/index.html'] = add_music(page(lang, 'daww', 'daww'), lang)
     out[pre + 'axiom-vision/index.html'] = page(lang, 'axv', 'axiom-vision')
 for p, s in out.items():
     os.makedirs(os.path.dirname(os.path.join(ROOT, p)), exist_ok=True)

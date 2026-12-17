@@ -24,7 +24,7 @@
 
 
 <link rel="stylesheet" href="/assets/site.css?v=9">
-<link rel="stylesheet" href="/assets/senses.css"></head>
+<link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="/assets/apps/daww/ambient.css?v=388cdd2b7c3d"><script defer src="/assets/apps/daww/ambient.js?v=69f43554558d"></script></head>
 <body>
 <a class="skip" href="#main">本文へ</a>
 <nav class="senses" id="senses" aria-label="感覚から選ぶ"><div><a href="/saw/"><b>saw</b><span>嗅覚</span></a><a href="/saww/" aria-current="true"><b>saww</b><span>聴覚</span></a><a href="/sawww/"><b>sawww</b><span>視覚</span></a><a href="/saw/food/"><b>伊寿</b><span>味覚</span></a><a href="/sou/"><b>颯</b><span>触覚</span></a><a href="/yu/"><b>遊</b><span>第六感</span></a></div></nav><nav class="appbar" id="appbar" aria-label="saw のサイト"><div class="wrap"><span class="appbar-k">saw のサイト</span><a href="/"><b>SAE</b><span>自然を楽器にする</span></a><a href="https://sawwaudio.github.io/sound-archeology/home.html?utm_source=sae_site&amp;utm_medium=referral&amp;utm_campaign=family"><b>SSA</b><span>名曲を、実録の楽器で鳴らす</span></a><a href="/doww/"><b>DOWW</b><span>四つ打ちの低音楽器</span></a><a href="/daww/" aria-current=page><b>DAWW</b><span>素材を、曲に仕上げる</span></a><a href="/saww/#mixes"><b>DJ</b><span>DJ Mix</span></a></div></nav><script>(function(){var w=document.querySelector("#appbar .wrap"),a=w&&w.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>w.clientWidth)w.scrollLeft=a.offsetLeft-16})()</script><header class="top"><div class="wrap">
@@ -37,6 +37,32 @@
 <div class="ctas"><a class="btn primary" href="https://sawwaudio.github.io/audio-ecosystem/?open=daw&amp;lang=ja" rel="noopener">SAE で DAWW を開く</a><a class="btn ghost" href="https://sawwaudio.github.io/sound-archeology/?lang=ja#rack" rel="noopener">SSA で開く（スタジオの欄）</a></div>
 <p class="note">DAWWと音声ファイルの書き出しは共通のPROプランで使えます。セッションビューとワープはSAE版の機能です。</p>
 </div><figure style="margin:0"><div class="pm-media"><video width="1280" height="720" src="/assets/p/daww-ja.mp4?v=e0cfd45cc850" poster="/assets/p/daww-poster-ja.webp?v=d5f188be5239" muted controls playsinline preload="none" aria-label="DAWW を使っているところ"></video></div><figcaption class="pm-cap">SAE版の操作例（無音）。7トラックの中から1小節を選んでループし、セッションビューで3つのシーンを切り替えます。</figcaption></figure></div></section>
+<!-- ambient:start -->
+<section id="ambient" class="tight" aria-labelledby="ambient-title"><div class="wrap">
+<p class="kicker">Ambient Studies / DAWW</p>
+<h2 id="ambient-title">ディレイを聴く、三つの小品。</h2>
+<p>SSAのピアノに、SAEの自然音を重ねました。ピアノにかけるDAWWのディレイを、曲ごとに変えています。</p>
+<article class="study" style="--wave:url('/assets/apps/daww/between-stems.svg?v=9d6eb1f20dae')">
+<div><small>01　Tape Echo · 469 ms</small><h3>竹の間</h3></div>
+<div class="listen"><audio controls preload="none" aria-label="竹の間" src="/assets/apps/daww/between-stems.mp3?v=1c58f8ff0c3e"></audio>
+<button hidden type="button"></button><input hidden type="range" min="0" max="88" value="0" step="0.1" aria-label="竹の間 再生位置"><output hidden aria-live="off">0:00 / 1:28</output></div>
+<p>竹林の小川に、ピアノの音が少しずつ揺れながら重なる。鍵盤を離したあとの、三つのヘッドの響きに耳を澄ませて。</p></article>
+<article class="study" style="--wave:url('/assets/apps/daww/undercurrent.svg?v=ee8d3f406d5d')">
+<div><small>02　Ping Pong · 375 ms + DOWW</small><h3>水脈</h3></div>
+<div class="listen"><audio controls preload="none" aria-label="水脈" src="/assets/apps/daww/undercurrent.mp3?v=e167f5c7e472"></audio>
+<button hidden type="button"></button><input hidden type="range" min="0" max="96" value="0" step="0.1" aria-label="水脈 再生位置"><output hidden aria-live="off">0:00 / 1:36</output></div>
+<p>左右を行き交うピアノの下に、DOWWの低音が入る。曲の途中で低音がふっと抜けると、水の音が近づいてくる。</p></article>
+<article class="study" style="--wave:url('/assets/apps/daww/leeward.svg?v=4d0f7bf514f2')">
+<div><small>03　Reverse Delay · 1.45 s</small><h3>風の裏</h3></div>
+<div class="listen"><audio controls preload="none" aria-label="風の裏" src="/assets/apps/daww/leeward.mp3?v=74a78f55b8ce"></audio>
+<button hidden type="button"></button><input hidden type="range" min="0" max="104" value="0" step="0.1" aria-label="風の裏 再生位置"><output hidden aria-live="off">0:00 / 1:44</output></div>
+<p>森の風に溶けたピアノが、逆再生でふたたび立ち上がる。最後の一音は、大聖堂の残響の中へ。</p></article>
+<details><summary>音源とクレジット</summary>
+<p>SSA · <a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> — Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>) · サンプルを演奏・加工</p>
+<p>SAE · Freesound (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>) · 01 <a href="https://freesound.org/people/tomasloos/sounds/843520/">tomasloos</a> / 02 <a href="https://freesound.org/people/ultraaccel/sounds/617253/">ultraaccel</a> / 03 <a href="https://freesound.org/people/kvgarlic/sounds/669113/">kvgarlic</a></p>
+<p>02 · <a href="/doww/">DOWW</a> — 「潮の目」の低音ループ</p>
+</details></div></section>
+<!-- ambient:end -->
 <section class="tight" aria-labelledby="ch" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap"><p class="kicker">できること</p><h2 id="ch">素材を集めて、並べて、仕上げる。</h2>
 <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-top:28px"><article class="role"><h3>素材をそのままトラックへ</h3><p>自然の録音、実録音の楽器、サンプラーのパッド、ルーパーの録音、SSA の録音を、一覧から押して置くだけ。最大 16 トラック。</p></article><article class="role"><h3>いま鳴っている音を録る</h3><p>● を押すと、SAE で鳴らしている自然と楽器とペダルの音を、そのままクリップとして録れます。</p></article><article class="role"><h3>トラックごとのエフェクト</h3><p>SAE のペダルを、トラックごとに 6 個まで好きな順でつなげます。書き出しにも、聴いた通りの音で入ります。</p></article><article class="role"><h3>オートメーション</h3><p>音量とパンを、線で時間に沿って動かせます。点を押して足し、ドラッグで動かします。</p></article><article class="role"><h3>ピアノロール</h3><p>実録音の楽器で旋律を打ち込めます。音符は、その楽器のいちばん近い実際の録音から鳴ります。</p></article><article class="role"><h3>セッションビュー（SAE版）</h3><p>マスを押して、次の小節の頭から繰り返し鳴らすライブ用の画面。シーンでまとめて切り替え、演奏をそのままアレンジに録れます。</p></article><article class="role"><h3>ワープ（SAE版）</h3><p>音の高さを変えずに、素材のテンポを BPM に合わせます。「小節に合わせる」で、ループ素材がちょうど 1・2・4・8 小節に。</p></article><article class="role"><h3>出どころつきの書き出し</h3><p>WAV に書き出すと、BS.1770 の音量（LUFS）とトゥルーピークを表示し、使った録音のクレジットをファイルに添えます。</p></article></div></div></section>
 <section class="tight" aria-labelledby="gh2"><div class="wrap"><p class="kicker">SAE版の操作画面</p><h2 id="gh2">DAWW</h2><div class="gallery"><figure><img src="/assets/p/daww-arrange-ja.webp?v=78f7215e7e6b" alt="アレンジ" width="1280" height="720" loading="lazy" decoding="async"><figcaption><b>アレンジ</b>クリップを選び、「選択をループ」を押すと、その区間を繰り返し聴けます。キーボードでは Shift＋L。</figcaption></figure><figure><img src="/assets/p/daww-session-ja.webp?v=586b26a1259d" alt="セッションビュー" width="1280" height="720" loading="lazy" decoding="async"><figcaption><b>セッションビュー</b>マスを押すと次の小節の頭から繰り返し鳴ります。左の ▶ で行（シーン）をまとめて。「● アレンジに録る」で演奏がそのままクリップに。</figcaption></figure><figure><img src="/assets/p/daww-pianoroll-ja.webp?v=4109ebdbe32c" alt="ピアノロール" width="1600" height="867" loading="lazy" decoding="async"><figcaption><b>ピアノロール</b>実録音のハープで旋律を打ち込み。音符を押して置き、ドラッグで動かします。</figcaption></figure><figure class="g-phone"><img src="/assets/p/daww-phone-ja.webp?v=470651f7e02c" alt="iPhone でも" width="720" height="1226" loading="lazy" decoding="async"><figcaption><b>iPhone でも</b>音を押してからマスや場所を押せば置けます。指だけで最後まで作れます。</figcaption></figure></div></div></section>
