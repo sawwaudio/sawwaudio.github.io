@@ -7,7 +7,7 @@ SITE = json.loads((Path(__file__).resolve().parents[1] / "saw/data/site.json").r
 CATEGORIES = {
     "saw": [("/saw/products/yadom/", "ヤードム"), ("/saw/products/perfume/", "香水"),
             ("/saw/space/", "空間演出"), ("/saw/research/", "研究")],
-    "saww": [("#album", "Album"), ("#saww-audio-ecosystem", "SAE"), ("#sound-archeology", "SSA"), ("#doww", "DOWW"), ("#daww", "DAWW"), ("#mixes", "DJ")],
+    "saww": [("#saww-audio-ecosystem", "SAE"), ("#sound-archeology", "SSA"), ("#doww", "DOWW"), ("#daww", "DAWW"), ("#album", "Album"), ("#mixes", "DJ")],
     "taste": [("#farm", "伊豆の畑"), ("#curry", "カレー")],
     "sawww": [("#axiom", "AXIOM VISION"), ("#press", "異常記録舎"), ("#design", "デザイン"), ("#art", "絵")],
     "yu": [("#serena", "Serena"), ("#tour", "観光")],

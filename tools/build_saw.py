@@ -1193,7 +1193,7 @@ def saww_sections():
         f'<div class="links"><a href="{e(post["url"])}">Instagramで投稿を見る</a></div></div></article>'
         for post in S["sawwInstagram"]
     )
-    return f"""<section class="sec saww-section" id="album"><div class="wrap">
+    album = f"""<section class="sec saww-section" id="album"><div class="wrap">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;gap:clamp(22px,5vw,72px)">
 <a href="/saww/sae-20261218/" style="display:block;max-width:520px"><img src="/saww/sae-20261218/cover.jpg" alt="SAE 2026.12.18" width="1080" height="1080" loading="lazy" style="border-radius:var(--r-s);display:block;width:100%;height:auto"></a>
 <div><span class="kicker" lang="en">Film Album　/　15 Tracks　/　51:22</span>
@@ -1208,9 +1208,9 @@ def saww_sections():
 <span><strong style="display:block;font-size:clamp(16px,3vw,28px)">オリジナルアルバム制作・監修</strong>
 <span style="display:block;color:#ffd396;font-size:14px;margin-top:6px">通常　1曲11,000円／10曲100,000円<br>SAEのInstagram相互フォロワー20組限定<br>1曲5,000円／10曲50,000円</span></span>
 <span aria-hidden="true" style="font-size:28px;color:#ffd396">→</span></a>
-<div class="links"><a href="#apps">制作に使った楽器を見る ↓</a><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a><a href="#mixes">香りとDJ Mix ↓</a></div>
-</div></section>
-<div id="apps">{features}
+<div class="links"><a href="#apps">制作に使った楽器を見る ↑</a><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a><a href="#mixes">香りとDJ Mix ↓</a></div>
+</div></section>"""
+    return f"""<div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
 <div><p class="lead">太鼓や弦、動物の声からキックとベースを作る、四つ打ちの低音楽器。キックの余韻とベースの入りを合わせて、グルーヴを変えます。</p>
@@ -1222,6 +1222,7 @@ def saww_sections():
 <div class="hero-cta"><a class="btn" href="/daww/">DAWW公式サイト</a><a class="hero-secondary" href="/audio-ecosystem/?open=daw&amp;lang=ja">SAE版を開く ↗</a></div>
 <p class="app-note">DAWWはPROプランの機能です。</p>
 <a class="app-insta" id="axiom" href="/sawww/#axiom">音を映像にする　AXIOM VISION →</a></div></div></section></div>
+{album}
 <section class="sec saww-section" id="mixes"><div class="wrap"><h2 class="h2">DJ Mix</h2>
 <details class="story-fold"><summary><img class="kamon" width="38" height="38" loading="lazy" src="{BASE}assets/kamon.svg" alt="">DJプロフィール</summary>
 <div class="intro-text">{prose(S["artistBio"])}</div></details>
@@ -1271,7 +1272,7 @@ def more_senses(key):
         "yu": ("#tour", "富士山周辺を旅する", f"/saw/assets/izu/{FUJI}-small.webp"),
     }
     if key != "saw":
-        routes["saww"] = ("#album", "自然の音を15曲の映像で聴く", sae_release.ALBUM + "cover.jpg")
+        routes["saww"] = ("#apps", "自然の音で演奏し、曲をつくる", "/assets/icon.svg")
     if key == "saww":
         routes["sawww"] = ("#axiom", "音を映像にする", "/assets/axiom-mark.svg")
     first = {
@@ -1441,7 +1442,7 @@ def build_brand_roots():
         media = {"saww": featured_film(S["visualFilm"], excerpt=True), "sawww": visual_demo}
         if key in media:
             sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
-{brand_intro(brand)}{sae_release.release_link() if key == "saww" else ""}
+{brand_intro(brand)}
 </div>
 {media[key]}
 </div></section>"""

@@ -222,7 +222,7 @@ class SawPreview(unittest.TestCase):
     def test_sae_album_entry(self):
         album = ROOT / "saww/sae-20261218"
         self.assertEqual(len(json.loads((album / "album.json").read_text())["tracks"]), 15)
-        for path in ("index.html", "en/index.html", "download/index.html", "en/download/index.html", "saww/index.html"):
+        for path in ("index.html", "en/index.html", "download/index.html", "en/download/index.html"):
             with self.subTest(path=path):
                 html = (ROOT / path).read_text()
                 marker = '<a class="sae-release" href="/saww/sae-20261218/">'
@@ -318,7 +318,7 @@ class SawPreview(unittest.TestCase):
         self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
-            "saww": ["Album", "SAE", "SSA", "DOWW", "DAWW", "DJ"],
+            "saww": ["SAE", "SSA", "DOWW", "DAWW", "Album", "DJ"],
             "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
@@ -357,8 +357,9 @@ class SawPreview(unittest.TestCase):
         self.assertNotEqual(build_saw.S["axiom"]["opening"]["src"], build_saw.S["axiom"]["work"]["src"])
         self.assertIn('id="team"', taste.split("<footer")[1])
         self.assertNotIn("カリー", taste)
-        positions = [music.index(token) for token in ('<h1 class="h-en">saww</h1>', '<h2>聴覚</h2>', 'humpback.mp4', 'id="album"', 'id="apps"', 'id="saww-audio-ecosystem"', 'id="sound-archeology"', 'id="daww"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
+        positions = [music.index(token) for token in ('<h1 class="h-en">saww</h1>', '<h2>聴覚</h2>', 'humpback.mp4', 'id="apps"', 'id="saww-audio-ecosystem"', 'id="sound-archeology"', 'id="daww"', 'id="album"', 'id="mixes"', 'id="instagram"', 'id="schedule"')]
         self.assertEqual(positions, sorted(positions))
+        self.assertNotIn('class="sae-release"', music)  # /saww/ は音楽活動全体の入口：冒頭はアルバムの帯ではなく活動の紹介
         album = music.split('id="album"', 1)[1].split('</section>', 1)[0]
         self.assertIn('href="/saww/sae-20261218/"', album)
         self.assertIn('src="/saww/sae-20261218/cover.jpg"', album)
