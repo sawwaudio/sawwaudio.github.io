@@ -106,7 +106,7 @@ function expose(i){
   $('#next').disabled=i===songs.length-1;
   buttons.forEach((b,j)=>b.setAttribute('aria-current',j===i));
   if('mediaSession' in navigator && 'MediaMetadata' in window){
-    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'saww',album:data.title,artwork:[{src:'cover.jpg',type:'image/jpeg'}]});
+    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:data.artist,album:data.title,artwork:[{src:'cover.jpg',type:'image/jpeg'}]});
   }
 }
 function draw(now){
