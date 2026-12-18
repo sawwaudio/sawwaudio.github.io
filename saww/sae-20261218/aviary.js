@@ -2,7 +2,7 @@
    Picidae (unidentified source), Menura novaehollandiae. All engravings original. */
 (()=>{
 'use strict';
-const ranges=window.aviaryWindows={21:[[0,24],[42,54],[76,96],[136,152],[200,214]]};
+const ranges=window.aviaryWindows={21:[[0,24],[32.56,55.06],[76,96],[136,152],[200,214]]};
 const {sin,cos,abs,max,min,exp,PI}=Math,ink='#0a1520',night='#152d36',teal='#1a6061',sea='#71c7b5',paper='#fff2da',ochre='#f7b751',copper='#b95327',scarlet='#f12c19',umber='#512629';
 const sat=x=>max(0,min(1,x)),smooth=x=>(x=sat(x),x*x*(3-2*x)),sq=x=>x*x;
 const plates=new Map(),tapTime=[0.31, 0.68, 4.435, 11.185, 13.06, 19.81, 22.435, 22.9975, 39.31, 40.435, 47.185, 49.06, 49.6225, 65.935, 67.81, 75.31, 76.435, 91.06, 93.31, 93.8725, 101.935, 103.81, 111.31, 112.435, 127.81, 130.435, 130.9975, 137.935, 139.81, 147.31, 148.435, 148.9975, 155.185, 157.06, 163.81, 166.435, 166.9975, 183.31, 184.435, 199.81, 202.435],windTime=[1.06, 15.31, 30.31, 51.31, 52.444, 69.31, 79.81, 97.81, 98.944, 105.31, 115.81, 133.81, 134.944, 141.31, 159.31, 187.81, 188.944, 205.81, 209.48],callTime=[[1.91, 1.88], [7.81, 2.08], [31.06, 1.64], [59.935, 2.64], [86.935, 3.38], [91.81, 2.22], [127.81, 2.05], [160.435, 2.17], [174.31, 1.94], [203.935, 3.32]];
@@ -177,9 +177,11 @@ function bamboo(F){
   return a+(z>0?sin(12*z)*exp(-3.2*z)*(windTime.includes(q)?1:.38)*cos(k+q):0)
  },0);
  const breath=sin(.86*u),focus=690+205*breath+42*wave(1,0),cy=440+78*cos(.69*u);
- const radius=103+36*turn+8*F.low;
+ // Let the aperture open out of the field at the first wood strikes.
+ const opening=smooth((u+9.44)/9.44);
+ const radius=(103+36*turn+8*F.low)*opening;
  dot(focus,cy,radius,'#0c1421');
- push(800,450,-.23+.36*turn-.21*release);
+ push(800,450,-.23+.36*turn-.21*release+.98*(1-opening));
  for(let k=0;k<2;k++){
   const d=k*2-1, displace=d*(29+57*turn)*sin(.91*u+.58);
   const g=c.createLinearGradient(-870,-440,860,420);
@@ -321,8 +323,9 @@ window.aviary=(ctx,F)=>{
  const [s,e]=ranges[21][n];
  c=ctx;h=F.high||0;age=(t-s)/(e-s);
  c.save();c.lineCap='round';c.lineJoin='round';
- c.globalAlpha*=smooth((t-s)/(s===0?.24:1.28))*smooth((e-t)/1.43);
+ // Cover both full woodcut plates, including the first and last frame.
  if(n===1){bamboo(F);c.restore();return}
+ c.globalAlpha*=smooth((t-s)/(s===0?.24:1.28))*smooth((e-t)/1.43);
  const drift=sin(t*.4)*25;
  spray(-68,230+drift,.19,1.21,teal);
  spray(1683,756-drift,3.46,1.37,sea);
