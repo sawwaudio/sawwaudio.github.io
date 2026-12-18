@@ -4,8 +4,12 @@
   "compatibility_date": "2026-12-12",
   "vars": {
     "SITE_URL": "https://sawwaudio.github.io/saw/",
-    "CHECKOUT_MODE": "test"
+    "CHECKOUT_MODE": "test",
+    "DOWNLOAD_URL": "https://REPLACE_WITH_THIS_WORKER_URL/"
   },
+  "r2_buckets": [
+    {"binding": "MUSIC", "bucket_name": "saww-music-sandbox"}
+  ],
   "triggers": {"crons": ["*/5 * * * *"]},
   "d1_databases": [
     {

@@ -92,3 +92,37 @@ Sandboxで「支払い済み」「Webhook成功」「確認メールと領収書
 - Sandboxは `ORDER_MAIL_TEST_TO` で指定した受信箱にだけ送る。この設定なしでは送信処理を実行しない。本番ではCheckoutで購入者が入力したメールアドレスに送る。
 - 送信が一時的に失敗した場合は自動で再試行する。Resendの重複防止が有効な時間内で解決しない注文は `order_emails` の `needs_review` で確認し、Resendの送信履歴を照合する。
 - 領収書は購入確認メールのリンクから取得できる。Stripe Dashboardの「成功した決済」メールを別途有効にすると、Stripeからも領収書メールが届く。
+
+## saww の曲の販売（デジタル）
+
+`/saww/sae-20261218/store/` の購入ボタンも、この Worker を使う（`music.mjs`）。saw の商品と同じ Stripe アカウント・D1・メールで、注文は `orders.shop = 'saww-music'` で分ける。配送はなく、ドル建て（`album.json` の `sale.currency`）。
+
+- 金額と曲目：`saww/sae-20261218/album.json` の `sale`（`album` / `track` は最小単位。USD はセント）。`python3 tools/build_saw.py` が `worker.js` に書き込む。画面の金額（US$10 / US$1）と一致することを `check_saw_preview.py` が確かめる。
+- 流れ：購入ページ → `POST /music` → Stripe Checkout（メールアドレスは Stripe が聞く）→ Webhook で `paid` → 購入完了画面が `GET /music/status` でダウンロードを表示 → cron が同じリンクを自動メールで送る（件名「【saww】SAE 2026.12.18 のダウンロード / Your download」、日本語と英語）→ `GET /download?t=…` が R2 から音源を返す。
+- 方針（オーナー決定 2026-12-19）：**税込**（`tax_behavior: inclusive`）、**返品不可**（決済画面・購入ページ・メール・特商法の表記に明記）、**ダウンロードのリンクは期限も回数の制限もなし**。
+- ダウンロードのリンク：注文・曲・形式を HMAC で署名。支払いが取り消された注文のリンクは使えない。回数は `downloads` 表に記録だけする（リンクが広く出回っていないかの確認用。途中からの再開は数えない）。
+
+### 準備（Sandbox → 本番の順に）
+
+1. D1 に `migrations/0003_music.sql` を適用する（`orders.shop` 列と `downloads` 表）。**この Worker をデプロイする前に**適用する。
+2. R2 のバケットを作り、Worker の `MUSIC` に割り当てる（`wrangler.example.jsonc` の `r2_buckets`）。音源の置き場所：
+
+   | 購入 | R2 のキー | 保存されるファイル名 |
+   | --- | --- | --- |
+   | アルバム WAV | `sae-20261218/album-wav.zip` | `saww audio ecosystem - SAE 2026.12.18 (WAV).zip` |
+   | アルバム AIFF | `sae-20261218/album-aiff.zip` | `saww audio ecosystem - SAE 2026.12.18 (AIFF).zip` |
+   | 1曲 WAV | `sae-20261218/wav/07.wav`（01〜15） | `07 Leeward.wav` |
+   | 1曲 AIFF | `sae-20261218/aiff/07.aiff`（01〜15） | `07 Leeward.aiff` |
+
+   `npx wrangler r2 object put saww-music-sandbox/sae-20261218/album-wav.zip --file <ZIP> --remote` のように置く。置かれていない音源のリンクは「音源を準備しています」と返す。
+3. `npx wrangler secret put DOWNLOAD_SECRET`（32文字以上のランダムな文字列。変えると発行済みのリンクが使えなくなる）。
+4. `vars.DOWNLOAD_URL` に、この Worker の公開URL（末尾 `/`）を入れる。メールのリンクに使う。送信元を saw と分けたいときは `vars.MUSIC_MAIL_FROM`（Resend で認証したドメイン）。
+5. 検証：`SAW_SANDBOX_CHECKOUT_URL=https://<sandbox-worker> python3 tools/sae_album_nav.py` で購入ページに検証用の決済先を入れ、HTTPS の検証サイトで、アルバムと1曲をテストカードで購入する。購入完了画面とメール（`ORDER_MAIL_TEST_TO`）のリンクから保存できること、キャンセルで料金がかからないことを確かめる。通常のビルドに戻すと購入ボタンは押せなくなる。
+
+### 販売開始
+
+`album.json` の `sale.enabled` を `true` にし、`saw/data/site.json` の `sales.checkoutEndpoint` に本番 Worker の URL が入っていることを確かめて、`python3 tools/build_saw.py && python3 tools/sae_album_nav.py` を実行してコミットする。本番の Worker は `sale.enabled` が `true` の作品しか売らない（`not_on_sale`）。`checkoutEndpoint` を入れても、saw の商品カートは `build_saw.py` の `SALES_ENABLED` が `True` になるまで開かない。
+
+```sh
+node --test tools/saw-checkout/worker.test.mjs tools/saw-checkout/music.test.mjs
+```

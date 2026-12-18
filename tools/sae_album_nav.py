@@ -8,7 +8,9 @@ saww 全体へのリンクと六感の並びは saw/data/site.json から作る�
 """
 from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit
 import json
+import os
 import re
 
 from asset_version import versioned
@@ -107,6 +109,31 @@ def before_body_end(html, block):
     return html.replace("</body>", block + "</body>", 1)
 
 
+def checkout_endpoint():
+    """曲の購入（tools/saw-checkout の /music）の送り先。build_saw.py の checkout_endpoint() と同じ決まり：
+    検証用は環境変数 SAW_SANDBOX_CHECKOUT_URL、本番は site.json の sales.checkoutEndpoint（album.json の sale.enabled が true のとき）。"""
+    sandbox = os.environ.get("SAW_SANDBOX_CHECKOUT_URL", "")
+    sale = json.loads((ROOT / ALBUM.strip("/") / "album.json").read_text())["sale"]
+    url = sandbox or (SITE["sales"]["checkoutEndpoint"] if sale["enabled"] is True else None) or ""
+    if url:
+        parts = urlsplit(url)
+        assert parts.scheme == "https" and parts.netloc and not parts.query and not parts.fragment, url
+    return url
+
+
+def with_checkout(html):
+    """<meta name="saww-checkout"> と、CSP の connect-src に決済サーバーの origin を入れる（なければ 'self' だけ）。"""
+    url = checkout_endpoint()
+    meta = f'<meta name="saww-checkout" content="{escape(url)}">'
+    html = re.sub(r'<meta name="saww-checkout" content="[^"]*">', "", html)
+    html = html.replace("</head>", meta + "</head>", 1)
+    origin = "{0.scheme}://{0.netloc}".format(urlsplit(url)) if url else ""
+    connect = "connect-src 'self'" + (f" {origin}" if origin else "")
+    html, n = re.subn(r"connect-src [^;\"]+", connect, html, count=1)
+    assert n == 1, "store page CSP has no connect-src"
+    return html
+
+
 def sync(page):
     path = ROOT / PAGES[page]["file"]
     html = path.read_text()
@@ -116,6 +143,8 @@ def sync(page):
     html = html.replace("</head>", css + "</head>", 1)
     html = place(html, "sae-bar", bar(page), after_body)
     html = place(html, "sae-foot", foot(page), before_body_end)
+    if page == "store":
+        html = with_checkout(html)
     path.write_text(html)
 
 

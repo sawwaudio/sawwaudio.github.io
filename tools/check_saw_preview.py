@@ -294,6 +294,36 @@ class SawPreview(unittest.TestCase):
             self.assertIn('href="/saww/"', bar)
             self.assertIn(versioned("/assets/sae-album.css"), html)
 
+    def test_music_sales_switch(self):
+        # 曲の購入：album.json の sale.enabled と site.json の checkoutEndpoint がそろうまで、購入ボタンは押せない（販売準備中）
+        import sae_album_nav
+        sale = json.loads((ROOT / "saww/sae-20261218/album.json").read_text())["sale"]
+        store = (ROOT / "saww/sae-20261218/store/index.html").read_text()
+        endpoint = sae_album_nav.checkout_endpoint()
+        self.assertIn(f'<meta name="saww-checkout" content="{endpoint}">', store)
+        csp = re.search(r"connect-src ([^;\"]+)", store).group(1)
+        self.assertEqual(csp.split()[1:], [re.match(r"https://[^/]+", endpoint).group(0)] if endpoint else [])
+        self.assertEqual(len(re.findall(r'data-buy="(album|\d\d)" (?:aria-label="[^"]+" )?disabled', store)), 16)
+        self.assertNotIn("<form", store)
+        # 税込・返品不可（オーナー決定 2026-12-19）：購入ボタンの下と特商法の表記
+        self.assertIn("価格は税込。デジタル商品のため、購入後の返品・キャンセル・返金はできません。", store)
+        self.assertIn('href="/saw/legal/tokushoho/#music"', store)
+        legal = (SAW / "legal/tokushoho/index.html").read_text()
+        music_terms = legal.split('id="music"', 1)[1]
+        for word in ("税込", "返品・キャンセル・返金はできません", "期限・回数の制限はありません"):
+            self.assertIn(word, music_terms)
+        self.assertIn('src="./art/buy.js', store)
+        # 決済サーバーの金額は album.json から
+        worker = (ROOT / "tools/saw-checkout/worker.js").read_text()
+        music = json.loads(re.search(r"const MUSIC = (\{.*?\});\n", worker).group(1))
+        release = music["sae-20261218"]
+        self.assertEqual((release["album"], release["track"], release["currency"]), (sale["album"], sale["track"], sale["currency"]))
+        self.assertEqual(len(release["tracks"]), 15)
+        self.assertEqual(release["enabled"], sale["enabled"] is True)
+        # 表示の金額と一致
+        self.assertIn(f'<strong>US${sale["album"] // 100}</strong>', store)
+        self.assertEqual(store.count(f'>US${sale["track"] // 100}</button>'), 15)
+
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
         pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou", "yu")}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {createHmac, randomUUID} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {readFileSync, readdirSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
 import {test} from "node:test";
 import worker from "./worker.js";
@@ -14,7 +14,7 @@ const checkoutUrl = "https://checkout.stripe.com/c/pay/testfixture";
 
 function sandbox(t, {qty=1, mailFailure=false} = {}) {
   const sqlite = new DatabaseSync(":memory:");
-  for (const name of ["0001_orders.sql", "0002_order_emails.sql"]) {
+  for (const name of readdirSync(new URL("./migrations/", import.meta.url)).filter(name => name.endsWith(".sql")).sort()) {
     sqlite.exec(readFileSync(new URL("./migrations/" + name, import.meta.url), "utf8"));
   }
   t.after(() => sqlite.close());

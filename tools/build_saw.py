@@ -1686,6 +1686,15 @@ def build_legal():
         body = sales_notice if sales_page and not sales_open else bodies[k]
         if k == "tokushoho" and not sales_open:
             body += f'<dl class="dl">{seller_details}</dl>'
+        if k == "tokushoho":
+            # saww の曲（デジタル）。saw の商品の受注とは別に販売するので、受注開始前でも表示する（オーナー決定 2026-12-19）。
+            body += """<h2 class="h2" id="music" style="margin-top:40px">音源（saww の曲）</h2><dl class="dl">
+<dt>販売価格</dt><dd>各作品の購入ページに表示（税込）</dd>
+<dt>商品代金以外の必要料金</dt><dd>なし（ダウンロードの通信料はお客様のご負担）</dd>
+<dt>支払方法</dt><dd>Stripeの決済画面に表示される方法</dd>
+<dt>引き渡し時期</dt><dd>お支払いの確認後すぐに、購入完了画面と確認メールのリンクからダウンロードできます。期限・回数の制限はありません。</dd>
+<dt>返品・キャンセル</dt><dd>デジタル商品のため、購入後の返品・キャンセル・返金はできません。購入前に全曲を聴けます。</dd>
+<dt>動作環境</dt><dd>WAV・AIFF を再生できる機器。アルバムは形式ごとのZIPファイル（各約816 MB）</dd></dl>"""
         c = f"""{crumbs([("Home", BASE), (t, None)])}
 <section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{body}</div></div></section>
 """
@@ -1744,6 +1753,26 @@ def catalog_js():
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
+def music_catalog():
+    """saww の曲の販売（tools/saw-checkout/music.mjs）。saww/<release>/album.json の sale がある作品だけ。"""
+    catalog = {}
+    for path in sorted((ROOT / "saww").glob("*/album.json")):
+        album = json.loads(path.read_text(encoding="utf-8"))
+        sale = album.get("sale")
+        if not sale:
+            continue
+        release = sale["release"]
+        assert release == path.parent.name and sale["currency"] in ("usd", "jpy") and set(sale["formats"]) <= {"wav", "aiff"}
+        assert all(isinstance(sale[k], int) and sale[k] > 0 for k in ("album", "track")) and sale["taxIncluded"] is True
+        catalog[release] = {
+            "title": album["title"], "artist": album["artist"], "enabled": sale["enabled"] is True,
+            "currency": sale["currency"], "album": sale["album"], "track": sale["track"], "formats": sale["formats"],
+            "page": f"/saww/{release}/store/",
+            "tracks": [[f"{i:02}", t["title"]] for i, t in enumerate(album["tracks"], 1)],
+        }
+    return catalog
+
+
 def checkout_worker():
     """Stripe Checkout 用 Cloudflare Worker（未公開・未設定）。価格は商品マスターから生成し、サーバー側だけで持つ。"""
     tpl = (ROOT / "tools/saw-checkout/worker.template.js").read_text(encoding="utf-8")
@@ -1752,7 +1781,8 @@ def checkout_worker():
     out = (tpl.replace("/*PRICES*/", json.dumps(prices, ensure_ascii=False))
            .replace("/*NAMES*/", json.dumps(names, ensure_ascii=False))
            .replace("/*SHIPPING*/", json.dumps(S["sales"]["shippingFee"]))
-           .replace("/*TAX_INCLUDED*/", json.dumps(S["sales"]["taxIncluded"])))
+           .replace("/*TAX_INCLUDED*/", json.dumps(S["sales"]["taxIncluded"]))
+           .replace("/*MUSIC*/", json.dumps(music_catalog(), ensure_ascii=False)))
     (ROOT / "tools/saw-checkout/worker.js").write_text("// 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。\n" + out, encoding="utf-8")
 
 

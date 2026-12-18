@@ -40,7 +40,8 @@ jobs:
       - name: Verify generated storefront
         run: |
           python3 tools/build_saw.py
+          python3 tools/sae_album_nav.py
           git diff --exit-code -- saw saww sawww sou tools/saw-checkout/worker.js
           python3 tools/check_saw_preview.py
       - name: Verify checkout and signed webhook
-        run: node --test tools/saw-checkout/worker.test.mjs
+        run: node --test tools/saw-checkout/worker.test.mjs tools/saw-checkout/music.test.mjs

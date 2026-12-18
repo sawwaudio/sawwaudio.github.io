@@ -1,10 +1,13 @@
 // saw Stripe Checkout. The product master is the source of prices.
 import {sendDueOrderEmails} from "./order-email.mjs";
+import {SHOP as MUSIC_SHOP, createMusicCheckout, musicStatus, download} from "./music.mjs";
 
 const PRICES = /*PRICES*/;
 const NAMES = /*NAMES*/;
 const SHIPPING = /*SHIPPING*/;
 const TAX_INCLUDED = /*TAX_INCLUDED*/;
+// saww の曲（saww/<release>/album.json の sale から生成）。金額は最小単位。
+const MUSIC = /*MUSIC*/;
 const API_VERSION = "2026-11-18.endive";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TERMINAL = new Set(["paid", "failed", "expired"]);
@@ -47,7 +50,7 @@ async function readBoundedBody(req, maxBytes) {
 }
 
 async function readOrder(db, id) {
-  return db.prepare("SELECT id, cart, status, stripe_session, checkout_url, expires_at, created_at FROM orders WHERE id = ?")
+  return db.prepare("SELECT id, shop, cart, status, stripe_session, checkout_url, expires_at, created_at FROM orders WHERE id = ?")
     .bind(id).first();
 }
 
@@ -73,7 +76,7 @@ async function createCheckout(req, env, site, cors) {
   const now = Math.floor(Date.now() / 1000);
   await env.ORDERS.prepare("INSERT OR IGNORE INTO orders (id, cart, created_at) VALUES (?, ?, ?)").bind(id, cart, now).run();
   const order = await readOrder(env.ORDERS, id);
-  if (cart !== order.cart) return json({error: "cart_changed"}, 409, cors);
+  if (order.shop !== "saw" || cart !== order.cart) return json({error: "cart_changed"}, 409, cors);
   if (TERMINAL.has(order.status) || (order.expires_at && order.expires_at <= now) ||
       (!order.stripe_session && order.created_at < now - 7200)) {
     return json({error: "order_closed", status: TERMINAL.has(order.status) ? order.status : "expired"}, 409, cors);
@@ -159,7 +162,8 @@ async function stripeWebhook(req, env, live) {
   }
   if (!event || typeof event !== "object" || Array.isArray(event)) return json({error: "invalid_request"}, 400);
   const session = event.data?.object;
-  if (event.livemode !== live || session?.metadata?.shop !== "saw") return json({received: true});
+  const shop = session?.metadata?.shop;
+  if (event.livemode !== live || (shop !== "saw" && shop !== MUSIC_SHOP)) return json({received: true});
   const id = session.metadata.order_id;
   if (!UUID.test(id) || session.client_reference_id !== id || session.mode !== "payment") return json({received: true});
   let status;
@@ -174,6 +178,7 @@ async function stripeWebhook(req, env, live) {
   }
   const order = await readOrder(env.ORDERS, id);
   if (!order?.stripe_session || order.stripe_session !== session.id) return json({error: "order_unavailable"}, 503);
+  if (order.shop !== shop) return json({received: true});
 
   // Atomic and safe to replay. Unpaid/delayed/older events cannot overwrite payment.
   const now = Math.floor(Date.now() / 1000);
@@ -195,7 +200,7 @@ async function stripeWebhook(req, env, live) {
 
 export default {
   async scheduled(_controller, env) {
-    await sendDueOrderEmails(env, API_VERSION);
+    await sendDueOrderEmails(env, API_VERSION, MUSIC);
   },
 
   async fetch(req, env) {
@@ -211,6 +216,12 @@ export default {
     }
 
     const url = new URL(req.url);
+    // メールのリンクから開くので、Origin の確認より前（署名つきのトークンで確かめる）。
+    if (url.pathname === "/download") {
+      if (req.method !== "GET" && req.method !== "HEAD") return json({error: "method_not_allowed"}, 405);
+      try { return await download(req, env, MUSIC); }
+      catch { return json({error: "download_unavailable"}, 503); }
+    }
     if (url.pathname === "/webhook") {
       if (req.method !== "POST") return json({error: "method_not_allowed"}, 405);
       try { return await stripeWebhook(req, env, live); }
@@ -222,6 +233,10 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: cors});
     try {
       if (req.method === "POST" && url.pathname === "/") return await createCheckout(req, env, site, cors);
+      if (req.method === "POST" && url.pathname === "/music") {
+        return await createMusicCheckout(req, env, site, cors, {MUSIC, API_VERSION, TAX_INCLUDED, live, readBoundedBody});
+      }
+      if (req.method === "GET" && url.pathname === "/music/status") return await musicStatus(url, env, cors, MUSIC);
       if (req.method === "GET" && url.pathname === "/status") {
         const id = url.searchParams.get("order");
         const order = UUID.test(id) ? await readOrder(env.ORDERS, id) : null;
