@@ -1200,7 +1200,7 @@ def saww_sections():
 <p class="lead" style="max-width:31em;margin:0">森でキツツキが刻むリズムから、柏の夜を満たす虫の声まで。<span lang="en">saww audio ecosystem</span>で野外の録音と楽器の音を重ね、15曲をひとつの映像作品に仕立てました。</p>
 <div style="display:flex;align-items:center;gap:4px clamp(18px,3vw,32px);flex-wrap:wrap;margin-top:22px">
 <a class="btn small" href="/saww/sae-20261218/">▶ アルバムを再生</a>
-<a class="hero-secondary" href="https://www.youtube.com/@sawwaudioecosystem" target="_blank" rel="noopener noreferrer">YouTube チャンネル</a>
+<a class="hero-secondary" href="https://www.youtube.com/watch?v=dVQOOw-PfGU" target="_blank" rel="noopener noreferrer">YouTubeで観る</a>
 </div></div></div></div></section>
 <div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
