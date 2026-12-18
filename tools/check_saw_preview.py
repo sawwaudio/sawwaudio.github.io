@@ -250,21 +250,49 @@ class SawPreview(unittest.TestCase):
 
     def test_album_routes(self):
         album = ROOT / "saww/sae-20261218"
-        titles = [track["title"] for track in json.loads((album / "album.json").read_text())["tracks"]]
+        tracks = json.loads((album / "album.json").read_text())["tracks"]
+        titles = [track["title"] for track in tracks]
         hub = (album.parent / "index.html").read_text()
         store = (album / "store/index.html").read_text()
         credits = (album / "credits.html").read_text()
         self.assertEqual(re.findall(r'<span class="name"><span>(.*?)</span>', store), titles)
-        for i, title in enumerate(titles, 1):
+        for i, track in enumerate(tracks, 1):
             number = f"{i:02}"
-            self.assertIn(f'href="/saww/sae-20261218/store/#track{number}"', hub)
-            self.assertIn(f'class="row" data-id="{number}"', store)
+            # 全曲をフルで聴かせる：曲の棚はアルバムの再生ページへ、試聴ページはアルバムの音源の曲の位置から再生
+            self.assertIn(f'href="/saww/sae-20261218/?track={number}"', hub)
+            self.assertIn(f'class="row" data-id="{number}" data-start="{track["start"]}" data-dur="{track["duration"]}"', store)
             article = credits.split(f'<article id="track{number}">')[1].split("</article>")[0]
-            self.assertIn(f'<h3 lang="en">{title}</h3>', article)
+            self.assertIn(f'<h3 lang="en">{track["title"]}</h3>', article)
             self.assertIn(f'href="./?track={number}"', article)
             self.assertIn(f'href="store/#track{number}"', article)
-            for ext in ("jpg", "mp3"):
-                self.assertTrue((album / f"store/art/{number}.{ext}").is_file())
+            self.assertTrue((album / f"store/art/{number}.jpg").is_file())
+        player = (album / "store/art/player.js").read_text()
+        self.assertIn("'../album.m4a'", player)
+        self.assertNotIn(".mp3", player)
+        production = (ROOT / "saww/album-production/index.html").read_text()
+        self.assertNotIn(".mp3", production)  # 20秒の試聴ファイルではなく、アルバムの音源で1曲を通して聴く
+        for page in (hub, store, credits, production, (album / "index.html").read_text()):
+            for word in ("20秒試聴", "各20秒", "各曲20秒", "を20秒"):
+                self.assertNotIn(word, page)
+            self.assertNotIn("20s preview", page)
+
+    def test_album_pages_share_bar_and_footer(self):
+        import sae_album_nav
+        files = {key: ROOT / cfg["file"] for key, cfg in sae_album_nav.PAGES.items()}
+        before = {key: path.read_text() for key, path in files.items()}
+        for key in files:
+            sae_album_nav.sync(key)
+        for key, path in files.items():
+            html = path.read_text()
+            self.assertEqual(html, before[key], f"{key}: python3 tools/sae_album_nav.py を実行してコミットする")
+            self.assertEqual(html.count('class="sae-bar"'), 1)
+            self.assertEqual(html.count('class="sae-foot"'), 1)
+            self.assertEqual(html.count("<footer"), 0, key)  # フッターは共通のものだけ
+            bar = html.split('class="sae-bar"', 1)[1].split("<!-- /sae-bar -->", 1)[0]
+            current = re.findall(r'<a href="([^"]+)" aria-current="page"', bar)
+            self.assertEqual(current, [next(href for k, href, *_ in sae_album_nav.TABS if k == key)])
+            self.assertIn('href="/saww/"', bar)
+            self.assertIn(versioned("/assets/sae-album.css"), html)
 
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
