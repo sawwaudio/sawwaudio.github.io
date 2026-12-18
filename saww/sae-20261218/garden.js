@@ -320,6 +320,173 @@ function passing(){
   }
  }
 }
+// Each plate has two families of lines. They share a root, broaden into an
+// interference field, and separate with their own halves of the original drawing.
+const span=(a,b)=>ease((q-a)/(b-a));
+function ground(col){
+ c.save();c.globalAlpha*=ease(q/1.92)*ease((16-q)/1.83);c.fillStyle=col;c.fillRect(-8,-8,1616,916);up()
+}
+function venation(M,K){
+ const gust=span(2.1,5.8)*(1-span(9.1,13.1)),fork=span(7.1,12.8);
+ const lift=sin(q*.91)+.21*sin(q*2.46),w=.14*K+.2*L;
+ ground('#092e33');
+ // The entire print grows on a curled midrib. The two registers first
+ // describe alternate sides of a single oak; neither is a separate grid.
+ for(const d of [-1,1]){
+  const fl=.45+.55*fork,turn=d*(fork*.68+.21*gust*sin(q*.89));
+  const height=692+gust*(364+82*L)-123*fork;
+  const wind=71*lift+24*M+gust*120*sin(.7*q+d*.2);
+  const origin=x=>wind*x*x+gust*(82+w*81)*sin(x*6.3+q*1.88+d*.17);
+  const width=x=>pow(max(.00001,sin(PI*x)),.76)*(138+85*x)
+        *(1+.36*cos(x*9.2*PI-.8)-.088*cos(x*18.4*PI-1.6));
+  const shape=(x,s)=>origin(x)+s*(width(x)+gust*(538+97*L+H*52+131*sin(x*5.7+d*q*.39)));
+  at(780+138*fork*d+33*sin(q*.79),813+gust*134-88*fork,.05*lift+turn);
+  // Ink on either side of the growing vein, with a reed-shaped unprinted notch.
+  c.save();c.globalAlpha*=1-gust*.96;
+  for(let h of [d,-d]){
+   const ext=h===d?1:fork;
+   if(ext<.001)continue;
+   start(origin(0),0);
+   for(let j=1;j<=124;j++)c.lineTo(shape(j/124,h*ext),-height*j/124);
+   for(let j=124;j>=0;j--)c.lineTo(origin(j/124),-height*j/124);
+   fill(h===d?(d<0?'#b64922':teal):(d>0?'#148373':'#713524'));
+   stroke(h===d?'#ffbe4c':'#a7d2ac',2.9)
+  }
+  up();
+  for(let h of [d,-d]){
+   const ext=h===d?1:fork;
+   if(ext<.003)continue;
+   c.save();c.globalAlpha*=min(1,ext*3);
+   // Nine bundles make the same arc as the lobe they feed. Neighbouring
+   // veins shear in opposite directions when the two halves open out.
+   for(let j=0;j<76;j++){
+    const f=(j+.5)/76, z=f*.962+.012;
+    const y0=f*.86-.022+.04*gust*sin(f*9+q*.6);
+    const depth=h*ext*(1+.018*gust*sin(q+j*.3));
+    const amp=gust*(124+76*M)*sin(f*8+q*1.05+d*.32);
+    const end=shape(z,depth),top=-height*z;
+    start(origin(y0),-height*y0);
+    c.bezierCurveTo(shape(y0,depth*.26),-height*y0+amp,shape(z,depth*.7),top+height*.075-amp,end,top);
+    const accent=j%8===1;
+    stroke(accent?white:d<0?(j%2?'#f4a830':'#df6630'):(j%2?'#6bcaba':'#f6d583'),accent?4.8+2*H:1.35+1.78*gust+1.1*fl*K);
+    if(accent){
+     let pct=.64+.2*sin(f*27-q*2.41);
+     // Drops hang from actual lobe ends as the print blows apart.
+     oval(d<0?white:'#e9a036',end,top,(3.4+5.1*pct)*ext,3+8*K,d*.22)
+    }
+   }
+   up()
+  }
+  start(0,215);c.quadraticCurveTo(-21,73,origin(0),0);
+  for(let j=1;j<=76;j++)c.lineTo(origin(j/76),-height*j/76);
+  stroke(indigo,12-7*gust);stroke(d===1?white:'#e5ab53',4.2);up()
+ }
+}
+function rosettes(M,K){
+ const bloom=span(.1,3.2),rainfall=span(2.6,6.9)*(1-span(9.3,13.1));
+ const divide=span(7.4,11.9),relax=span(12.5,15.9),fold=sin(q*.66);
+ ground('#150b38');
+ for(const d of [-1,1]){
+  // A double camellia in eleven overlapping inked lobes, pulled into
+  // two five- and six-fold flowers. Petal edges turn into ring waves.
+  let x=800+d*(307*divide+rainfall*104*sin(q*1.03))+49*fold;
+  let y=445+d*(139*divide+rainfall*85*cos(q*.7))+32*cos(2.1+q*.83);
+  at(x,y, .17*q+d*(.22+.053*q+rainfall*.28*sin(q*1.25)));
+  const side=d<0?5:6;
+  const R=(168+212*bloom-119*divide+30*L+15*H+rainfall*(496+130*M));
+  const tone=d<0?pink:'#4757d9';
+  // Lines curl all the way from stamens to the scalloped petal edge.
+  const count=44;
+  for(let j=count;j>0;j--){
+   const u=j/count, beta=(1-u)*(.82+rainfall*(.73+.32*sin(q*.77)))+d*.2*fold;
+   const spin=beta+q*.19*d;
+   const width=R*u;
+   const draw=(spin,r)=>{
+    c.beginPath();
+    for(let i=0;i<=180;i++){
+     const a=TAU*i/180,angle=a+spin;
+     const arch=.5+.5*cos(side*a);
+     const petal=pow(arch,.42)*(.35+.12*bloom)+.44+.06*u;
+     const cut=.052*pow(arch,12)*(1-relax*.7);
+     const swell=.92+.096*sin(3*angle+d*q+u*4)+.053*cos(8*a-q*2.7+d*1.2);
+     const ro=r*((petal-cut)*(1-rainfall)+rainfall*swell);
+     const X=cos(angle)*ro,Y=sin(angle)*ro;
+     if(!i)c.moveTo(X,Y);else c.lineTo(X,Y)
+    }
+    c.closePath()
+   };
+   draw(spin,width);
+   if(j===count){
+    c.save();c.globalAlpha*=(1-rainfall)*.93;fill(d<0?'#831145':'#381077');up()
+   }
+   const stripe=j%9===0;
+   stroke(stripe?(d<0?blush:cyan):(j%3===0?(d<0?'#fa704a':iris):tone),stripe?4.3+H*2:1.92+rainfall*1.92+K*.68)
+  }
+  // Filaments follow the same unfurling spiral, then break into pollen.
+  const little=sin(q*3.7+d)*.03;
+  for(let j=0;j<32;j++){
+   const a=j*2.4+d*q*.2, r=(21+42*rand(j+17))*(.63+bloom*.47+M*.42);
+   const length=r+rainfall*(226+198*rand(21+j))*pow(.5+.5*cos(5*a-q),2);
+   const pos=(a+d*(.74+little)),X=length*cos(pos),Y=length*sin(pos);
+   start(0,0);c.quadraticCurveTo(.58*length*cos(a),.58*length*sin(a),X,Y);
+   stroke(d>0?blush:'#ffd971',2.1);
+   oval(j%3?'#ffdf62':'#ffefc5',X,Y,3.5+2*K,7.7+2*L,pos-.9)
+  }
+  up()
+ }
+}
+function ears(M,K){
+ // The 11:8 metre of Tidal Semaphore lives in the two arcs of grain.
+ const unfurl=span(2.1,6.3)*(1-span(9.5,13.8));
+ const part=span(7.45,12.6),sweep=.37*sin(q*.67)+.1*L;
+ ground('#211225');
+ for(let d of [-1,1]){
+  const n=d<0?11:8,a=TAU*(B-(d<0?.54:.8))/n;
+  const bend=sin(a)*46+42*sweep;
+  const spread=part+.17*unfurl*sin(q*.8);
+  const z=1.05-.19*part;
+  at(520+53*sin(.88*q)+156*unfurl+d*291*spread,970,d*(.042+.098*part)+.12*sweep,z,z);
+  // Panicles have a curving rachis; opposing rows of seeds peel off
+  // along its normals. The long, trailing awns cross like wind-blown fire.
+  const root=9+bend,tip=518+68*unfurl;
+  const body=u=>root+tip*(1+.08*sin(q+d*.34))*u;
+  const top=u=>-674-414*u+(684+bend)*u*u-62*L;
+  start(-151,120);c.bezierCurveTo(58,-164,root-227,top(0)+174,root,top(0));
+  for(let j=1;j<=55;j++)c.lineTo(body(j/55),top(j/55));
+  stroke('#100d1c',18);stroke(d<0?straw:'#ff6437',6);
+  for(let j=0;j<n;j++){
+   const u=(j+.32)/n,X=body(u),Y=top(u);
+   const far=72+56*rand(11+j),wind=sin(q*2.4+j*.62+d*.12);
+   const length=(.88+.35*sin(j*2.1)+.16*M)*(181+99*sin(u*PI));
+   const gust=42*wind+24*sweep+29*sin(a);
+   const dx=p=>X+far*sin(p*2.42)+p*gust;
+   const dy=p=>Y+length*p*p;
+   const strike=pow(.5+.5*cos(a-TAU*u),12);
+   start(X,Y);for(let i=1;i<=23;i++)c.lineTo(dx(i/23),dy(i/23));stroke(d>0?'#ea4a22':'#cc7724',3.7);
+   for(let i=0;i<10;i++){
+    const p=(i+.5)/10,sign=i%2?1:-1;
+    const head=d*.11+sign*.51+gust*.004-.16*p;
+    const x=dx(p),y=dy(p),bx=x+24*sin(head),by=y+24*cos(head);
+    let size=1+.22*strike+.09*H,reach=54+108*strike;
+    const g=unfurl*(1+.11*L+H*.037),xx=bx+reach*sin(head)-g*(1247+260*wind+222*p);
+    const yy=by+reach*cos(head)+g*(760*sin(u*5.7+q*1.14+d*.19)+560*(p-.5));
+    const hot=(j*3+i)%5===1;
+    start(x,y);
+    c.bezierCurveTo(x+sin(head)*36-g*413,y+cos(head)*69+g*416*wind,
+     xx+g*515-14*sign,yy+g*501*sin(u*4-q*1.46+d*.23),xx,yy);
+    stroke(hot?pearl:d===1?'#ff4e1b':straw,(hot?3:1.56)+g*2.34+strike*1.87);
+    // The seed and its awn never drift apart. At maximum extension
+    // each seed pulls into a sharp ochre sliver.
+    const S=1-.63*unfurl;
+    at(x,y,-head+(PI*.5+head)*g,size);
+    start(0,-5);c.bezierCurveTo(-16*S,2,-10*S,31,0,42+g*112);
+    c.bezierCurveTo(10*S,31,18*S,3,0,-5);fill(hot?pearl:d>0?'#eb3c10':'#e6a026');
+    stroke(black,1.7);up()
+   }
+  }
+  up()
+ }
+}
 window.garden=(ctx,F)=>{
  const schedule=windows[F.id];if(!schedule)return;
  const i=schedule.findIndex(pair=>F.t>=pair[0]&&F.t<pair[1]);if(i<0)return;
@@ -328,7 +495,8 @@ window.garden=(ctx,F)=>{
  if(!A)return;
  B=F.beat;L=F.low||0;H=F.hit||0;
  c.save();c.globalAlpha*=A;
- if(+F.id===24)passing();else if(+F.id===28)rice();else if(+F.id===3)wind();else rain();
+ if(I===1&&+F.id!==24){const scene=+F.id===3?venation:+F.id===19?rosettes:ears;scene(F.mid||0,F.high||0)}
+ else if(+F.id===24)passing();else if(+F.id===28)rice();else if(+F.id===3)wind();else rain();
  up()
 }
 })();

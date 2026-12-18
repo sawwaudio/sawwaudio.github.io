@@ -182,6 +182,118 @@ function bamboo(){
   pop()
  }pop()
 }
+// A single flock of contours. Each line is a cubic spine with cross-sections at
+// the nape, wing and tail. Alternating barbs leave the same spine in opposite
+// directions on a drum strike, then interlace again on the recovery stroke.
+function feathers(F,n,start,stop){
+ const ly=n===2||n===4,late=n>=3, a=max(start,4),u=(t-a)/(stop-a);
+ if(u<=0||u>=1)return;
+ const d=stop-a, r=t-a;
+ const on=smooth((r-.35)/min(2.7,.18*d))*smooth((d-r-.36)/min(2.36,.18*d));
+ if(!on)return;
+ let knock=0;
+ for(let v of tapTime)knock=max(knock,exp(-sq((t-v)/.125)));
+ const tone=F.mid||0,bass=F.low||0,peak=F.hit||0;
+ const swing=.56*F.high+.24*knock+.2*peak;
+ let divide=smooth((u-.268)/.211)*smooth((.803-u)/.171);
+ if(n===3)divide=smooth((u-.221)/.19)*smooth((.841-u)/.24);
+ if(ly)divide=smooth((u-.229)/.227)*smooth((.858-u)/.256);
+ const smear=sin(PI*divide),spread=divide*(1-.14*knock);
+ const flow=smooth((u-.079)/.16)*smooth((.931-u)/.171);
+ const A=ly?(late?1:-1):(late?-1:1);
+ const orbit=sin(PI*u)*(.5+.5*cos(t*.88));
+ const red=late?(ly?'#ee6c26':'#bc2817'):(ly?'#ff6c38':'#ff431b'),bone=late?(ly?'#ffee9b':'#1b4741'):'#ffeccb',blue=late?(ly?'#ffc57e':'#b75232'):(ly?'#8ceed6':'#69e3db');
+ const bg=ly?(late?'#461b27':'#111621'):(late?'#f2e4bf':'#081b27');
+ c.save();c.globalAlpha*=on;
+ // The opening at the point of impact grows out of the same call, never a hard cut.
+ const seedX=ly?805:late?332:1080, seedY=ly?460:late?389:184;
+ if(on<1){
+  c.beginPath(); c.ellipse(seedX,seedY,1810*on,1490*on,0,0,2*PI);c.clip()
+ }
+ c.fillStyle=bg;c.fillRect(-2,-2,1604,904);
+ c.lineCap='round';c.lineJoin='round';
+ const zoom=ly?1.03+.32*orbit:1.18+.08*sin(t*.76);
+ const V=late?-.75:.66;
+ // The branches, the long feathers and the pressure waves use the same vortices.
+ let cx=800+37*cos(.6*r),cy=(ly?468:431)+35*sin(r*.75)+32*smear;
+ const phase=r*.83+F.beat*.24;
+ const spin=late?(ly?PI*(.08+1.66*flow)+.14*cos(t*.66):-.4+1.75*spread+.18*cos(t*.5)):ly?(.35*sin(phase*.66)+smear*V):.1*sin(phase*.5)+smear*V*.59;
+ const focus=late?1+(ly?.42:1.10)*sin(PI*u)**2:1;
+ push(cx,cy,spin,A*zoom*focus,zoom*focus);
+ function trace(col,w){
+  c.strokeStyle=col;c.lineWidth=w;c.stroke()
+ }
+ for(let lane=0;lane<2;lane++){
+  const side=lane?1:-1;
+  let turn=(1-side)*.5;
+  let q=1-2*divide*turn;
+  // Opposed strands orbit instead of flipping through a zero-width silhouette.
+  const dx=-side*spread*(late?(ly?175:127):(ly?321:296)),dy=side*(142*smear+33*sin(phase)*spread);
+  const tilt=ly?(side*.29*spread+smear*.93):side*(.064*divide+.79*smear);
+  push(dx,dy,tilt,1-(late?.49:.27)*divide);
+  let peck=2.5+knock*25, ex=66*q+side*smear*58,ey=-152+peck+6*sin(phase*.7+side*divide);
+  const reach=152+64*swing;
+  for(let j=0;j<48;j++){
+   const k=2*j+lane,v=k/95, f=2*v-1;
+   const bar=cos(f*PI/2),hatch=cos(phase*.7+v*10+side*.4);
+   let pitch=sin(phase*1.7+f*4.5+side*divide);
+   let t0=ly?1.88+.85*f+.6*smear:1.7+.42*f+.25*smear;
+   // Tail tips fan into the full frame. The diagonal strip flips into a pair of eyes.
+   let arc=ly?(245+98*bar+95*tone+24*pitch):(244+92*bar+44*pitch);
+   let X=ly?(-420*cos(t0*2.5)*q-118*q):q*(76+205*f+46*hatch);
+   let Y=ly?-arc+180+232*sin(t0*2.5):arc+103*f;
+   let fluid=smear*(1+.18*side*pitch);
+   let curl=(ly?2.7:1.65)*f+side*smear+phase*.25;
+   let rearX=-156*q+99*f*q, rearY=127+44*f;
+   let x1=rearX-155*q*bar+113*f*fluid+56*fluid*cos(curl);
+   let y1=rearY+103*bar+95*f+83*fluid*sin(curl);
+   let x2=-177*q*bar+142*f*q+fluid*278*cos(curl);
+   let y2=12-97*f+fluid*244*sin(curl);
+   let x3=ex-54*q+62*q*f+13*sin(f*2.1);
+   let y3=ey+82+35*f;
+   let nebula=(.29+.71*flow)*smear;
+   X+=side*nebula*(350*sin(phase*.44+f*4)+132);
+   Y+=nebula*(294*cos(phase*.42+f*4)-125);
+   let wave=sin(f*4.3+phase+.062*k*side);
+   let capX=ex+q*(40+61*f)+nebula*100*wave;
+   let capY=ey+f*57-23*bar+nebula*80*cos(phase+f*4);
+   let bill=ex+q*(reach+22*knock)+nebula*145*wave;
+   let tip=ey+11+peck+f*2+smear*175*sin(curl);
+   // Solid flecks of vermilion always stay on the same side of each stroke.
+   if(late&&ly){
+    const z=sin(f*2.35+phase*.7),R=545+99*bar+93*z;
+    X=R*cos(v*PI*1.92+phase*.18);
+    Y=R*sin(v*PI*1.92+phase*.18);
+    x1+=169*z; y1+=117*cos(curl);
+   }
+   let hue=k<12?red:k<39?bone:k<66?blue:k<86?'#378786':bone;
+   let wt=(k<12?3.95:1.32+.93*bar+.79*swing)*(1-.36*smear);
+   c.beginPath();c.moveTo(X,Y);
+   if(ly)c.bezierCurveTo(X+q*(140-262*f),Y-224-88*hatch,x1+q*298,y1-467-236*pitch,rearX,rearY);
+   else c.quadraticCurveTo(x1+q*138,y1+46,rearX,rearY);
+   c.bezierCurveTo(x1-92*q*bar,y1-53,x2-122*q*bar,y2+8*pitch,x3,y3);
+   c.bezierCurveTo(x3-q*136*bar,y3-91-44*bar,ex-95*q*bar,ey-113*bar,capX,capY);
+   c.quadraticCurveTo(ex+q*(96+32*v),ey+23*f-3*bar+peck,bill,tip);
+   trace(hue,wt);
+   // The beak opens directly into resonant wood grain instead of a separate waveform layer.
+   let widen=220+225*smear+62*bass+24*wave;
+   if(k%2===0||divide>.25){
+    c.beginPath();c.moveTo(bill,tip);
+    c.bezierCurveTo(bill+q*(45+knock*58),tip+11*f,bill+q*(33+widen*abs(f)),tip+237*f,bill+q*(76+120*wave+71*smear),tip+794*f);
+    trace(k%11===0?red:k%5===0?bone:(late&&!ly?'#5f7163':'#408d91'),(k%11===0?2.5:1.13)*(k%2?smooth((divide-.25)/.32):1))
+   }
+  }
+  // Iris is the pole of the resonator; its rings expand, then become the second iris.
+  for(let j=0;j<14;j++){
+   let l=j/13,rad=14+56*l*l+smear*l*178+(4+7*l)*swing;
+   c.beginPath();c.ellipse(ex-18*smear*l,ey+43*smear*l,rad*(1+.45*smear),rad*(.93-.22*smear),side*.48,0,PI*2);
+   trace(j%3?bg:bone,j%3?2.12:1.27)
+  }
+  dot(ex,ey,23+knock*4,bg);dot(ex,ey,15+knock*4,red);dot(ex,ey,6.5,bg);dot(ex+3,ey-4,2.6,bone);
+  pop()
+ }
+ pop();pop()
+}
 window.aviary=(ctx,F)=>{
  if(+F.id!==21)return;
  t=F.t;const n=ranges[21].findIndex(([a,b])=>t>=a&&t<b);
@@ -198,6 +310,7 @@ window.aviary=(ctx,F)=>{
  else lyre(n===4);
  spray(1713,71+drift,2.66,1.2,teal);
  spray(-162,860+drift,-.49,1.5,night);
- c.restore()
+ c.restore();
+ if(n!==1)feathers(F,n,s,e)
 };
 })();
