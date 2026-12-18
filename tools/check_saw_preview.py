@@ -219,6 +219,18 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'data-plate="{key}"', plate)
             self.assertIn('type="range"', plate)
 
+    def test_sae_album_entry(self):
+        album = ROOT / "saww/sae-20261218"
+        self.assertEqual(len(json.loads((album / "album.json").read_text())["tracks"]), 15)
+        for path in ("index.html", "en/index.html", "download/index.html", "en/download/index.html", "saww/index.html"):
+            with self.subTest(path=path):
+                html = (ROOT / path).read_text()
+                marker = '<a class="sae-release" href="/saww/sae-20261218/">'
+                self.assertEqual(html.count(marker), 1)
+                self.assertIn(versioned("/assets/sae-release.css"), html)
+                self.assertLess(html.index(marker), html.index("<video") if "<video" in html else html.index("</main>"))
+                self.assertIn('/saww/sae-20261218/cover.jpg', html.split(marker)[1].split("</a>")[0])
+
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
         pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou", "yu")}

@@ -5,6 +5,7 @@ python3 tools/build.py → index.html・en/index.html・download/index.html・en
 - YouTube：押すまで読み込まない（youtube-nocookie）。サムネイルは i.ytimg.com。
 - 数字（録音の本数など）は FACTS。効能はうたわない。"""
 import json,os,html,re
+from sae_release import with_release
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE='https://sawwaudio.github.io/';APP=SITE+'audio-ecosystem/'
 REL='https://github.com/sawwaudio/audio-ecosystem/releases/latest/download/'
@@ -266,6 +267,7 @@ def page_dl(t):
     return h+foot(t)
 out={'index.html':page_home(T['ja']),'en/index.html':page_home(T['en']),'download/index.html':page_dl(T['ja']),'en/download/index.html':page_dl(T['en'])}
 for p,s in out.items():
+    s=with_release(s, 'en' if p.startswith('en/') else 'ja')
     os.makedirs(os.path.dirname(os.path.join(ROOT,p)) or ROOT,exist_ok=True);open(os.path.join(ROOT,p),'w',encoding='utf-8').write(s)
 sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
 for ja,en in (('','en/'),('download/','en/download/')):

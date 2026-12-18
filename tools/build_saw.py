@@ -11,6 +11,7 @@ python3 tools/build_saw.py → saw/ 以下の全ページ・catalog.js・sitemap
 import json, html, os, re, shutil
 from asset_version import versioned
 from browser_icons import icon_links
+import sae_release
 from site_policy import protect
 from senses import strip_nav, categories, CATEGORIES
 from datetime import datetime
@@ -1429,7 +1430,7 @@ def build_brand_roots():
         media = {"saww": featured_film(S["visualFilm"], excerpt=True), "sawww": visual_demo}
         if key in media:
             sections = f"""<section class="sec brand-intro"><div class="wrap split"><div>
-{brand_intro(brand)}
+{brand_intro(brand)}{sae_release.release_link() if key == "saww" else ""}
 </div>
 {media[key]}
 </div></section>"""
@@ -1457,7 +1458,7 @@ def build_brand_roots():
 <title>{e(brand["name"])}</title>
 <meta name="apple-mobile-web-app-title" content="{e(brand["name"])}">
 <meta name="application-name" content="{e(brand["name"])}">
-{sense_icons(key)}
+{sense_icons(key)}{sae_release.stylesheet() if key == "saww" else ""}
 {structured_data([metadata])}
 <meta name="description" content="{e(brand["intro"])}">
 {robots}
