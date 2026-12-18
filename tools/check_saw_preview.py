@@ -257,7 +257,14 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(re.findall(r'<span class="name"><span>(.*?)</span>', store), titles)
         for i, title in enumerate(titles, 1):
             number = f"{i:02}"
-            self.assertIn(f'href="/saww/sae-20261218/store/#track{number}"', hub)
+            self.assertIn(f'href="/saww/sae-20261218/tracks/{number}/"', hub)
+            track = (album / "tracks" / number / "index.html").read_text()
+            self.assertIn(f'<h1 lang="en">{title}</h1>', track)
+            for target in (f"../../?track={number}", f"../../credits.html#track{number}", f"../../store/art/{number}.mp3"):
+                self.assertIn(f'"{target}"', track)
+            self.assertIn(f'property="og:image" content="https://sawwaudio.github.io/saww/sae-20261218/store/art/{number}.jpg"', track)
+            product = re.search(r'class="scent" href="([^"]+)"', track)[1]
+            self.assertIn(f'/tracks/{number}/', (ROOT / product.strip("/") / "index.html").read_text())
             self.assertIn(f'class="row" data-id="{number}"', store)
             article = credits.split(f'<article id="track{number}">')[1].split("</article>")[0]
             self.assertIn(f'<h3 lang="en">{title}</h3>', article)

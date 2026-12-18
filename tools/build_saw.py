@@ -12,6 +12,7 @@ import json, html, os, re, shutil
 from asset_version import versioned
 from browser_icons import icon_links
 import sae_release
+import sae_tracks
 from site_policy import protect
 from senses import strip_nav, categories, CATEGORIES
 from datetime import datetime
@@ -801,7 +802,7 @@ def build_product(p):
 <p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
 {f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
 <dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{specification}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
-{notes}
+{sae_tracks.perfume_tracks(p["sku"]) if cat == "perfume" else ""}{notes}
 <h2>INGREDIENTS</h2>{ing}
 <h2>HOW TO USE</h2><ol class="steps">{usage}</ol>
 <h2>CAUTION</h2><ul class="note" style="padding-left:1.2em;margin:0">{caut}</ul>
@@ -1791,6 +1792,8 @@ def main():
     og_source(); catalog_js(); checkout_worker()
     build_bookmark_fallbacks()
     build_home(); build_food(); build_products(); build_space(); build_research(); build_activities(); build_about(); build_business(); build_contact(); build_cart(); build_legal(); build_brand_roots()
+    sae_tracks.build({p["sku"]: (p["name"], purl(p), product_image_url(p))
+                      for p in PRODUCTS if p["category"] == "perfume"})
     rows = redirects()
     sitemap()
     (OUT / "data/redirects.json").write_text(json.dumps([{"old": "/" + o, "new": n} for o, n in rows], ensure_ascii=False, indent=1), encoding="utf-8")
