@@ -1744,6 +1744,26 @@ def catalog_js():
     (OUT / "assets/catalog.js").write_text("/* 自動生成（tools/build_saw.py）。編集は saw/data/products.json で。 */\nwindow.SAW_CATALOG=" + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
+def music_catalog():
+    """saww の曲の販売（tools/saw-checkout/music.mjs）。saww/<release>/album.json の sale がある作品だけ。"""
+    catalog = {}
+    for path in sorted((ROOT / "saww").glob("*/album.json")):
+        album = json.loads(path.read_text(encoding="utf-8"))
+        sale = album.get("sale")
+        if not sale:
+            continue
+        release = sale["release"]
+        assert release == path.parent.name and sale["currency"] in ("usd", "jpy") and set(sale["formats"]) <= {"wav", "aiff"}
+        assert all(isinstance(sale[k], int) and sale[k] > 0 for k in ("album", "track", "linkDays", "downloadsPerFile"))
+        catalog[release] = {
+            "title": album["title"], "artist": album["artist"], "enabled": sale["enabled"] is True,
+            "currency": sale["currency"], "album": sale["album"], "track": sale["track"], "formats": sale["formats"],
+            "linkDays": sale["linkDays"], "downloadsPerFile": sale["downloadsPerFile"], "page": f"/saww/{release}/store/",
+            "tracks": [[f"{i:02}", t["title"]] for i, t in enumerate(album["tracks"], 1)],
+        }
+    return catalog
+
+
 def checkout_worker():
     """Stripe Checkout 用 Cloudflare Worker（未公開・未設定）。価格は商品マスターから生成し、サーバー側だけで持つ。"""
     tpl = (ROOT / "tools/saw-checkout/worker.template.js").read_text(encoding="utf-8")
@@ -1752,7 +1772,8 @@ def checkout_worker():
     out = (tpl.replace("/*PRICES*/", json.dumps(prices, ensure_ascii=False))
            .replace("/*NAMES*/", json.dumps(names, ensure_ascii=False))
            .replace("/*SHIPPING*/", json.dumps(S["sales"]["shippingFee"]))
-           .replace("/*TAX_INCLUDED*/", json.dumps(S["sales"]["taxIncluded"])))
+           .replace("/*TAX_INCLUDED*/", json.dumps(S["sales"]["taxIncluded"]))
+           .replace("/*MUSIC*/", json.dumps(music_catalog(), ensure_ascii=False)))
     (ROOT / "tools/saw-checkout/worker.js").write_text("// 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。\n" + out, encoding="utf-8")
 
 

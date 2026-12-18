@@ -1,11 +1,14 @@
 // 自動生成（tools/build_saw.py）。編集は worker.template.js と saw/data/products.json で。
 // saw Stripe Checkout. The product master is the source of prices.
 import {sendDueOrderEmails} from "./order-email.mjs";
+import {SHOP as MUSIC_SHOP, createMusicCheckout, musicStatus, download} from "./music.mjs";
 
 const PRICES = {"yadom-13": 1200, "yadom-14": 1200, "yadom-15": 1200, "yadom-16": 1200, "yadom-17": 1200, "yadom-18": 1200, "perfume-01": 2480, "perfume-02": 2480, "perfume-03": 3980, "perfume-04": 2480};
 const NAMES = {"yadom-13": "YADOM PREMIUM 13 SLEEP", "yadom-14": "YADOM PREMIUM 14 FOCUS", "yadom-15": "YADOM PREMIUM 15 GROUND", "yadom-16": "YADOM PREMIUM 16 ELEGANCE", "yadom-17": "YADOM PREMIUM 17 ENERGIZE", "yadom-18": "YADOM PREMIUM 18 APPETITE", "perfume-01": "PERFUME 01 NIGHT", "perfume-02": "PERFUME 02 MORNING", "perfume-03": "PERFUME 03 BOTANICAL LAYERS", "perfume-04": "PERFUME 04 FOREST"};
 const SHIPPING = 500;
 const TAX_INCLUDED = true;
+// saww の曲（saww/<release>/album.json の sale から生成）。金額は最小単位。
+const MUSIC = {"sae-20261218": {"title": "SAE 2026.12.18", "artist": "saww audio ecosystem", "enabled": false, "currency": "usd", "album": 1000, "track": 100, "formats": ["wav", "aiff"], "linkDays": 30, "downloadsPerFile": 10, "page": "/saww/sae-20261218/store/", "tracks": [["01", "Hollow Wood Parade"], ["02", "Echoes Under Stone"], ["03", "Submerged Steps Ⅰ"], ["04", "Submerged Steps Ⅱ"], ["05", "Submerged Steps Ⅲ"], ["06", "Tidal Semaphore"], ["07", "Leeward"], ["08", "Negative Depth"], ["09", "A Door in the Current"], ["10", "Skipping the Current"], ["11", "Sandbars in Motion"], ["12", "Bells at Low Tide"], ["13", "Soft Fault Lines"], ["14", "Headwaters"], ["15", "Kashiwa Afterglow"]]}};
 const API_VERSION = "2026-11-18.endive";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TERMINAL = new Set(["paid", "failed", "expired"]);
@@ -48,7 +51,7 @@ async function readBoundedBody(req, maxBytes) {
 }
 
 async function readOrder(db, id) {
-  return db.prepare("SELECT id, cart, status, stripe_session, checkout_url, expires_at, created_at FROM orders WHERE id = ?")
+  return db.prepare("SELECT id, shop, cart, status, stripe_session, checkout_url, expires_at, created_at FROM orders WHERE id = ?")
     .bind(id).first();
 }
 
@@ -74,7 +77,7 @@ async function createCheckout(req, env, site, cors) {
   const now = Math.floor(Date.now() / 1000);
   await env.ORDERS.prepare("INSERT OR IGNORE INTO orders (id, cart, created_at) VALUES (?, ?, ?)").bind(id, cart, now).run();
   const order = await readOrder(env.ORDERS, id);
-  if (cart !== order.cart) return json({error: "cart_changed"}, 409, cors);
+  if (order.shop !== "saw" || cart !== order.cart) return json({error: "cart_changed"}, 409, cors);
   if (TERMINAL.has(order.status) || (order.expires_at && order.expires_at <= now) ||
       (!order.stripe_session && order.created_at < now - 7200)) {
     return json({error: "order_closed", status: TERMINAL.has(order.status) ? order.status : "expired"}, 409, cors);
@@ -160,7 +163,8 @@ async function stripeWebhook(req, env, live) {
   }
   if (!event || typeof event !== "object" || Array.isArray(event)) return json({error: "invalid_request"}, 400);
   const session = event.data?.object;
-  if (event.livemode !== live || session?.metadata?.shop !== "saw") return json({received: true});
+  const shop = session?.metadata?.shop;
+  if (event.livemode !== live || (shop !== "saw" && shop !== MUSIC_SHOP)) return json({received: true});
   const id = session.metadata.order_id;
   if (!UUID.test(id) || session.client_reference_id !== id || session.mode !== "payment") return json({received: true});
   let status;
@@ -175,6 +179,7 @@ async function stripeWebhook(req, env, live) {
   }
   const order = await readOrder(env.ORDERS, id);
   if (!order?.stripe_session || order.stripe_session !== session.id) return json({error: "order_unavailable"}, 503);
+  if (order.shop !== shop) return json({received: true});
 
   // Atomic and safe to replay. Unpaid/delayed/older events cannot overwrite payment.
   const now = Math.floor(Date.now() / 1000);
@@ -196,7 +201,7 @@ async function stripeWebhook(req, env, live) {
 
 export default {
   async scheduled(_controller, env) {
-    await sendDueOrderEmails(env, API_VERSION);
+    await sendDueOrderEmails(env, API_VERSION, MUSIC);
   },
 
   async fetch(req, env) {
@@ -212,6 +217,12 @@ export default {
     }
 
     const url = new URL(req.url);
+    // メールのリンクから開くので、Origin の確認より前（署名つきのトークンで確かめる）。
+    if (url.pathname === "/download") {
+      if (req.method !== "GET" && req.method !== "HEAD") return json({error: "method_not_allowed"}, 405);
+      try { return await download(req, env, MUSIC); }
+      catch { return json({error: "download_unavailable"}, 503); }
+    }
     if (url.pathname === "/webhook") {
       if (req.method !== "POST") return json({error: "method_not_allowed"}, 405);
       try { return await stripeWebhook(req, env, live); }
@@ -223,6 +234,10 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, {status: 204, headers: cors});
     try {
       if (req.method === "POST" && url.pathname === "/") return await createCheckout(req, env, site, cors);
+      if (req.method === "POST" && url.pathname === "/music") {
+        return await createMusicCheckout(req, env, site, cors, {MUSIC, API_VERSION, TAX_INCLUDED, live, readBoundedBody});
+      }
+      if (req.method === "GET" && url.pathname === "/music/status") return await musicStatus(url, env, cors, MUSIC);
       if (req.method === "GET" && url.pathname === "/status") {
         const id = url.searchParams.get("order");
         const order = UUID.test(id) ? await readOrder(env.ORDERS, id) : null;

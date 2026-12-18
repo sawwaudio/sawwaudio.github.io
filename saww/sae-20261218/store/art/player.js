@@ -41,7 +41,6 @@ if(one('.round')){
  index=i;const row=rows[i],num=row.dataset.id
  all('[data-film]').forEach(a=>a.href='../?track='+num)
  all('[data-credits]').forEach(a=>a.href='../credits.html#track'+num)
- all('[data-buy-track]').forEach(b=>b.dataset.buyTrack=num)
  one('.read b').textContent=row.querySelector('.name span').textContent
  wave.innerHTML=row.dataset.bars.split(',').map(v=>'<span style="height:'+v*2.25+'%"></span>').join('')+'<input aria-label="再生位置 / Seek" type="range" min="0" max="'+len(row)+'" step=".1" value="0">'
  seek=one('.wave input');bars=all('.wave span');seek.oninput=()=>{jump(at(rows[index])+Number(seek.value));progress()}

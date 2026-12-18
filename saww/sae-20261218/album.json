@@ -122,5 +122,19 @@
    "duration": 210,
    "bpm": 76
   }
- ]
+ ],
+ "sale": {
+  "_note": "曲の販売（tools/saw-checkout の saww-music）。金額は最小単位（USD はセント）。enabled を true にし、site.json の sales.checkoutEndpoint が入ると購入ボタンが有効になる。音源は R2 の README の置き場所に置く。",
+  "enabled": false,
+  "release": "sae-20261218",
+  "currency": "usd",
+  "album": 1000,
+  "track": 100,
+  "formats": [
+   "wav",
+   "aiff"
+  ],
+  "linkDays": 30,
+  "downloadsPerFile": 10
+ }
 }
