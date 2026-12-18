@@ -12,11 +12,13 @@ def stylesheet():
 
 
 def release_link(lang="ja"):
+    shop = "全曲試聴・価格を見る" if lang == "ja" else "Preview tracks & prices"
     label = "映像アルバムを聴く · 全15曲" if lang == "ja" else "Play the film album · 15 tracks"
     return (f'<a class="sae-release" href="{ALBUM}">'
             f'<img src="{ALBUM}cover.jpg" width="68" height="68" alt="">'
             f'<span><strong>SAE 2026.12.18</strong><small>{label}</small></span>'
-            '<i aria-hidden="true">▶</i></a>')
+            '<i aria-hidden="true">▶</i></a>'
+            f'<a href="{ALBUM}store/" style="display:inline-flex;align-items:center;min-height:44px;color:#e9c581;font-size:14px;text-decoration:underline;text-underline-offset:4px">{shop}　↗</a>')
 
 
 def with_release(html, lang):
