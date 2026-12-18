@@ -165,22 +165,42 @@ function lyre(last){
  dot(31,-26,7,ink);dot(33,-27,2.6,paper);
  pop();pop();pop()
 }
-function bamboo(){
- let flick=0;
- for(let q of windTime)if(q<t)flick=max(flick,exp(-2.8*(t-q)));
- push(766+120*age,0,-.1+.09*sin(.74*t));
- stamp('M-413 109 Q-66 23 394 78 L419 104 Q58 96 -434 143Z',ink,paper,5);
- for(let i=0;i<6;i++){
-  let x=-339+i*128,H=302+182*(1+sin(i));
-  push(x,94,.127*sin(t*2+i*.76)+.139*flick*cos(t*17+i),1);
-  line(ink,7,0,0,0,134);line(paper,2,0,0,0,134);
-  c.fillStyle=i%2?teal:night;c.strokeStyle=paper;c.lineWidth=4;
-  c.fillRect(-40,112,80,H);c.strokeRect(-40,112,80,H);
-  for(let j=0;j<6;j++)line(j%2?sea:ochre,1+j%2,-32+11*j,119,-26+11*j,89+H);
-  dot(0,112+H,40,ochre,12);dot(1,113+H,33,ink,9);
-  dot(0,109,42,ochre,11);dot(0,116,42,ink,7);
-  pop()
- }pop()
+// Two slightly detuned combs. A contact sends a bend down the fibres.
+function bamboo(F){
+ const u=t-42, turn=smooth((u-3)/4), release=smooth((u-9)/2.8);
+ const tone=c.createLinearGradient(0,0,1600,900);
+ tone.addColorStop(0,'#03161a');tone.addColorStop(.57,'#06282b');tone.addColorStop(1,'#010c15');
+ c.fillStyle=tone;c.fillRect(0,0,1600,900);
+ const strikes=[...tapTime,...windTime].filter(q=>q<t&&q>t-2.5);
+ const wave=(k,d)=>strikes.reduce((a,q)=>{
+  const z=t-q-d;
+  return a+(z>0?sin(12*z)*exp(-3.2*z)*(windTime.includes(q)?1:.38)*cos(k+q):0)
+ },0);
+ const breath=sin(.86*u),focus=690+205*breath+42*wave(1,0),cy=440+78*cos(.69*u);
+ const radius=103+36*turn+8*F.low;
+ dot(focus,cy,radius,'#0c1421');
+ push(800,450,-.23+.36*turn-.21*release);
+ for(let k=0;k<2;k++){
+  const d=k*2-1, displace=d*(29+57*turn)*sin(.91*u+.58);
+  const g=c.createLinearGradient(-870,-440,860,420);
+  ['#16464b',k?'#71e4c3':'#ffecc9',k?'#d9ffa5':'#ffbf65',k?'#317e80':'#ef6c32','#12393f'].forEach((v,i)=>g.addColorStop(i/4,v));
+  c.beginPath();
+  for(let j=-142;j<=142;j++){
+   const x=j*(k?11.55:11.02),phase=j*.033+.88*u;
+   const drift=90*sin(phase)+d*42*cos(j*.043-u*.8);
+   const a=wave(phase,.13),b=wave(phase+.4,.41),l=wave(phase+1,.7);
+   const neck=sin(j*.022+u*.43)*(.72+.25*F.mid);
+   const bend=(210+turn*186)*neck;
+   c.moveTo(x+drift+displace,-910);
+   c.bezierCurveTo(x+drift+210*d+100*a,-525,x-bend*.37-120*d+52*b,-232,x*.82+displace+65*b,0);
+   c.bezierCurveTo(x*.64+bend*.37+120*d+78*b,232,x-bend-230*d+90*l,475,x*1.4+drift+displace,886);
+  }
+  c.lineWidth=k?2.85:3.36;c.strokeStyle=g;c.stroke();
+ }
+ pop();
+ // Invert only inside the moving aperture. It reveals the same interference in negative.
+ c.save();c.globalCompositeOperation='difference';dot(focus,cy,radius,'#ec4722');c.restore();
+ dot(focus,cy,radius,'#ff3013ad');
 }
 // A single flock of contours. Each line is a cubic spine with cross-sections at
 // the nape, wing and tail. Alternating barbs leave the same spine in opposite
@@ -302,11 +322,11 @@ window.aviary=(ctx,F)=>{
  c=ctx;h=F.high||0;age=(t-s)/(e-s);
  c.save();c.lineCap='round';c.lineJoin='round';
  c.globalAlpha*=smooth((t-s)/(s===0?.24:1.28))*smooth((e-t)/1.43);
+ if(n===1){bamboo(F);c.restore();return}
  const drift=sin(t*.4)*25;
  spray(-68,230+drift,.19,1.21,teal);
  spray(1683,756-drift,3.46,1.37,sea);
  if(n===0||n===3)picid(n===3);
- else if(n===1)bamboo();
  else lyre(n===4);
  spray(1713,71+drift,2.66,1.2,teal);
  spray(-162,860+drift,-.49,1.5,night);

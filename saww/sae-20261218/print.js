@@ -134,56 +134,32 @@ function stave(){
  }
  back()
 }
-function bamboo(){
- // Between the hollow sections of each stalk, the wash gets lighter.
- for(let j=0;j<3;j++){
-  at(157-146*j,1001,.44+.196*j+.034*S(.48*r+j),1.31-.22*j);
-  let bend=.036*S(.47*r+j);
-  for(let i=0;i<5;i++){
-   c.rotate(bend);let width=109-13*i;
-   let g=c.createLinearGradient(-71,0,56,0);
-   g.addColorStop(0,soot);g.addColorStop(.57,'#144238');g.addColorStop(.8,soot);g.addColorStop(1,'#213631');
-   drag(-9,0,0,-310,1,width,g);
-   drag(-47,-304,36,-316,8,22);drag(-34,-298,21,-308,7,8,rice);
-   if(i===1||i===2||i===3){
-    at(0,-302,.14*S(r*.38+i)+.17*i,1,1);
-    drag(0,0,293,17,-77,14);
-    for(let k=0;k<6;k++){
-     let x=91+k*36,y=-48+k*k*1.41;
-     at(x,y,.46*S(j+k+r*.71),.77,k%2?-1:1);
-     drag(0,0,154+59*hash(k+3),169,-54,61);
-     back()
-    }
-    back()
-   }
-   c.translate(0,-304)
-  }
-  back()
- }
-}
 function brook(){
- let x=391-531*p;
- at(0,467+.6*x,-.25+.081*S(r*.24));
- let a=241*C(.29*r),b=227*S(.35*r);
- // Slightly less than 1/20 pitch difference. Both combs follow the same
- // watercourse but the second is carried off the bank by a travelling bend.
- c.save();path();
- c.moveTo(-186,-336);c.bezierCurveTo(443,100+a,1006,-472+b,1876,-151);
- c.lineTo(1933,309);c.bezierCurveTo(1091,-9+b,434,690+a,-167,192);c.closePath();
- fill(wash(-472,929));ink(soot,7);c.clip();
- for(let j=0;j<2;j++){
-  path();for(let n=-42;n<45;n++){
-   let y=n*(j?11.62:12.14),shift=j*(61*S(r*.37+.034*n));
-   c.moveTo(-190,y-68);
-   c.bezierCurveTo(439,y+363+a+shift,1088,y-273+b-shift*1.26,1922,y+54+shift*.81)
+ const a=.46*r, split=ease((r-4)/4)-ease((r-12)/6);
+ c.fillStyle='#f1edd7';c.fillRect(0,0,1600,900);
+ c.save();c.translate(790+101*S(a*.86),442+57*C(a*.79));c.rotate(-.34+.17*S(a));
+ // Refracted ripples run edge to edge. Two neighbouring vortices
+ // carry the same lines into tapered fins as they pass one another.
+ for(let side of [-1,1]){
+  c.save();c.scale(side,side);
+  const x=73+271*split+42*C(a*1.2),y=-86-84*S(a*.86)-74*split;
+  for(let k=0;k<2;k++){
+   const phase=a+.24*k, flow=119*S(.83*r+side)+k*46*C(a*2);
+   c.beginPath();
+   for(let j=0;j<66;j++){
+    const v=j/66,w=v*PI,bend=130*S(2*w+phase),rad=1+.38*mid;
+    const dy=685*v+61*S(w+phase)+k*38*S(4*w-r*.82);
+    c.moveTo(-1550,-dy+flow);
+    c.bezierCurveTo(-823,401-dy+flow,-662,-dy-285+bend,x-195,y-dy*.91);
+    c.bezierCurveTo(x+351+v*393,y-dy*.83-92,x+356+v*217,y+dy*.3+bend+204,x-68,y+23+dy*.22);
+    c.bezierCurveTo(x-494+350*v,y-102-81*rad*S(w),x-78,y-195*v-64,x+17,y-48*v);
+   }
+   c.strokeStyle=k?'#0c716d':'#071d27';c.lineWidth=k?2.08:3.21;c.stroke();
   }
-  ink(j?'#03413bef':'#091811f2',4.57)
+  c.beginPath();c.arc(x+64,y-38,13+7*hi,0,TAU);c.fillStyle='#ff3920';c.fill();
+  c.restore();
  }
- back();
- drag(-113,194,1695,67,-61-158*S(r*.39),81);
- drag(137,117,1758,-73,98*C(.32*r),28,red);
- fleck(1051+98*S(r*.45),-51,-.26,1.13);
- back();bamboo()
+ c.restore();
 }
 window.waterprint=(ctx,F)=>{
  const id=Number(F.id),a=windows[id]?.[0];
