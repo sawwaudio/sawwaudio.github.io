@@ -303,7 +303,7 @@ if(q.has('at')&&Number.isFinite(Number(q.get('at'))))initial=Number(q.get('at'))
 display();
 cue(initial);resize();
 loaded=await ready;
-fetch('analysis.bin',{cache:'force-cache'}).then(r=>{
+fetch('analysis.bin?v=8',{cache:'force-cache'}).then(r=>{
   if(!r.ok)throw Error();
   return r.arrayBuffer();
 }).then(buffer=>{

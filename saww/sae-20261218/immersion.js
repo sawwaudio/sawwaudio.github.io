@@ -278,16 +278,55 @@ function impact(){
  pop()
 }
 
+// II, bars 41–56. A pair of overlapping surfaces comes from the original
+// four note heads. Let the last half beat clear before the orange downbeat.
 function hold(){
  bg('#00112d');
- const d=1-smooth((q-.61)*2.62);
+ const open=smooth((r-4)/10),gather=smooth((r-16)/12),pull=smooth((r-26)/5.75);
+ const space=1-pull,spread=space*(81+145*open-79*gather);
+ const turn=.12*s(.35*r)*open+.41*gather*space;
+ const xs=[],ys=[];
  for(let i=0;i<4;i++){
-  let v=notes[i]-3;
-  let x=(i-1.5)*81*d,y=v*28*d;
-  rect(x,-485,1,970,J);gem(x,y,8+11*m,14+29*m,WH);
+  xs[i]=(i-1.5)*spread;
+  ys[i]=space*((notes[i]-3)*(28+17*open-31*gather)+28*s(.51*r+i)*open);
  }
- let w=430*d;
- path();line(-w,0,w,0);ink(AQUA,.75)
+ at(0,0,turn);
+ c.globalAlpha=space*(1-.65*open);
+ for(let i=0;i<4;i++)rect(xs[i]-1,-600,2,1200,J);
+ let w=430*space;
+ path();line(-w,0,w,0);ink(AQUA,1.4);
+ // The first two phrases are struck by vibraphone, then by piano.
+ for(let j=0;j<2;j++)for(let i=0;i<4;i++){
+  let age=r-(j?7.25+.5*when[i]:1.75+1.75*when[i]);
+  if(age<0||age>=9)continue;
+  let radius=15+age*(j?92:63);
+  c.globalAlpha=(j?.41:.63)*smooth(age*7)*(1-smooth(age/9));
+  path();c.ellipse(xs[i],ys[i],radius,radius*(.38+.16*open),0,0,tau);ink(j?P:AQUA,2);
+ }
+ // Ripples register as two fine plates. As they approach each other the
+ // changing intersection pattern supplies the motion, with no flash cuts.
+ const rise=smooth((r-12)/8);
+ if(rise>0){
+  const travel=(r-12)*.38+3*gather+12*pull;
+  for(let j=0;j<2;j++){
+   let sign=j*2-1;
+   at(xs[j*3]*(1-.83*gather),ys[j*3],sign*(.05+.12*gather),1,.46+.34*gather);
+   for(let n=0;n<39;n++){
+    let a=frac((n+travel)/39);
+    let radius=(17+1180*a)*(1-.94*pull);
+    c.globalAlpha=(.29+.42*gather+.1*M)*rise*space*smooth(a*15)*smooth((1-a)*4);
+    path();c.arc(0,0,radius,0,tau);
+    ink(j?AQUA:a<.58*pull?Y:BL,2.6+1.4*gather);
+   }
+   pop()
+  }
+ }
+ c.globalAlpha=1;
+ for(let i=0;i<4;i++){
+  let accent=smooth((r-20)/7)*space*Math.exp(-5*frac((r-when[i])*.5));
+  gem(xs[i],ys[i],9+10*m*space+11*accent,15+27*m*space+19*accent,WH)
+ }
+ pop()
 }
 function gate(){
  bg(WH);
@@ -538,7 +577,7 @@ function breakwater(){
 }
 const story={
  9:[[16,field],[32,mallets],[48,refraction],[64,rake],[80,scatter],[96,flood],[116,collide],[132,pane],[152,suspension],[172,waterfall],[188,breakwater],[208,shutter]],
- 16:[[16,esc],[32,dive],[48,organ],[64,ribs],[80,trench],[88,hold],[104,impact],[120,gate],[136,spiral],[156,fold],[172,lattice],[192,lace]],
+ 16:[[16,esc],[32,dive],[48,organ],[64,ribs],[80,trench],[112,hold],[116,impact],[120,gate],[136,spiral],[156,fold],[172,lattice],[192,lace]],
  20:[[16,runoff],[32,bamboo],[52,strings],[72,kanji],[88,needles],[108,scroll],[124,whirl],[144,cuts],[160,velocity],[188,ground],[200,reprise],[220,coda]]
 };
 window.immersion=(ctx,F)=>{
