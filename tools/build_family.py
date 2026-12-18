@@ -97,7 +97,9 @@ def sound_library(lang):
 
 def footcol(lang):
     t = TX[lang]
-    return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang] if k != 'saw'))
+    label = "楽曲制作・料金" if lang == "ja" else "Commission music (JP)"
+    return '<div><h4>%s</h4><nav>%s</nav></div>' % (e(t['foot']), ''.join('<a href="%s">%s</a>' % (e(u), e(name)) for k, name, short, tag, u, img, d in APPS[lang] if k != 'saw') +
+        f'<a href="/saww/album-production/">{label}</a>')
 
 
 CSS = '''/* family（tools/build_family.py が書く。手で直さない） */
