@@ -9,3 +9,9 @@ a,button{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;b
 @media(max-width:385px){.duration,.steps button:first-child{display:none}.tools a{display:none}.row,.select{gap:7px}}
 @media(prefers-reduced-motion:reduce){.playing .vinyl{animation:none}}
 .bar.fixed{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#102b30;box-shadow:0 -10px 40px #02111459;padding:12px max(5vw,calc(50vw - 340px)) calc(12px + env(safe-area-inset-bottom))}body:has(.dock) footer{padding-bottom:132px}.row{scroll-margin-bottom:110px}.checkout h1{font-size:clamp(24px,7vw,42px)}
+
+.dock .bar{flex-wrap:wrap;row-gap:0;padding-bottom:0}
+.dock .bar.fixed{padding-bottom:env(safe-area-inset-bottom)}
+.track-paths{flex:0 0 100%;display:flex;gap:22px;justify-content:center;color:var(--gold);font-size:13px}
+.track-paths a{display:flex;align-items:center;min-height:44px}
+.row{scroll-margin-bottom:calc(150px + env(safe-area-inset-bottom))}

@@ -19,3 +19,26 @@
   window.addEventListener("pageshow", update);
   document.addEventListener("visibilitychange", update);
 })();
+
+(() => {
+  const shelf = document.getElementById("jackets");
+  const controls = document.querySelector(".track-controls");
+  if (!shelf || !controls) return;
+  const [prev, next] = controls.querySelectorAll("button");
+  function refresh() {
+    const end = shelf.scrollWidth - shelf.clientWidth;
+    controls.hidden = end <= 1;
+    prev.disabled = shelf.scrollLeft <= 1;
+    next.disabled = shelf.scrollLeft >= end - 1;
+  }
+  function move(direction) {
+    const step = shelf.children[1].offsetLeft - shelf.children[0].offsetLeft;
+    const count = Math.max(1, Math.floor(shelf.clientWidth / step));
+    shelf.scrollBy({left: direction * count * step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  }
+  prev.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  shelf.addEventListener("scroll", refresh, {passive: true});
+  window.addEventListener("resize", refresh);
+  refresh();
+})();

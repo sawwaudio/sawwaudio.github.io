@@ -16,3 +16,19 @@ a.sae-release{display:flex;gap:16px;align-items:center;padding:12px 0;border-blo
  .sae-release small{font-size:12px}
  .sae-release i{width:34px;height:34px;font-size:13px}
 }
+.release-links,.shelf-heading{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
+.release-links a,.shelf-heading a{display:inline-flex;align-items:center;min-height:44px;color:#e9c581;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.shelf-heading{justify-content:flex-start;column-gap:16px;margin:44px 0 12px;border-top:1px solid #e9c58147;padding-top:16px}
+.shelf-heading h3{font-size:clamp(18px,2vw,24px);margin:0}
+.track-shelf{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:#e9c58188 transparent;padding:4px 0 18px;margin-bottom:16px}
+.track-shelf a{flex:0 0 clamp(146px,36vw,210px);scroll-snap-align:start;text-decoration:none}
+.track-shelf img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:4px}
+.track-shelf small,.track-shelf strong{display:block;line-height:1.4}
+.track-shelf small{text-wrap:balance;font-size:12px;color:#e9c581;margin:10px 0 5px}
+.track-shelf strong{font-size:16px;font-family:system-ui,sans-serif;text-wrap:balance}
+.track-shelf a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+.track-controls{margin-left:auto}
+.track-controls button{width:44px;height:44px;border-radius:50%;border:1px solid #e9c58166;color:#e9c581;background:none;font-size:20px;cursor:pointer}
+.track-controls button+button{margin-left:8px}
+.track-controls button:disabled{opacity:.35;cursor:default}
+@media(max-width:520px){.shelf-heading{display:grid;grid-template-columns:1fr auto}.shelf-heading a{grid-column:1}.track-controls{grid-column:2;grid-row:1/3}}
