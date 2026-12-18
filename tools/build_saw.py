@@ -1204,11 +1204,13 @@ def saww_sections():
 <a class="hero-secondary" href="https://www.youtube.com/watch?v=TeaGaYKxN3E" target="_blank" rel="noopener noreferrer">YouTubeで観る</a>
 </div></div></div>
 {sae_release.track_shelf()}
-<a href="/saww/album-production/" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:32px 0;padding:24px 0;border-block:1px solid #ffd39650;text-decoration:none;color:inherit">
-<span><strong style="display:block;font-size:clamp(16px,3vw,28px)">オリジナルアルバム制作・監修</strong>
-<span style="display:block;color:#ffd396;font-size:14px;margin-top:6px">通常　1曲11,000円／10曲100,000円<br>SAEのInstagram相互フォロワー20組限定<br>1曲5,000円／10曲50,000円</span></span>
-<span aria-hidden="true" style="font-size:28px;color:#ffd396">→</span></a>
-<div class="links"><a href="#apps">制作に使った楽器を見る ↑</a><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a><a href="#mixes">香りとDJ Mix ↓</a></div>
+<a class="saww-commission" href="/saww/album-production/">
+<span class="sc-label">制作依頼</span>
+<strong class="sc-title">あなたの景色を、<br>一枚の音楽に。</strong>
+<span class="sc-price"><b>1曲 11,000円</b><small>10曲 100,000円</small></span>
+<span class="sc-offer"><span class="sc-chip"><b>20組限定</b>1曲 5,000円</span><small>SAEのInstagramの相互フォロワーが対象</small></span>
+<span class="sc-go"><span>相談する</span><i aria-hidden="true">→</i></span></a>
+<div class="saww-related"><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a></div>
 </div></section>"""
     return f"""<div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
