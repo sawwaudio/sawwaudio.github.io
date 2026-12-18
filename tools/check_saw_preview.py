@@ -231,6 +231,23 @@ class SawPreview(unittest.TestCase):
                 self.assertLess(html.index(marker), html.index("<video") if "<video" in html else html.index("</main>"))
                 self.assertIn('/saww/sae-20261218/cover.jpg', html.split(marker)[1].split("</a>")[0])
 
+    def test_music_commission_routes(self):
+        studio = 'href="/saww/album-production/"'
+        for folder in ("saw", "saww", "sawww", "saw/food", "sou", "yu", "saw/space", "saw/business",
+                       "saww/sae-20261218", "saww/sae-20261218/store"):
+            self.assertIn(studio, (ROOT / folder / "index.html").read_text(), folder)
+        self.assertIn(studio, (ROOT / "saww/sae-20261218/credits.html").read_text())
+        for prefix in ("", "en"):
+            for app in ("", "download", "daww", "doww", "axiom-vision"):
+                page = ROOT / prefix / app / "index.html"
+                self.assertIn(studio, page.read_text(), page)
+        service = (ROOT / "saww/album-production/index.html").read_text()
+        for anchor in ("rates", "contact", "listen"):
+            self.assertIn(f'id="{anchor}"', service)
+            self.assertIn(f'href="#{anchor}"', service)
+        self.assertIn('href="../sae-20261218/store/"', service)
+        self.assertIn('href="https://www.instagram.com/saww_audio_ecosystem/"', service)
+
     def test_album_routes(self):
         album = ROOT / "saww/sae-20261218"
         titles = [track["title"] for track in json.loads((album / "album.json").read_text())["tracks"]]

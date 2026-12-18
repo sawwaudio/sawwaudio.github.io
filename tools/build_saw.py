@@ -250,7 +250,7 @@ def footer():
 <div>{wordmark()}<p>{e(S["tagline"])}</p></div>
 <div><h2>香りを選ぶ</h2><ul>{prods}<li><a href="{BASE}cart/">カート</a></li></ul></div>
 <div><h2>sawを知る</h2><ul><li><a href="{BASE}activities/">活動実績</a></li><li><a href="{BASE}research/">研究</a></li><li><a href="{BASE}about/">sawについて</a></li></ul></div>
-<div><h2>相談する</h2><ul><li><a href="{BASE}space/">空間演出</a></li><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li><li>{line_link("LINEで問い合わせる")}</li><li><a href="{e(official["url"])}" rel="noopener">Instagram</a></li></ul></div>
+<div><h2>相談する</h2><ul><li><a href="{BASE}space/">空間演出</a></li><li><a href="/saww/album-production/">楽曲・アルバム制作</a></li><li><a href="{BASE}business/">事業・共同制作</a></li><li><a href="{BASE}contact/">お問い合わせ</a></li><li>{line_link("LINEで問い合わせる")}</li><li><a href="{e(official["url"])}" rel="noopener">Instagram</a></li></ul></div>
 </div>
 <nav class="legal" aria-label="規約・表記">{legal}</nav>
 <p class="copy">&copy; saw {YEAR}　<a href="#senses">先頭へ ↑</a></p>
@@ -851,7 +851,7 @@ def build_space():
 <div class="hero-cta"><a class="btn small" href="{BASE}contact/?type=space#inquiry">空間演出を相談する</a><a class="btn ghost small" href="#cases">演出事例</a><a class="btn ghost small" href="{BASE}space/popup/">Pop-up</a></div></div></section>
 <section class="sec" id="cases"><div class="wrap"><h2 class="h2">SCENT IN SPACE</h2>{act_cards(scent)}</div></section>
 <section class="sec" id="pricing"><div class="wrap split"><div><h2 class="h2">料金の目安</h2><p class="note">税込・交通費別。内容と規模によって変わります。</p></div><table class="price-tbl"><tbody>{pr}</tbody></table></div>
-<div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space#inquiry">空間の香りを相談する</a></div></section>
+<div class="wrap" style="margin-top:24px"><a class="btn" href="{BASE}contact/?type=space#inquiry">空間の香りを相談する</a><div class="links"><a href="/saww/album-production/">お店や展示のための音楽をつくる →</a></div></div></section>
 <div class="wrap"><details class="story-fold"><summary>香りの演出について</summary>
 <div class="intro-text">{prose(S["scentDirection"])}</div></details></div>
 """
@@ -1105,7 +1105,7 @@ def brand_footer(key, members=""):
     return f"""<footer class="brand-foot"><div class="wrap">
 <div class="foot-index"><div><a class="foot-name" href="{brand["path"]}">{e(brand["name"])}</a><span>{brand["focus"]}</span></div>
 <div><h2>カテゴリ</h2>{links}{extra[key]}</div>{team}
-<div><h2>お問い合わせ</h2><a href="{BASE}contact/">メールで相談する</a>{line_link("公式LINE")}<a href="{e(official["url"])}">Instagram</a></div></div>
+<div><h2>お問い合わせ</h2><a href="/saww/album-production/">楽曲・アルバム制作</a><a href="{BASE}contact/">メールで相談する</a>{line_link("公式LINE")}<a href="{e(official["url"])}">Instagram</a></div></div>
 <div class="foot-end"><small>© {YEAR} {e(brand["name"])}</small><a href="{BASE}legal/privacy/">プライバシー</a><a href="#senses">先頭へ ↑</a></div>
 </div></footer>"""
 
@@ -1330,7 +1330,7 @@ aria-label="Kamon Bloom — 篠崎颯太の家紋とsawのロゴアニメーシ�
     ]
     jacket = '''<div class="design-piece">
 <a class="view-logo" href="/saww/sae-20261218/cover.jpg" aria-label="SAE 2026.12.18 のジャケットを拡大"><img src="/saww/sae-20261218/cover.jpg" width="1080" height="1080" alt="SAE 2026.12.18" loading="lazy"></a>
-<a class="design-link" href="/saww/sae-20261218/"><span>SAE 2026.12.18　アルバムを聴く</span></a></div>'''
+<a class="design-link" href="/saww/sae-20261218/"><span>SAE 2026.12.18　アルバムを聴く</span></a><a class="design-link" href="/saww/album-production/"><span>楽曲制作の流れと料金</span></a></div>'''
     items = [jacket, bloom]
     for name, src, url in works:
         label = ('<img src="/assets/apps/daww/wordmark.svg" width="71" height="16" alt="DAWW" loading="lazy">'
@@ -1495,13 +1495,14 @@ def build_business():
     partners = S["plantCollaboration"]
     partner_query = urlencode({"type": partners["contactType"]})
     c = f"""{crumbs([("Home", BASE), ("Business", None)])}
-<section class="sec"><div class="wrap"><span class="kicker">BUSINESS</span><h1 class="h-en">BUSINESS</h1><p class="lead" style="margin-top:12px">卸売、OEM、共同制作、Web制作。sawと一緒に仕事をする方法です。</p>
+<section class="sec"><div class="wrap"><span class="kicker">BUSINESS</span><h1 class="h-en">BUSINESS</h1><p class="lead" style="margin-top:12px">卸売、OEM、共同制作、Web制作、楽曲制作。sawと一緒に仕事をする方法です。</p>
 <div class="grid g2" style="margin-top:28px">
 <a class="card" href="{BASE}business/wholesale/"><div class="body"><span class="nm">WHOLESALE</span><span class="th">店舗・サロン・ギャラリーでsawを取り扱う</span></div></a>
 <a class="card" href="{BASE}business/oem/"><div class="body"><span class="nm">OEM</span><span class="th">オリジナルの香りの商品をつくる</span></div></a>
 <a class="card" href="{BASE}business/collaboration/"><div class="body"><span class="nm">COLLABORATION</span><span class="th">アーティスト・ブランド・地域との共同制作</span></div></a>
 <a class="card" href="{BASE}business/web/"><div class="body"><span class="nm">WEB / E-COMMERCE</span><span class="th">商品をWebで売れるところまで</span></div></a>
 <a class="card" href="{BASE}space/"><div class="body"><span class="nm">SCENT FOR SPACE</span><span class="th">空間・イベントの香り</span></div></a>
+<a class="card" href="/saww/album-production/"><div class="body"><span class="nm">MUSIC</span><span class="th">ブランドや空間のための楽曲・アルバム制作</span></div></a>
 <a class="card" href="{plant_partner_url()}"><div class="body"><span class="nm">PLANT / LOCAL</span><span class="th">{e(partners["title"])}</span></div></a>
 </div></div></section>
 """

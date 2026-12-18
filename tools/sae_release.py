@@ -14,6 +14,7 @@ def stylesheet():
 
 
 def release_link(lang="ja"):
+    studio = "楽曲制作・料金" if lang == "ja" else "Commission music (JP)"
     shop = "各曲を20秒試聴" if lang == "ja" else "20s previews"
     credits = "録音と楽器" if lang == "ja" else "Sounds & instruments"
     label = "映像アルバムを聴く · 全15曲" if lang == "ja" else "Play the film album · 15 tracks"
@@ -22,7 +23,8 @@ def release_link(lang="ja"):
             f'<span><strong>SAE 2026.12.18</strong><small>{label}</small></span>'
             '<i aria-hidden="true">▶</i></a>'
             f'<span class="release-links"><a href="{ALBUM}store/">{shop} ↗</a>'
-            f'<a href="{ALBUM}credits.html">{credits} ↗</a></span>')
+            f'<a href="{ALBUM}credits.html">{credits} ↗</a>'
+            f'<a href="/saww/album-production/">{studio} →</a></span>')
 
 
 def track_shelf():
