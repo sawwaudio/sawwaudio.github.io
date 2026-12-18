@@ -315,6 +315,10 @@ class SawPreview(unittest.TestCase):
         album = music.split('id="album"', 1)[1].split('</section>', 1)[0]
         self.assertIn('href="/saww/sae-20261218/"', album)
         self.assertIn('src="/saww/sae-20261218/cover.jpg"', album)
+        film = re.search(r'href="(https://www\.youtube\.com/watch\?v=[a-zA-Z0-9_-]{11})"', album)
+        self.assertIsNotNone(film)
+        player = (ROOT / 'saww/sae-20261218/index.html').read_text()
+        self.assertIn('id="youtube" href="' + film.group(1) + '"', player)
         self.assertNotIn("音をつくる", music)
         self.assertNotIn("hero-cta", music.split('id="apps"')[0])
         self.assertEqual(pages["sawww"].count('src="/saw/assets/anomaly-press-print.jpg"'), 2)
