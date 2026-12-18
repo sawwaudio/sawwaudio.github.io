@@ -1,7 +1,7 @@
 // The audio element owns the clock. Do not infer scene boundaries from redraw counts.
 (()=>{
  let envelope;
- window.filmReady=fetch('analysis.bin').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(buf=>{envelope=new Uint8Array(buf)});
+ window.filmReady=fetch('analysis.bin?v=8').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(buf=>{envelope=new Uint8Array(buf)});
  window.paintFilm=(canvas,album,T)=>{
   let song,local=T;
   for(const track of album.tracks){
@@ -24,6 +24,7 @@
   if(living)living(ctx,F);
   const print=window[{21:'waterprint',16:'waterprint',20:'waterprint',28:'weave',19:'weave',18:'weave'}[song.id]];
   if(print)print(ctx,F);
+  if(window.passage)window.passage(ctx,F);
   ctx.restore();
  };
 })();
