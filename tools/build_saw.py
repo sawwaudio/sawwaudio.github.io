@@ -1202,7 +1202,10 @@ def saww_sections():
 <div style="display:flex;align-items:center;gap:4px clamp(18px,3vw,32px);flex-wrap:wrap;margin-top:22px">
 <a class="btn small" href="/saww/sae-20261218/">▶ アルバムを再生</a>
 <a class="hero-secondary" href="https://www.youtube.com/watch?v=TeaGaYKxN3E" target="_blank" rel="noopener noreferrer">YouTubeで観る</a>
-</div></div></div></div></section>
+</div></div></div>
+{sae_release.track_shelf()}
+<div class="links"><a href="#apps">制作に使った楽器を見る ↓</a><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a><a href="#mixes">香りとDJ Mix ↓</a></div>
+</div></section>
 <div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
@@ -1263,6 +1266,10 @@ def more_senses(key):
         "sou": ("#massage", "身体の柔らかさを探る", ""),
         "yu": ("#tour", "富士山周辺を旅する", f"/saw/assets/izu/{FUJI}-small.webp"),
     }
+    if key != "saw":
+        routes["saww"] = ("#album", "自然の音を15曲の映像で聴く", sae_release.ALBUM + "cover.jpg")
+    if key == "saww":
+        routes["sawww"] = ("#axiom", "音を映像にする", "/assets/axiom-mark.svg")
     first = {
         "saw": ("saww", "taste"), "saww": ("saw", "sawww"), "sawww": ("saww", "yu"),
         "taste": ("saw", "yu"), "sou": ("yu", "saww"), "yu": ("taste", "sou"),

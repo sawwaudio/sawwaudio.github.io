@@ -231,6 +231,24 @@ class SawPreview(unittest.TestCase):
                 self.assertLess(html.index(marker), html.index("<video") if "<video" in html else html.index("</main>"))
                 self.assertIn('/saww/sae-20261218/cover.jpg', html.split(marker)[1].split("</a>")[0])
 
+    def test_album_routes(self):
+        album = ROOT / "saww/sae-20261218"
+        titles = [track["title"] for track in json.loads((album / "album.json").read_text())["tracks"]]
+        hub = (album.parent / "index.html").read_text()
+        store = (album / "store/index.html").read_text()
+        credits = (album / "credits.html").read_text()
+        self.assertEqual(re.findall(r'<span class="name"><span>(.*?)</span>', store), titles)
+        for i, title in enumerate(titles, 1):
+            number = f"{i:02}"
+            self.assertIn(f'href="/saww/sae-20261218/store/#track{number}"', hub)
+            self.assertIn(f'class="row" data-id="{number}"', store)
+            article = credits.split(f'<article id="track{number}">')[1].split("</article>")[0]
+            self.assertIn(f'<h3 lang="en">{title}</h3>', article)
+            self.assertIn(f'href="./?track={number}"', article)
+            self.assertIn(f'href="store/#track{number}"', article)
+            for ext in ("jpg", "mp3"):
+                self.assertTrue((album / f"store/art/{number}.{ext}").is_file())
+
     def test_brand_roots_and_app_referrals(self):
         site = "https://sawwaudio.github.io"
         pages = {brand: (ROOT / brand / "index.html").read_text() for brand in ("saw", "saww", "sawww", "saw/food", "sou", "yu")}

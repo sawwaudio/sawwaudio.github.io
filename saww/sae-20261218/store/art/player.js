@@ -30,6 +30,10 @@ if(one('.round')){
  i=(i+rows.length)%rows.length
  if(i===index)return toggle()
  index=i;let row=rows[i]
+ const num=row.dataset.id
+ all('[data-film]').forEach(a=>a.href='../?track='+num)
+ all('[data-credits]').forEach(a=>a.href='../credits.html#track'+num)
+ if(start)try{history.replaceState(history.state,'','#track'+num)}catch{}
  audio.pause();audio.preload='metadata';audio.src='./art/'+row.dataset.id+'.mp3'
  one('.read b').textContent=row.querySelector('.name span').textContent
  wave.innerHTML=row.dataset.bars.split(',').map(v=>'<span style="height:'+v*2.25+'%"></span>').join('')+'<input aria-label="再生位置 / Seek" type="range" min="0" max="20" step=".1" value="0">'

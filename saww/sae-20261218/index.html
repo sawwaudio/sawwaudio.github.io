@@ -153,19 +153,25 @@ html:has(body.theatre),body.theatre{overflow:hidden;overscroll-behavior:none;bac
 #motion[aria-pressed=false]{color:var(--mist)}
 #trilogy{display:flex;width:100%;margin-top:0;min-height:62px;padding:10px 0;justify-content:space-between;border-bottom:1px solid var(--line);text-align:left;color:var(--wave);font-size:15px;font-weight:600}
 #trilogy span{color:var(--mist);font:12px var(--mono)}
+
+.track-paths{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;font:500 14px/1.4 system-ui,sans-serif}
+.track-paths a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px}
+.track-paths{border-bottom:1px solid var(--line);color:var(--sun);padding-block:6px}
+#track-num{font:14px var(--mono);color:var(--mist)}
+aside p a{text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
 <header>
 <nav>
 <a href="/saww/">← saww</a>
-<a class="credits" href="credits.html">クレジット</a>
+<a class="credits" data-credits href="credits.html">クレジット</a>
 <a id="youtube" href="https://www.youtube.com/watch?v=TeaGaYKxN3E" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 20 14"><rect width="20" height="14" rx="4" fill="#e53730"/><path fill="#fff" d="M8 4v6l5-3z"/></svg>YouTubeで観る</a>
 </nav>
 <div class="mast" lang="en">
 <img src="cover.jpg" width="1080" height="1080" alt="">
 <div><p>saww audio ecosystem</p><h1>SAE 2026.12.18</h1><p>15 TRACKS　/　51:22</p></div>
-<p class="intro" lang="ja">森に響くキツツキの音に、マリンバが応える。<br><span lang="en">saww audio ecosystem</span>から生まれた、15曲がひとつにつながる映像アルバム。<br><a href="store/" style="display:inline-flex;align-items:center;min-height:44px;color:var(--sun);text-decoration:underline;text-underline-offset:4px">全曲試聴・価格を見る　WAV / AIFF ↗</a></p>
+<p class="intro" lang="ja">森に響くキツツキの音に、マリンバが応える。<br><span lang="en">saww audio ecosystem</span>から生まれた、15曲がひとつにつながる映像アルバム。<br><a data-preview href="store/" style="display:inline-flex;align-items:center;min-height:44px;color:var(--sun);text-decoration:underline;text-underline-offset:4px">試聴・価格を見る　WAV / AIFF ↗</a></p>
 </div>
 </header>
 <main>
@@ -201,12 +207,13 @@ html:has(body.theatre),body.theatre{overflow:hidden;overscroll-behavior:none;bac
 </div>
 </section>
 <div class="below">
+<div class="track-paths"><span id="track-num">01</span><a data-preview href="store/">20秒試聴</a><a data-credits href="credits.html">この曲の録音と楽器 ↗</a></div>
 <button id="trilogy" hidden lang="en">▶ Submerged Steps Ⅰ–Ⅲ <span>10:20</span></button>
 <div class="trackhead" hidden><h2 lang="en">Tracklist</h2><button id="top">最初から再生</button></div>
 <ol id="list"></ol>
 <aside>
-<p>SAEの実録音に、SSAの楽器とDOWWの低音を重ね、DAWWのディレイとリバーブで奥行きをつくりました。</p>
-<a href="credits.html">楽器と録音のクレジット →</a>
+<p><a href="/">SAE</a>の実録音に、<a href="/sound-archeology/home.html">SSA</a>の楽器と<a href="/doww/#listen">DOWW</a>の低音を重ね、<a href="/daww/#ambient">DAWW</a>のディレイとリバーブで奥行きをつくりました。</p>
+<a data-credits href="credits.html">楽器と録音のクレジット →</a>
 </aside>
 <footer><a href="/saww/">← saww</a><span>saww audio ecosystem</span></footer>
 </div>
@@ -227,6 +234,6 @@ html:has(body.theatre),body.theatre{overflow:hidden;overscroll-behavior:none;bac
 <script src="weave.js"></script>
 <script src="passage.js?v=8"></script>
 <script src="film.js?v=8"></script>
-<script src="player.js?v=10"></script>
+<script src="player.js?v=11"></script>
 </body>
 </html>
