@@ -376,7 +376,7 @@ class SawPreview(unittest.TestCase):
         self.assertIn("<option>DESIGN</option>", (SAW / "contact/index.html").read_text())
         for path, labels in {
             "saw": ["ヤードム", "香水", "空間演出", "研究"],
-            "saww": ["SAE", "SSA", "DOWW", "DAWW", "Album", "DJ"],
+            "saww": ["SAE", "SSA", "DOWW", "DAWW", "DJ"],  # アルバムは SAE の作品なので目次に出さない（オーナー 2026-12-19）
             "sawww": ["AXIOM VISION", "異常記録舎", "デザイン", "絵"],
             "saw/food": ["伊豆の畑", "カレー"],
             "sou": ["マッサージ", "Yoga"],
