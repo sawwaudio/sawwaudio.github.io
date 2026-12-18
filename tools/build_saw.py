@@ -1204,6 +1204,10 @@ def saww_sections():
 <a class="hero-secondary" href="https://www.youtube.com/watch?v=TeaGaYKxN3E" target="_blank" rel="noopener noreferrer">YouTubeで観る</a>
 </div></div></div>
 {sae_release.track_shelf()}
+<a href="/saww/album-production/" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:32px 0;padding:24px 0;border-block:1px solid #ffd39650;text-decoration:none;color:inherit">
+<span><strong style="display:block;font-size:clamp(16px,3vw,28px)">オリジナルアルバム制作・監修</strong>
+<span style="display:block;color:#ffd396;font-size:14px;margin-top:6px">SAEのInstagram相互フォロワー限定<br>20組限定　1組50,000円</span></span>
+<span aria-hidden="true" style="font-size:28px;color:#ffd396">→</span></a>
 <div class="links"><a href="#apps">制作に使った楽器を見る ↓</a><a href="/daww/#ambient">DAWWの小品を聴く</a><a href="/doww/#film">DOWWの映像を観る</a><a href="#mixes">香りとDJ Mix ↓</a></div>
 </div></section>
 <div id="apps">{features}
