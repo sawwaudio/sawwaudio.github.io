@@ -66,13 +66,12 @@
 
   function render(downloads) {
     forget()
-    const until = new Date(downloads.expires * 1000).toLocaleDateString('sv-SE', {timeZone: 'Asia/Tokyo'})
     const links = downloads.links.map(link =>
       `<a class="dl" href="${esc(link.url)}" download><span>${esc(link.format)}</span><small>${esc(link.file)}</small></a>`).join('')
     show(`<h3>${both('お支払いを確認しました', 'Payment confirmed')}</h3>
       <p class="what">${esc(downloads.title)}</p>${links}
-      <p>${both(`${until} まで、各 ${downloads.limit} 回保存できます。同じリンクをメールでもお送りしました。`,
-                `Available until ${until}, ${downloads.limit} times each. The same links were sent to your email.`)}</p>
+      <p>${both('いつでも何度でも保存できます。同じリンクをメールでもお送りしました。メールを保管してください。',
+                'Download any time, as often as you like. The same links were sent to your email — please keep it.')}</p>
       <p class="order">${both('ご注文番号', 'Order')}：${esc(order)}</p>`, 'done')
   }
 

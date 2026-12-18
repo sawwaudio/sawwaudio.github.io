@@ -39,7 +39,6 @@ async function sendMusicEmail(job, env, live, apiVersion, MUSIC) {
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(email || "")) throw new Error("missing_recipient");
 
   const pack = await downloadsFor(order, MUSIC, env);
-  const until = new Date(pack.expires * 1000).toLocaleDateString("sv-SE", {timeZone: "Asia/Tokyo"});
   const total = money(session.amount_total, release.currency);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -57,8 +56,10 @@ async function sendMusicEmail(job, env, live, apiVersion, MUSIC) {
         `${release.artist}「${release.title}」をご購入いただき、ありがとうございます。お支払いを確認しました。`,
         `Thank you for buying "${release.title}" by ${release.artist}. Your payment is confirmed.`,
         "", `ご注文番号 / Order：${job.order_id}`, `${pack.title}　${total}`, "",
-        `ダウンロード（${until} まで・各 ${pack.limit} 回）/ Download (until ${until}, ${pack.limit} times each)`,
+        "ダウンロード（期限・回数の制限はありません。このメールを保管してください）/ Download (no expiry or limit — keep this email)",
         ...pack.links.flatMap(link => [`${link.format}：${link.file}`, link.url]),
+        "", `お支払い合計（税込）/ Total (tax included)：${total}`,
+        "デジタル商品のため、購入後の返品・キャンセル・返金はできません。/ Digital download: no returns or refunds.",
         "", "Stripeの領収書 / Receipt", receipt.href,
         "", "ダウンロードできない時は、ご注文番号を添えてご連絡ください。/ If a download fails, contact us with your order number.",
         "info@saw-saww-official.com",

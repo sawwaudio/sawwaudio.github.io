@@ -99,7 +99,8 @@ Sandboxで「支払い済み」「Webhook成功」「確認メールと領収書
 
 - 金額と曲目：`saww/sae-20261218/album.json` の `sale`（`album` / `track` は最小単位。USD はセント）。`python3 tools/build_saw.py` が `worker.js` に書き込む。画面の金額（US$10 / US$1）と一致することを `check_saw_preview.py` が確かめる。
 - 流れ：購入ページ → `POST /music` → Stripe Checkout（メールアドレスは Stripe が聞く）→ Webhook で `paid` → 購入完了画面が `GET /music/status` でダウンロードを表示 → cron が同じリンクを自動メールで送る（件名「【saww】SAE 2026.12.18 のダウンロード / Your download」、日本語と英語）→ `GET /download?t=…` が R2 から音源を返す。
-- ダウンロードのリンク：注文・曲・形式・期限を HMAC で署名。期限は支払いから `sale.linkDays` 日（30日）、回数は形式ごとに `sale.downloadsPerFile` 回（10回）。途中からの再開（Range）は回数に数えない。
+- 方針（オーナー決定 2026-12-19）：**税込**（`tax_behavior: inclusive`）、**返品不可**（決済画面・購入ページ・メール・特商法の表記に明記）、**ダウンロードのリンクは期限も回数の制限もなし**。
+- ダウンロードのリンク：注文・曲・形式を HMAC で署名。支払いが取り消された注文のリンクは使えない。回数は `downloads` 表に記録だけする（リンクが広く出回っていないかの確認用。途中からの再開は数えない）。
 
 ### 準備（Sandbox → 本番の順に）
 

@@ -124,7 +124,7 @@
   }
  ],
  "sale": {
-  "_note": "曲の販売（tools/saw-checkout の saww-music）。金額は最小単位（USD はセント）。enabled を true にし、site.json の sales.checkoutEndpoint が入ると購入ボタンが有効になる。音源は R2 の README の置き場所に置く。",
+  "_note": "曲の販売（tools/saw-checkout の saww-music）。金額は最小単位（USD はセント）・税込。ダウンロードのリンクは期限・回数なし、返品不可（オーナー決定 2026-12-19）。enabled を true にし、site.json の sales.checkoutEndpoint が入ると購入ボタンが有効になる。音源は README の置き場所（R2）に置く。",
   "enabled": false,
   "release": "sae-20261218",
   "currency": "usd",
@@ -134,7 +134,6 @@
    "wav",
    "aiff"
   ],
-  "linkDays": 30,
-  "downloadsPerFile": 10
+  "taxIncluded": true
  }
 }

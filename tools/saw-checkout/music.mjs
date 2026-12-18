@@ -3,6 +3,7 @@
 //
 // 流れ：購入ページ → POST /music → Stripe Checkout → Webhook で paid → 購入ページで GET /music/status がダウンロードを返す
 //       ＋ order-email.mjs が同じダウンロードのリンクを自動メールで送る → GET /download?t=… が R2 から音源を返す。
+// 方針（オーナー決定 2026-12-19）：税込・返品不可・ダウンロードのリンクは期限も回数もなし（回数は記録だけ）。
 
 export const SHOP = "saww-music";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -53,8 +54,8 @@ async function hmacKey(secret) {
   return crypto.subtle.importKey("raw", encoder.encode(secret), {name: "HMAC", hash: "SHA-256"}, false, ["sign", "verify"]);
 }
 
-export async function signDownload(secret, orderId, item, format, expires) {
-  const payload = `${orderId}.${item}.${format}.${expires}`;
+export async function signDownload(secret, orderId, item, format) {
+  const payload = `${orderId}.${item}.${format}`;
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(secret), encoder.encode(payload)));
   return `${b64url(encoder.encode(payload))}.${b64url(mac)}`;
 }
@@ -66,9 +67,10 @@ async function verifyDownload(secret, token) {
   let payload, signature;
   try { payload = new TextDecoder("utf-8", {fatal: true}).decode(decode(body)); signature = decode(mac); } catch { return null; }
   if (!await crypto.subtle.verify("HMAC", await hmacKey(secret), signature, encoder.encode(payload))) return null;
-  const [orderId, item, format, expires] = payload.split(".");
-  if (!UUID.test(orderId) || !/^(album|\d{2})$/.test(item) || !FORMAT_NAME[format] || !/^\d+$/.test(expires)) return null;
-  return {orderId, item, format, expires: Number(expires)};
+  const parts = payload.split(".");
+  const [orderId, item, format] = parts;
+  if (parts.length !== 3 || !UUID.test(orderId) || !/^(album|\d{2})$/.test(item) || !FORMAT_NAME[format]) return null;
+  return {orderId, item, format};
 }
 
 export function musicReady(env) {
@@ -89,16 +91,14 @@ function parseCart(cart) {
 export async function downloadsFor(order, MUSIC, env) {
   const {releaseId, item} = parseCart(order.cart);
   const release = MUSIC[releaseId];
-  const paidAt = order.updated_at || order.created_at;
-  const expires = paidAt + release.linkDays * 86400;
   const base = new URL("download", env.DOWNLOAD_URL.endsWith("/") ? env.DOWNLOAD_URL : env.DOWNLOAD_URL + "/");
   const links = [];
   for (const format of release.formats) {
     const url = new URL(base);
-    url.searchParams.set("t", await signDownload(env.DOWNLOAD_SECRET, order.id, item, format, expires));
+    url.searchParams.set("t", await signDownload(env.DOWNLOAD_SECRET, order.id, item, format));
     links.push({format: FORMAT_NAME[format], file: fileFor(releaseId, release, item, format).filename, url: url.href});
   }
-  return {title: describe(release, item).label, links, expires, limit: release.downloadsPerFile};
+  return {title: describe(release, item).label, links};
 }
 
 async function readOrder(db, id) {
@@ -143,6 +143,8 @@ export async function createMusicCheckout(req, env, site, cors, {MUSIC, API_VERS
     integration_identifier: "saw_checkout_mqxfzplr",
     client_reference_id: id, "metadata[shop]": SHOP, "metadata[order_id]": id,
     "metadata[release]": releaseId, "metadata[item]": item,
+    // 返品不可（オーナー決定 2026-12-19）。Stripe の決済画面の「支払う」ボタンの下に表示する。
+    "custom_text[submit][message]": "デジタル商品のため、購入後の返品・キャンセル・返金はできません。 / Digital download: no returns or refunds after purchase.",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": release.currency,
     "line_items[0][price_data][unit_amount]": String(line.amount),
@@ -200,13 +202,12 @@ function parseRange(header, size) {
   return start <= end && start < size ? {start, end} : "invalid";
 }
 
-/** GET /download?t=… — 署名・期限・支払い・回数を確かめてから、R2 の音源を返す。途中からの再開（Range）にも対応。 */
+/** GET /download?t=… — 署名と支払いを確かめてから、R2 の音源を返す。期限・回数の制限なし。途中からの再開（Range）にも対応。 */
 export async function download(req, env, MUSIC) {
   if (!musicReady(env)) return page(503, "ただいま準備中です", "時間をおいてもう一度お試しください。");
   const token = await verifyDownload(env.DOWNLOAD_SECRET, new URL(req.url).searchParams.get("t"));
   if (!token) return page(404, "リンクを確認できません", "メールのリンクをそのまま開いてください。");
   const now = Math.floor(Date.now() / 1000);
-  if (token.expires < now) return page(410, "ダウンロードの期限が切れました", "注文番号を添えてご連絡ください。");
   const order = await readOrder(env.ORDERS, token.orderId);
   if (!order || order.shop !== SHOP || order.status !== "paid") return page(404, "リンクを確認できません", "メールのリンクをそのまま開いてください。");
   const {releaseId, item} = parseCart(order.cart);
@@ -219,16 +220,13 @@ export async function download(req, env, MUSIC) {
   const range = req.method === "GET" ? parseRange(req.headers.get("range"), head.size) : null;
   if (range === "invalid") return new Response(null, {status: 416, headers: {"content-range": `bytes */${head.size}`}});
 
-  // 回数は「最初から」の取得だけ数える（途中からの再開は数えない）。
+  // 回数は制限しない。リンクが広く出回っていないかを見るための記録だけ（「最初から」の取得を数え、途中からの再開は数えない）。
   if (req.method === "GET" && (!range || range.start === 0)) {
-    await env.ORDERS.prepare("INSERT OR IGNORE INTO downloads (order_id, item, format) VALUES (?, ?, ?)")
-      .bind(order.id, item, token.format).run();
-    const counted = await env.ORDERS.prepare(`
-      UPDATE downloads SET count = count + 1, last_at = ?
-      WHERE order_id = ? AND item = ? AND format = ? AND count < ?
-      RETURNING count
-    `).bind(now, order.id, item, token.format, release.downloadsPerFile).first();
-    if (!counted) return page(429, "ダウンロードの回数の上限に達しました", "注文番号を添えてご連絡ください。");
+    await env.ORDERS.batch([
+      env.ORDERS.prepare("INSERT OR IGNORE INTO downloads (order_id, item, format) VALUES (?, ?, ?)").bind(order.id, item, token.format),
+      env.ORDERS.prepare("UPDATE downloads SET count = count + 1, last_at = ? WHERE order_id = ? AND item = ? AND format = ?")
+        .bind(now, order.id, item, token.format),
+    ]);
   }
 
   const headers = new Headers({

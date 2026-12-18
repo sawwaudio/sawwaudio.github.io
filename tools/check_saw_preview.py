@@ -305,6 +305,13 @@ class SawPreview(unittest.TestCase):
         self.assertEqual(csp.split()[1:], [re.match(r"https://[^/]+", endpoint).group(0)] if endpoint else [])
         self.assertEqual(len(re.findall(r'data-buy="(album|\d\d)" (?:aria-label="[^"]+" )?disabled', store)), 16)
         self.assertNotIn("<form", store)
+        # 税込・返品不可（オーナー決定 2026-12-19）：購入ボタンの下と特商法の表記
+        self.assertIn("価格は税込。デジタル商品のため、購入後の返品・キャンセル・返金はできません。", store)
+        self.assertIn('href="/saw/legal/tokushoho/#music"', store)
+        legal = (SAW / "legal/tokushoho/index.html").read_text()
+        music_terms = legal.split('id="music"', 1)[1]
+        for word in ("税込", "返品・キャンセル・返金はできません", "期限・回数の制限はありません"):
+            self.assertIn(word, music_terms)
         self.assertIn('src="./art/buy.js', store)
         # 決済サーバーの金額は album.json から
         worker = (ROOT / "tools/saw-checkout/worker.js").read_text()

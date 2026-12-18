@@ -112,6 +112,8 @@ test("曲：サーバーが決めた US$ の金額で Stripe Checkout を作り�
   assert.equal(body.get("success_url"), origin + "/saww/sae-20261218/store/?order=" + id);
   assert.equal(body.get("shipping_address_collection[allowed_countries][0]"), null);
   assert.equal(body.get("shipping_options[0][shipping_rate_data][type]"), null);
+  assert.match(body.get("custom_text[submit][message]"), /返品・キャンセル・返金はできません/);
+  assert.equal(body.get("line_items[0][price_data][tax_behavior]"), "inclusive");
   assert.equal(sqlite.prepare("SELECT shop FROM orders WHERE id = ?").get(id).shop, "saww-music");
 
   // 同じ注文番号はもう一度押しても同じ決済画面。中身を変えると断る。
@@ -132,7 +134,7 @@ test("曲：本番では album.json の sale.enabled が true の作品だけ売
   assert.equal((await live.json()).error, "not_on_sale");
 });
 
-test("曲：支払い後、購入完了画面とメールに同じダウンロードのリンク。R2 から回数と期限を確かめて返す", async t => {
+test("曲：支払い後、購入完了画面とメールに同じダウンロードのリンク。期限・回数の制限なしで R2 から返す", async t => {
   const {id, sqlite, env, emails, buy, status, send, get} = sandbox(t);
   await buy({id, release: "sae-20261218", item: "album"});
   assert.deepEqual(await status(), {status: "pending"});
@@ -145,7 +147,6 @@ test("曲：支払い後、購入完了画面とメールに同じダウンロ�
   assert.equal(paid.status, "paid");
   assert.equal(paid.downloads.links.length, 2);
   assert.deepEqual(paid.downloads.links.map(l => l.format), ["WAV", "AIFF"]);
-  assert.equal(paid.downloads.limit, 10);
   assert.ok(paid.downloads.links.every(l => l.url.startsWith(workerUrl + "/download?t=")));
 
   // 自動メール（cron）
@@ -155,6 +156,9 @@ test("曲：支払い後、購入完了画面とメールに同じダウンロ�
   assert.deepEqual(emails[0].data.to, ["owner@example.com"]);  // 検証モードはテスト用の宛先へ
   assert.match(emails[0].data.subject, /^【テスト・saww】SAE 2026\.12\.18 のダウンロード/);
   assert.match(emails[0].data.text, /US\$10/);
+  assert.match(emails[0].data.text, /税込/);
+  assert.match(emails[0].data.text, /返品・キャンセル・返金はできません/);
+  assert.match(emails[0].data.text, /期限・回数の制限はありません/);
   for (const link of paid.downloads.links) assert.ok(emails[0].data.text.includes(link.url));
   assert.equal(sqlite.prepare("SELECT state FROM order_emails WHERE order_id = ?").get(id).state, "sent");
   await worker.scheduled({}, env);
@@ -173,16 +177,21 @@ test("曲：支払い後、購入完了画面とメールに同じダウンロ�
   assert.equal(resume.status, 206);
   assert.equal(await resume.text(), "ZIP-BYTES-0123456789");
   assert.equal(sqlite.prepare("SELECT count FROM downloads WHERE order_id = ? AND format = 'wav'").get(id).count, 1);
-  for (let i = 1; i < 10; i++) assert.equal((await get(wav)).status, 200);
-  assert.equal((await get(wav)).status, 429);
-  assert.equal((await get(paid.downloads.links[1].url)).status, 200);  // AIFF は別に数える
+  // 回数の制限なし（記録だけ）
+  for (let i = 1; i < 25; i++) assert.equal((await get(wav)).status, 200);
+  assert.equal(sqlite.prepare("SELECT count FROM downloads WHERE order_id = ? AND format = 'wav'").get(id).count, 25);
+  assert.equal((await get(paid.downloads.links[1].url)).status, 200);
 
-  // 改ざん・期限切れ
+  // 期限なし：1年たっても同じリンクで保存できる
+  sqlite.prepare("UPDATE orders SET created_at = ?, updated_at = ? WHERE id = ?").run(1, 2, id);
+  assert.deepEqual((await status()).downloads.links.map(l => l.url), paid.downloads.links.map(l => l.url));
+  assert.equal((await get(wav)).status, 200);
+
+  // 改ざん・支払いのない注文
   const tampered = wav.replace(/t=([\w-]+)\./, (_, body) => `t=${body}A.`);
   assert.equal((await get(tampered)).status, 404);
-  sqlite.prepare("UPDATE orders SET updated_at = ? WHERE id = ?").run(Math.floor(Date.now() / 1000) - 31 * 86400, id);
-  const old = (await status()).downloads.links[1].url;
-  assert.equal((await get(old)).status, 410);
+  sqlite.prepare("UPDATE orders SET status = 'failed' WHERE id = ?").run(id);
+  assert.equal((await get(wav)).status, 404);
 });
 
 test("曲：1曲の購入は US$1、その曲の WAV と AIFF。音源がまだ置かれていなければ準備中", async t => {
