@@ -5,6 +5,10 @@ const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seco
 for (const sample of samples) {
   const row = sample.closest('article');
   const title = row.querySelector('h3').textContent.trim();
+  // 1曲を通して聴く：アルバムの音源の中の、その曲の位置（data-start）から長さ（data-dur）ぶん。
+  const start = Number(sample.dataset.start || 0);
+  const length = () => Number(sample.dataset.dur) || sample.duration;
+  const local = () => Math.max(0, sample.currentTime - start);
   const play = document.createElement('button');
   const time = document.createElement('span');
   time.className = 'time';
@@ -26,17 +30,19 @@ for (const sample of samples) {
     play.setAttribute('aria-label', title + (sample.paused ? ' を再生' : ' を一時停止'));
     row.classList.toggle('playing', !sample.paused);
     document.body.classList.toggle('listening', [...samples].some(a => !a.paused));
-    const t = sample.currentTime;
+    const d = length();
+    if (!sample.paused && sample.currentTime >= start + d) { sample.pause(); sample.currentTime = start; }
+    const t = Math.min(local(), d || 0);
     time.textContent = clock(t);
-    if (!Number.isFinite(sample.duration) || !sample.duration) return;
-    seek.max = sample.duration;
+    if (!Number.isFinite(d) || !d) return;
+    seek.max = d;
     seek.disabled = false;
     seek.value = t;
-    seek.setAttribute('aria-valuetext', clock(t) + ' / ' + clock(sample.duration));
-    wave.style.setProperty('--pos', 100 * t / sample.duration + '%');
+    seek.setAttribute('aria-valuetext', clock(t) + ' / ' + clock(d));
+    wave.style.setProperty('--pos', 100 * t / d + '%');
     const count = wave.children.length - 1;
     for (let i = 0; i < count; i++) {
-      wave.children[i].style.color = i < count * t / sample.duration ? "var(--gold)" : "";
+      wave.children[i].style.color = i < count * t / d ? "var(--gold)" : "";
     }
   }
   play.onclick = async () => {
@@ -46,10 +52,10 @@ for (const sample of samples) {
     try {
       await sample.play();
     } catch (e) {
-      if (e.name !== 'AbortError') notice.textContent = '試聴を開始できませんでした。通信状況をご確認ください。';
+      if (e.name !== 'AbortError') notice.textContent = '再生を開始できませんでした。通信状況をご確認ください。';
     }
   };
-  seek.oninput = () => { sample.currentTime = Number(seek.value); refresh(); };
+  seek.oninput = () => { sample.currentTime = start + Number(seek.value); refresh(); };
   for (const event of ['play','pause','ended','durationchange','timeupdate']) {
     sample.addEventListener(event, refresh);
   }
