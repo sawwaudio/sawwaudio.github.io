@@ -142,7 +142,9 @@ function loop(){
   if(!raf&&!audio.paused&&!document.hidden)raf=requestAnimationFrame(tick);
 }
 function resize(){
-  const w=Math.max(960,Math.min(1440,Math.round(canvas.clientWidth*(devicePixelRatio||1)/16)*16));
+  const full=document.body.classList.contains('theatre');
+  const width=full?Math.min(canvas.clientWidth,canvas.clientHeight*16/9):canvas.clientWidth;
+  const w=Math.max(960,Math.min(full?1920:1440,Math.round(width*(devicePixelRatio||1)/16)*16));
   if(canvas.width===w)return;
   canvas.width=w;canvas.height=w*9/16;
   last=-1;
@@ -215,22 +217,51 @@ function wake(){
     timer=setTimeout(()=>document.body.classList.add('quiet'),2450);
   }
 }
+const body=document.body, full=$('#full'),turn=$('#turn');
+const nativeStage=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const portrait=matchMedia('(orientation:portrait)');
+function rotate(on){
+  body.classList.toggle('turned',on);
+  turn.setAttribute('aria-pressed',String(on));
+  turn.querySelector('span').textContent=on?'縦向き':'横向き';
+  wake();requestAnimationFrame(resize);
+}
+turn.onclick=()=>rotate(!body.classList.contains('turned'));
+window.addEventListener('resize',()=>{
+  if(!portrait.matches&&body.classList.contains('turned'))rotate(false);
+});
 function theatre(on){
-  document.body.classList.toggle('theatre',on);
-  $('#full').setAttribute('aria-label',on?'全画面を終了':'全画面にする');
+  body.classList.toggle('theatre',on);
+  for(const area of [$('header'),$('.below')])area.inert=on;
+  full.setAttribute('aria-label',on?'全画面を終了':'全画面にする');
+  full.setAttribute('aria-pressed',String(on));
+  full.querySelector('span').textContent=on?'終了':'全画面';
+  if(!on)rotate(false);
   wake();
   requestAnimationFrame(resize);
 }
+// Embedded browsers may expose the API and still refuse the request.
+// Keep the same player and clock in our viewport-sized layout in that case.
+function nativeView(){
+  const request=stage.requestFullscreen||stage.webkitRequestFullscreen;
+  if(!request||nativeStage())return;
+  try{Promise.resolve(request.call(stage)).catch(()=>{})}catch{}
+}
 function fullscreen(){
-  if(document.body.classList.contains('theatre')){
-    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(body.classList.contains('theatre')){
+    if(nativeStage()===stage){
+      const leave=document.exitFullscreen||document.webkitExitFullscreen;
+      try{Promise.resolve(leave.call(document)).catch(()=>{})}catch{}
+    }
     theatre(false);
   }else{
     theatre(true);
-    if(stage.requestFullscreen&&document.fullscreenEnabled)stage.requestFullscreen().catch(()=>{});
+    nativeView();
   }
 }
-document.addEventListener('fullscreenchange',()=>theatre(Boolean(document.fullscreenElement)));
+function syncView(){theatre(nativeStage()===stage)}
+document.addEventListener('fullscreenchange',syncView);
+document.addEventListener('webkitfullscreenchange',syncView);
 stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')wake()});
 stage.addEventListener('focusin',wake);
 $('#still').onclick=canvas.onclick=()=>{
@@ -280,7 +311,7 @@ window.addEventListener('pagehide',()=>audio.pause());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(at());loop()}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.key==='Escape')theatre(false);
+  if(e.key==='Escape'&&body.classList.contains('theatre')){fullscreen();return}
   if(e.target.closest('input,select,summary'))return;
   if(e.key==='f')fullscreen();
   if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
@@ -301,7 +332,14 @@ let initial=starts[ix]??0;
 if(q.has('trilogy'))initial=starts[first];
 if(q.has('at')&&Number.isFinite(Number(q.get('at'))))initial=Number(q.get('at'));
 display();
-cue(initial);resize();
+cue(initial);
+if(q.get('full')==='1'){
+  theatre(true);
+  stage.addEventListener('click',e=>{
+    if(e.isTrusted&&body.classList.contains('theatre')&&!e.target.closest('#full'))nativeView();
+  },{once:true});
+}
+resize();
 loaded=await ready;
 fetch('analysis.bin?v=8',{cache:'force-cache'}).then(r=>{
   if(!r.ok)throw Error();

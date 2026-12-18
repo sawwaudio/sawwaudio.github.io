@@ -134,50 +134,109 @@ function shoot(x,y,dir,z,col,n,phi){
  }
  done()
 }
-function songbird(x,y,z,side,phase){
- const chirp=sat(.1+.74*hi+.25*hit+.18*S(t*16+phase))*ease(.61+.68*S(t*2.37+phase));
- const dark='#182624',sea='#829d8a',deep='#3c5750',cream='#f1ecd8',flame='#b73c22',gold='#ba8a51';
- at(x,y,.014*S(1.65*t+phase),z*side,z);
- for(const j of [-1,1]){
-  at(j*28,0,0,1);
-  draw('M-14 -43L-4 -35L3 -9L25 -6Q36 -4 30 5L25 -2L4 -3L-7 6L-26 5L-13 1L-3 -7Z',gold,dark,2.5);
-  done()
+// One plate, two registrations. Each contour runs from the bill, round
+// the flight feathers and forked tail, and back over the crown. Inside the
+// cut the same lines close about the eye, outside they open out into waves.
+function murmuration(long){
+ const step=(a,b)=>ease((r-a)/(b-a));
+ const bell=(a,b,d,e)=>step(a,b)*(1-step(d,e));
+ const part=long?step(7.2,11.9):step(4.1,7.2);
+ const surge=long?bell(4.8,8.6,9,12.4):bell(3.1,5.32,5.48,7.24);
+ const rise=long?step(0,3.8):step(.15,2.32);
+ const fade=long?step(18.9,23.4):step(9.04,11.7);
+
+ const alpha=c.globalAlpha;
+ const mix=(a,b,k)=>a+(b-a)*k;
+ for(let side=0;side<2;side++){
+  const dir=side?1:-1, phase=side*part*PI, beat=r*TAU/1.875;
+  const reply=S(beat*.5+phase), nod=part*reply;
+  const pull=part*(long?54:35)*reply;
+  const spread=(long?369:375)+24*C(r*1.37);
+  const cx=800+80*S(.76*r)*(1-part)+dir*(spread*part+36*surge)+pull;
+  const cy=441+(long?37:25)*S(.79*r)+dir*part*(long?84*C(r*.67):65)+28*nod;
+  const theta=(long?.11:-.13)+.13*S(1.37*r+phase)+.09*nod;
+  const sx=C(theta),sy=S(theta);
+  const size=mix(long?1.06:1.02,long?.642:.676,part)*(1+.043*low+.016*hit+.06*nod);
+  const turn=side?1-2*part:1;
+  const flap=.76+.23*C(beat*.63+phase)+.045*mid+.035*hit;
+  const call=.5+.5*S(beat+phase);
+  const ripple=long?bell(11,13,19,22):bell(6,7,9,11);
+  const pulse=long?bell(13.3,14.82,15.13,16.7)*(side?0:1)+bell(15.37,16.88,17.2,18.73)*side:0;
+  const energy=1-(1-surge)*(1-fade)*rise*(1-.51*pulse);
+  for(let j=0;j<103;j++){
+   const u=(j+.5)/49, h=min(1,u), outer=max(0,u-1);
+   const drift=.11*C(4.4*h+beat*.33+phase)+.025*hi;
+   const melt=ease(energy*1.32-.27*h+.11*drift)+.012;
+   const fluid=mix(min(1,melt),1,ease(outer*1.8));
+   const edge=1-fluid, bend=dir*(1.32+4.72*h)*(.61+.39*C(.86*r+h));
+   // Only the registration changes between screens. Relative motion of
+   // the two cuts makes the moire, including the tiny rings of the iris.
+   const k=h*h, chest=1-pow(1-h,1.52), toe=pow(h,1.4);
+   const fe=flap+.024*S(j*.75+phase+r);
+   const top=-80-290*fe;
+   const eye=201-23*h, ey=-49+6*h;
+   const X=(x,a=h)=>mix(eye,x,a),Y=(y,a=h)=>mix(ey,y,a);
+   const iris=1-ease(h*5.5);
+   const bill=376+38*call*part+15*hi;
+   const outline=[
+    X(bill,k),Y(-60), // bill tip
+    X(290,k),Y(-44),X(269,chest),Y(-29),X(248,chest),Y(-25),
+    X(207),Y(31),X(153),Y(58),X(69),Y(65),
+    X(-60),Y(102),X(-121),Y(252*fe,toe),X(-332),Y(284*fe,toe),
+    X(-210),Y(218*fe,toe),X(-156),Y(96),X(-86),Y(45),
+    X(-161),Y(48),X(-269,chest),Y(106),X(-480,chest),Y(145),
+    X(-417,chest),Y(103),X(-301),Y(30),X(-233),Y(13),
+    X(-320),Y(4),X(-401,chest),Y(-51),X(-496,chest),Y(-91),
+    X(-329,chest),Y(-65),X(-182),Y(-40),X(-107),Y(-37),
+    X(-146),Y(-131),X(-232),Y(top*.89,toe),X(-337),Y(top,toe),
+    X(-146),Y(top+24,toe),X(6),Y(-153),X(86),Y(-86),
+    X(137),Y(-60),X(164),Y(-132),X(217),Y(-97),
+    X(240),Y(-90),X(250),Y(-78),X(256),Y(-69),
+    X(299,k),Y(-67),X(349,k),Y(-63),X(bill,k),Y(-60)
+   ];
+   const radius=34+u*(long?568:514)+80*surge;
+   const shift=(long?-.82:.37)+.26*r+dir*.35+u*.48+S(r*.83+phase)*.37;
+   const offset=.13*C(11*u);
+   const N=(outline.length-2)/2;
+   // Keep the tangent continuous as the cut becomes a wave.
+   path();
+   for(let m=0;m<N;m++){
+    const a=m*TAU/N, wave=r*2.1-4.4*u+phase;
+    const rot=shift+a+.18*S(3*a+wave)+.39*surge*C(2*a+u*2+phase);
+    const rho=radius*(.91+.18*S(3*a+1.44*u+wave*.27)+.12*C(5*a+wave*.68+u)+dir*.028);
+    const wx=1.24*rho*C(rot)+75*S(a*2+wave)+dir*44*S(r+u);
+    const wy=.74*rho*S(rot)+62*S(3*a+wave+.56)+dir*21*S(u*3+r);
+    const x=mix(outline[m*2],eye+(2+h*98)*C(a),iris);
+    const y=mix(outline[m*2+1],ey+(2+h*83)*S(a),iris);
+    const wind=S(x*.012-2.74*r+phase+h*2.2);
+    const expand=outer*outer*1730;
+    const ax=(x*sx-y*sy)*size*turn+expand*C(a)+bend*S(a*2);
+    const ay=(x*sy+y*sx)*size+expand*S(a)+bend*C(3*a)+h*(4+8*mid)*wind;
+    const w=ripple*edge*(outer+.22*h);
+    const px=cx+mix(ax,wx,fluid)+w*47*C(4*a-4*r);
+    const py=cy+mix(ay,wy,fluid)+w*47*S(4*a-4*r);
+    outline[2*m]=px;outline[2*m+1]=py
+   }
+   const smooth=fluid*.94;
+   for(let k=0;k<2*N;k+=6){
+    for(let p=k;p<=k+1;p++){
+     const before=(p-2+2*N)%(2*N),after=p+2;
+     const tangent=.5*(outline[after]-outline[before]);
+     outline[before]=mix(outline[before],outline[p]-tangent,smooth);
+     outline[after]=mix(outline[after],outline[p]+tangent,smooth)
+    }
+   }
+   c.moveTo(outline[0],outline[1]);
+   outline[2*N]=outline[0];outline[2*N+1]=outline[1];
+   for(let k=2;k<2*N;k+=6)c.bezierCurveTo(outline[k],outline[k+1],outline[k+2],outline[k+3],outline[k+4],outline[k+5]);
+   c.closePath();
+   const rust=j>0&&j<6||j===31||j===32||j===49||j>53&&j%13<2;
+   const color=rust?(side?'#ad3520':'#d15b2e'):(side?'#174448':K);
+   c.globalAlpha=alpha*(.91-.34*fluid)*(1-.29*ease(outer*3));
+   ink(color,mix(rust?1.81:1.07,rust?2.67:1.84,fluid)+.23*low+offset)
+  }
  }
- at(-83,-77,.12*S(t*2+phase)+.09*chirp);
- draw('M9 -28L-226 58L-206 61L-230 81L-190 75L-205 91L21 11Z',dark,cream,3);
- draw('M-208 58L-36 -10L-92 20ZM-180 72L-15 -5L-73 37Z',sea);
- draw('M-78 12L-151 54L-20 8Z',gold);
- done();
- c.rotate(-.049*S(.72*t+phase));
- draw('M-147 -62Q-112 -130 -21 -162L59 -196L120 -150Q105 -66 49 -37Q-18 -4 -147 -62Z',dark,cream,4);
- draw('M-101 -54Q-6 -58 32 -132L70 -143L100 -131Q85 -42 3 -37Z',cream);
- draw('M27 -101L100 -151Q84 -87 46 -69L63 -94L32 -70Z',flame);
- for(let j=0;j<11;j++){
-  path();line(12+j*4,-71-2*j,4+j*4,-53-1.4*j);ink(deep,1.35)
- }
- at(-25,-103,-.044*C(t*1.55));
- draw('M48 -36Q-32 -81 -151 62Q-49 48 7 14Q51 -6 48 -36Z',deep,dark,4);
- for(let j=0;j<8;j++){
-  at(12-j*7,-40+j*5,.024*j,.97-.041*j);
-  draw('M-6 0Q-46 -7 -128 91Q-47 20 1 14Z',j%2?sea:cream,dark,1.8);
-  for(let k=0;k<4;k++)dot(-17-k*10,6+.47*k*k+3*k,2.9,1.12,dark,-.46);
-  done()
- }
- draw('M43 -34L-17 -25L-63 9L-42 7L-89 44L-12 14L33 -15Z',dark);
- draw('M30 -26L-7 -20L-36 -1L-15 -3Z',gold);
- done();
- at(57,-137,.118*S(.92*t+phase)-.18*chirp);
- draw('M-82 2Q-51 -73 19 -65L80 -33L53 6L47 20L17 47L-13 19L-63 41Z',dark,cream,3.6);
- draw('M-56 -25L-16 -59L24 -58L-2 -42Z',deep);
- draw('M-65 0Q-17 -33 51 -38L75 -33L44 -24L-4 -14ZM-34 13L10 -10L51 -6L17 18L-9 6L-40 30Z',cream);
- draw('M1 -4L33 -7L18 7Z',flame);
- for(let j=0;j<10;j++){path();line(-55+j*3,1,-62+j*3,13);ink(sea,1.2)}
- draw('M52 -29L147 -34L76 -19L51 -9Z',dark,cream,2);
- draw('M63 -27L134 -33L69 -24Z',gold);
- at(52,-13,.34*chirp);
- draw('M0 0L89 -18L26 3L-5 6Z',gold,dark,2.7);done();
- dot(24,-23,9.5,9,dark);dot(24,-23,6.2,6.2,gold);dot(25,-23,4,4,dark);dot(26,-25,1.55,1.5,cream);
- done();done()
+ c.globalAlpha=alpha
 }
 // A band of mist and the interrupted shadows of stems on wet ground.
 function humidity(day,i){
@@ -225,12 +284,6 @@ function humidity(day,i){
  }
  fill(W);done();
 }
-function canopy(){
- const d=16*S(t*.57),e=27*C(t*.66);
- shoot(-34+d,924,.19,1.28,D,6,1);
- shoot(1510,965,-.43,.98,P,7,3);
- shoot(1417+e,984,-.11,1.48,K,6,6);
-}
 // The waterline crosses both the ink and the paper.
 function surface(strength){
  c.save();c.globalAlpha*=strength;
@@ -274,18 +327,12 @@ window.ricefield=(ctx,F)=>{
   register(n===9?i:n===16?i+3:6,[.14,2.64,4.51][i]);
   if(n===9&&i===2)surface(.96);
  }else if(i===1){
-  const y=584+13*S(t*.71);
-  path();c.moveTo(-63,892);c.quadraticCurveTo(688,y-135,1578,803);ink(K,34);ink(D,22);
-  songbird(810,648+6.5*S(t*.71),2.38,1,2);
-  shoot(53,982,.14,1.31,P,7,1);
-  surface(.81)
+  murmuration(false);surface(.81)
  }else if(i===2){
   for(let j=0;j<4;j++)shoot(56+j*544,1090,.17*S(3*j+t*.5),1.48+.25*j,j%2?D:K,5,j)
  }else{
 
-  path();c.moveTo(-75,501);c.quadraticCurveTo(835,878,1626,486);ink(K,41);ink(J,23);
-  songbird(492,657,1.27,1,1.5);songbird(1083,662,1.49,-1,4);
-  canopy();surface(.84)
+  murmuration(true);surface(.84)
  }
  done()
 };

@@ -125,42 +125,107 @@ function leap(s){
  glyph(.14+.12*voice+.77*lift,push,lift,.47);
  exit();exit()
 }
-function interference(u){
- // Extreme crop: a hinge crosses the edge of the picture. No body outline.
- let v=ease(u),b=.18+.67*v+.05*sin(t*.58);
- enter(1577-930*v,907-729*v,-.34+.45*v,4.77-2.12*v);
- cut(-565,56,180,-22,18,dark,true);
- silk(.18+b*.91+.016*trem,1.21,t*.59,.92);
- silk(.06+b*.49-.021*trem,1.19,1.08-t*.53);
- cut(-39,7,149,-44,11,wash(-40,7,155,-36,ink,foil,paper));
- wires(139,-40,0,13);
- fold(-67,14,-300,76,151,213,false);
- exit()
+// Each membrane is printed twice. Pull its alternating veins into two
+// silk plates: even at maximum separation every stroke has a parent.
+const join=(x,y,u)=>x+u*(y-x);
+function reed(j,v,phase,opening){
+ const u=v-.5,h=sin(PI*v),a=sin(phase+.48*v),q=cos(phase*.64);
+ const fold=106+opening*176+23*q;
+ switch(j){
+ case 0:case 1:{
+  let f=j?fold*.51:fold,w=77+f*.24;
+  return [52,-17,-41,-64-u*w,-139,-f-u*w,-318+29*j,-f*.91,
+   -365+31*j,-f*.92,-429+12*j,-f*.85,-462+12*j,-f*.93]
+ }
+ case 2: // loaded brush along the spine
+  return [-437,39,-315,21+27*u,-129,-27+87*u,-14,-15+24*u,
+   87,-10+27*u,96,-24+17*u,169,-48]
+ case 3:case 4:{
+  let y=-218+123*(j-3)+70*a+56*q*u;
+  return [154,-42,235,-112+47*u,239,y+86*u,338,y-5+16*u,
+   414,y-6+8*u,424,y+72*u,505-63*(j-3),y+71+29*u]
+ }
+ case 5:case 6:{
+  let d=(j-5)*48,b=-198+d+64*a;
+  return [-49+d,0,-80+d,9,-157+d,45+60*u,b,175-d*.85+47*u,
+   b-20,168-d*.85+44*u,b-98,49+18*u,b-173,61]
+ }
+ default:return [105,-16,161,9+28*u,181,64+22*u,184,95,
+  198,94+5*h,239,111+17*u,288,71]
+ }
 }
-function answer(s,u){
- // High and low calls pass across a single long diagonal.
- let v=ease(u),q=.52+.48*sin(1.04*s);
- enter(864,521,-.33+.072*sin(s*.31));
- grass(0,0,0,1.2);
- for(let j=0;j<2;j++){
-  const z=j?.67+.32*v:1.43-.51*v,h=j?1-q:q;
-  enter(j?424-63*v:-391+42*v,-94*z+3,0,j?-z:z,z);
-  glyph(.06+.51*h+.15*voice,.17*h,0,j*3.47,6);
+// A changing cubic, not an opacity animation. Its six handles become
+// the crease and counter-crease of a single folded sheet as the note opens.
+function prism(j,v,i,phase){
+ let h=(j+.55*v)/8, theta=h*PI*2,p=sin(phase+h*5);
+ const bend=(v-.5)*234,ray=523+44*p+76*F.mid;
+ if(i===1){
+  let y=-355+710*h+48*p;
+  return [-635,y, -344+69*p,y-246*sin(theta+phase),-116,317*cos(theta+phase)+bend,
+   0,73*p+54*(v-.5),145,-417*cos(theta+phase)+bend,379,-y+238*sin(theta+phase),653,-y]
+ }
+ let u=theta+phase*.29,a=cos(u),b=sin(u);
+ if(i===2){
+  return [8*b,16*a,-574,b*557+bend,-735*a-52,369+p*105,
+   5,-90*a,727*b,-379+116*p,546,481*a+bend,4*b,-29*a]
+ }
+ let r=ray*(.72+.26*sin(3*theta+phase));
+ return [0,0,213*a-327*b,213*b+327*a,
+   r*a-178*b,r*b+178*a,r*a,r*b, r*a+138*b,r*b-138*a,
+   262*a-183*b,262*b+183*a,0,0]
+}
+function pull(i,u,s){
+ const ramp=(a,b)=>ease((u-a)/(b-a));
+ const split=ramp(.345,.583)-ramp(.702,.918);
+ const liquid=ramp(.17,.405)-ramp(.438,.602)+ramp(.681,.817)-ramp(.86,.994);
+ const phase=s*.853+i*.85,open=.46+.31*sin(phase*1.5)+.17*F.mid;
+ // The image grows through an incision in the preceding plate. It drains
+ // into the existing fibres over exactly the original edge lengths.
+ const span=ease(s/1.52)*ease((windows[7][i][1]-t)/2.34);
+ if(span<=0)return;
+ const cx=i===3?839:800,cy=i===3?436:450;
+ enter(cx,cy);
+ c.save();c.rotate(i===1?-.61:i===2?-.18:-.38);
+ c.beginPath();c.ellipse(0,0,1480,1150*span,0,0,2*PI);c.clip();
+ c.rotate(i===1?.61:i===2?.18:.38);
+ const top=['','#0d071e','#060d19','#020e14'][i];
+ c.fillStyle=wash(-380,-510,220,490,top,dark,ink);
+ c.fillRect(-930,-540,1860,1080);
+ const paperScale=(.55+.45*span);
+ // The split follows a diagonal, a counter-rotating pair and a radial orbit.
+ const ang=i===1?-.26+.18*sin(s*.61):i===2?.41*cos(s*.91):.63*sin(s*.71);
+ const bend=i===1?-.06+.33*sin(phase*.33):i===2?-.06+.215*cos(phase*.63):-.19+u*.45;
+ const spread=split*(i===3?377:365);
+ for(let k=0;k<2;k++){
+  const d=k?1:-1;
+  const rot=bend*(1-split)+d*.16*split+.19*liquid*sin(phase);
+  const x=d*spread*cos(ang)+(1-split)*54*sin(phase*.59);
+  const y=d*spread*sin(ang)+(1-split)*(63+28*cos(phase*.57));
+  let size=(1.19-.54*split-.11*liquid+.02*F.low)*paperScale;
+  enter(x,y,rot,size);
+  const inkA=k?foil:light;
+  const inkB=k?light:paper;
+  const pool=wash(-476,-208,477,50,inkA,inkB,inkA,inkB);
+  for(let j=0;j<8;j++){
+   const n=[23,18,13,9,8,8,6,6][j];
+   c.beginPath();
+   for(let l=0;l<n;l++){
+    let v=(l*2+k+.5)/(2*n);
+    // Reflect just one comb. Its continuously changing pitch is the moiré.
+    if(k)v+=.123*sin(v*PI)*sin(phase+j+v*3.67);
+    let A=reed(j,v,phase,open);
+    let w=clamp(liquid+.14*sin(j*1.3+phase)*sin(PI*liquid));
+    let H=prism(j,v,i,phase+.128*d);
+    for(let m=0;m<14;m++)A[m]=join(A[m],H[m],w);
+    c.moveTo(A[0],A[1]);B(A[2],A[3],A[4],A[5],A[6],A[7]);
+    B(A[8],A[9],A[10],A[11],A[12],A[13])
+   }
+   stroke(j<2?pool:j%2?inkA:inkB,
+    (j<2?1.23:j===2?1.79:1.34)+.29*split+.38*voice)
+  }
   exit()
  }
- exit()
-}
-function vanish(s,u){
- // Resolve at the optical centre of the existing radial exposure.
- let v=ease(u),release=ease((s-8)/8),z=1.64-1.38*release;
- enter(839,436,-.65+.84*v,z);
- enter(0,0,0,1,1-.93*release);
- c.globalAlpha*=1-release;
- glyph(.19+.62*(1-v)+.12*voice,0,0,.3,4);
- exit();
- let span=386+286*release;
- cut(-span,5,span,-6,3.7+voice*1.9,wash(-span,0,span,0,foil+'00',light,paper,foil+'00'));
- exit()
+ c.restore();exit()
 }
 window.chorus=(ctx,frame)=>{
  if(frame.id!==7)return;
@@ -172,11 +237,10 @@ window.chorus=(ctx,frame)=>{
  voice=clamp(.7*F.high+.3*F.hit+.18*sin(t*4.1)**2);
  trem=voice*sin(t*18.9);
  c.save();c.lineJoin='bevel';c.lineCap='butt';
- c.globalAlpha*=ease(s/1.52)*ease((b-t)/2.34);
- if(!i)leap(s);
- else if(i===1)interference(u);
- else if(i===2)answer(s,u);
- else vanish(s,u);
+ if(!i){
+  c.globalAlpha*=ease(s/1.52)*ease((b-t)/2.34);
+  leap(s)
+ }else pull(i,u,s);
  c.restore()
 };
 })();
