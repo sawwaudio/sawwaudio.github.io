@@ -31,6 +31,7 @@ if(one('.round')){
  if(i===index)return toggle()
  index=i;let row=rows[i]
  const num=row.dataset.id
+ one('[data-track]').href='../tracks/'+num+'/'
  all('[data-film]').forEach(a=>a.href='../?track='+num)
  all('[data-credits]').forEach(a=>a.href='../credits.html#track'+num)
  if(start)try{history.replaceState(history.state,'','#track'+num)}catch{}

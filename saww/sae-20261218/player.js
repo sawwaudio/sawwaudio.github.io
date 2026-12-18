@@ -104,6 +104,7 @@ function expose(i){
   $('#no').textContent=pad(i+1)+' / '+pad(songs.length);
   const num=pad(i+1);
   $('#track-num').textContent=num;
+  $('[data-song-page]').href='tracks/'+num+'/';
   document.querySelectorAll('[data-credits]').forEach(a=>a.href='credits.html#track'+num);
   document.querySelectorAll('[data-preview]').forEach(a=>a.href='store/#track'+num);
   $('#prev').disabled=i===0;

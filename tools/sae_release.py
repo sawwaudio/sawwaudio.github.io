@@ -30,7 +30,7 @@ def release_link(lang="ja"):
 def track_shelf():
     tracks = json.loads((ROOT / ALBUM.strip("/") / "album.json").read_text())["tracks"]
     cards = "".join(
-        f'<a href="{ALBUM}store/#track{i:02}">'
+        f'<a href="{ALBUM}tracks/{i:02}/">'
         f'<img src="{ALBUM}store/art/{i:02}.jpg" loading="lazy" width="320" height="320" alt="">'
         f'<small>{i:02}　/　{escape(song["ja"])}</small><strong lang="en">{escape(song["title"])}</strong></a>'
         for i, song in enumerate(tracks, 1)
