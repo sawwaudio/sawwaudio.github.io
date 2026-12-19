@@ -229,7 +229,16 @@ class SawPreview(unittest.TestCase):
                 self.assertEqual(html.count(marker), 1)
                 self.assertIn(versioned("/assets/sae-release.css"), html)
                 self.assertLess(html.index(marker), html.index("<video") if "<video" in html else html.index("</main>"))
-                self.assertIn('/saww/sae-20261218/cover.jpg', html.split(marker)[1].split("</a>")[0])
+                head = html.split(marker)[1].split("</a>")[0]
+                self.assertIn(versioned("/assets/sae-album-cover.jpg"), head)  # 小さいジャケット（元の cover.jpg は 364KB）
+                # 曲の帯：album.json の曲順・長さどおりに、各曲から再生するリンク
+                block = html.split('<section class="sae-album"', 1)[1].split("</section>", 1)[0]
+                tracks = json.loads((album / "album.json").read_text())["tracks"]
+                grows = re.findall(r'<li style="flex-grow:(\d+)"><a href="/saww/sae-20261218/\?track=(\d\d)"', block)
+                self.assertEqual(grows, [(str(t["duration"]), f"{i:02}") for i, t in enumerate(tracks, 1)])
+                self.assertIn(versioned("/assets/sae-album-strip.jpg"), block)
+                for href in ('/saww/sae-20261218/store/', '/saww/sae-20261218/credits.html', '/saww/album-production/'):
+                    self.assertIn(f'href="{href}"', block.split('class="sae-album-actions"', 1)[1])
 
     def test_music_commission_routes(self):
         studio = 'href="/saww/album-production/"'

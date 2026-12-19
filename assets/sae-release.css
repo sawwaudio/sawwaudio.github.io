@@ -1,23 +1,50 @@
-a.sae-release{display:flex;gap:16px;align-items:center;padding:12px 0;border-block:1px solid #e9c58147;text-decoration:none;color:#f4efe3;text-align:left;line-height:1.35}
-.sae-release img{display:block;flex:none;width:68px;height:68px;border-radius:4px}
-.sae-release strong,.sae-release small{display:block}
-.sae-release strong{font:700 clamp(19px,2vw,26px)/1.3 system-ui,sans-serif;letter-spacing:-.02em}
-.sae-release small{margin-top:5px;font:500 13px/1.5 system-ui,sans-serif;color:#e9c581}
-.sae-release i{display:grid;place-items:center;flex:none;width:42px;height:42px;margin-left:auto;border:1px solid #e9c58188;border-radius:50%;color:#e9c581;font:16px/1 system-ui,sans-serif}
-.sae-release:is(:hover,:focus-visible) i{background:#e9c581;color:#101614}
-.release-row{padding-top:22px}
-.release-row+.hero{padding-top:36px}
-.brand-intro .sae-release{margin-top:24px}
-@media(max-width:550px){
- .release-row{padding-top:10px}
- .release-row+.hero{padding-top:26px}
- a.sae-release{gap:11px}
- .sae-release img{width:58px;height:58px}
- .sae-release small{font-size:12px}
- .sae-release i{width:34px;height:34px;font-size:13px}
-}
-.release-links,.shelf-heading{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
-.release-links a,.shelf-heading a{display:inline-flex;align-items:center;min-height:44px;color:#e9c581;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+/* SAE 公式サイト冒頭のアルバム（tools/sae_release.py の release_link）。
+   主役は「曲の帯」：15曲の映像の1コマを、曲の長さの比で横に並べた1枚の画像。区切りを押すとその曲から再生する。 */
+.release-row{padding-top:clamp(14px,3vw,28px)}
+.release-row+.hero{padding-top:clamp(28px,5vw,44px)}
+.release-row .sae-album{padding:0;margin:0}
+.sae-album{--cream:#f4efe3;--gold:#e9c581;--sub:#a9b6b1;--line:#ffffff1c;max-width:760px;color:var(--cream);text-align:left;font-family:system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+a.sae-release{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 clamp(14px,3vw,22px);color:inherit;text-decoration:none;line-height:1.3}
+.sae-release img{display:block;width:clamp(76px,18vw,104px);height:auto;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 1px #ffffff14}
+.sae-release span{display:flex;flex-direction:column;min-width:0}
+.sae-release small{color:var(--gold);font-size:12.5px;font-weight:600;letter-spacing:.06em}
+.sae-release strong{margin:3px 0 4px;font-size:clamp(24px,5.4vw,36px);font-weight:700;letter-spacing:-.025em;line-height:1.1;white-space:nowrap}
+.sae-release em{color:var(--sub);font-size:13px;font-style:normal;font-variant-numeric:tabular-nums}
+.sae-release i{display:grid;place-items:center;width:clamp(52px,12vw,60px);aspect-ratio:1;border-radius:50%;background:var(--gold);color:#101614;transition:transform .15s}
+.sae-release i svg{width:42%;margin-left:8%;fill:currentColor}
+.sae-release:hover i{transform:scale(1.05)}
+.sae-release:focus-visible{outline:none}
+.sae-release:focus-visible i{box-shadow:0 0 0 3px #101614,0 0 0 5px var(--gold)}
+
+.sae-strip{margin-top:clamp(16px,3.5vw,22px)}
+.sae-strip ol{display:flex;gap:2px;height:clamp(46px,9vw,60px);margin:0;padding:0;list-style:none;border-radius:6px;overflow:hidden;background:#1a2220 center/100% 100% no-repeat}
+.sae-strip li{flex-basis:0;min-width:0}
+.sae-strip a{display:block;height:100%;box-shadow:inset 0 0 0 0 var(--gold);transition:background-color .15s,box-shadow .15s}
+/* 区切り：画像の上に細い線（gap だと画像がずれるので、右の縁を暗くする） */
+.sae-strip ol{gap:0}
+.sae-strip li+li a{border-left:2px solid #0d1311}
+.sae-strip ol:has(a:hover) a:not(:hover){background-color:#0d1311a6}
+.sae-strip a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--gold)}
+/* 指した曲の名前を、帯の下の案内の位置に出す（JS なし） */
+.sae-strip{position:relative}
+.sae-strip a span{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;color:var(--cream);font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:hidden;pointer-events:none}
+.sae-strip a span b{flex:none;font-weight:500;color:var(--gold);font-variant-numeric:tabular-nums}
+.sae-strip li{position:static}
+.sae-strip a:is(:hover,:focus-visible) span{visibility:visible}
+.sae-strip:has(a:focus-visible) a:not(:focus-visible) span{visibility:hidden}
+.sae-strip:has(a:is(:hover,:focus-visible)) p{visibility:hidden}
+.sae-strip p{display:flex;justify-content:space-between;margin:8px 0 0;color:var(--sub);font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
+
+.sae-album-actions{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(16px,3.5vw,22px);border-block:1px solid var(--line)}
+.sae-album-actions a{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:56px;padding:6px 8px;color:var(--cream);font-size:13.5px;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}
+.sae-album-actions a+a{border-left:1px solid var(--line)}
+.sae-album-actions small{color:var(--sub);font-size:11px;font-weight:500}
+.sae-album-actions a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media (hover:hover){.sae-album-actions a:hover{color:var(--gold)}}
+@media (prefers-reduced-motion:reduce){.sae-release i,.sae-strip a{transition:none}}
+@media (max-width:370px){a.sae-release{gap:0 12px}.sae-release img{width:64px}.sae-release i{width:48px}.sae-release strong{font-size:20px}.sae-album-actions a{font-size:12.5px;padding:6px 4px}}
+.shelf-heading{display:flex;align-items:center;gap:0 24px;flex-wrap:wrap}
+.shelf-heading a{display:inline-flex;align-items:center;min-height:44px;color:#e9c581;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .shelf-heading{justify-content:flex-start;column-gap:16px;margin:44px 0 12px;border-top:1px solid #e9c58147;padding-top:16px}
 .shelf-heading h3{font-size:clamp(18px,2vw,24px);margin:0}
 .track-shelf{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:#e9c58188 transparent;padding:4px 0 18px;margin-bottom:16px}
