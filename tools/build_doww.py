@@ -13,6 +13,16 @@ name = 'https://sawwaudio.github.io'
 def asset(f):
     return versioned(base+f)
 
+def dl_tile(name, label, shape=''):
+    """保存用ファイルのタイル：名前・形式・大きさ（実ファイルから）。文字リンク「… ↓」の代わり（オーナー 2026-12-19）。"""
+    size = (root / base.strip('/') / name).stat().st_size
+    mb = f'{size / 1e6:.0f} MB' if size >= 10e6 else f'{size / 1e6:.1f} MB'
+    kind = name.rsplit('.', 1)[1].upper()
+    title = f'{label}　{shape}' if shape else label
+    return (f'<a class="dl-tile" href="{base}{name}" download><span><b>{title}</b><small>{kind}　{mb}</small></span>'
+            '<i aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg></i></a>')
+
+
 def page(ja):
     lang = 'ja' if ja else 'en'
     def t(a,b):
@@ -103,11 +113,11 @@ def page(ja):
 <figcaption id="movieStatus" role="status"></figcaption></figure>
 <div class="filmpanel">{six}<div class="cues">{steps}</div></div>
 </div>
-<div class="filmfiles"><span>AXIOM VISION　/　TORUS KNOT</span><div><a href="{base}scene-c-landscape.mp4" download>{t('横動画','Landscape')}　16:9 ↓</a><a href="{base}scene-c-portrait.mp4" download>{t('縦動画','Portrait')}　9:16 ↓</a></div></div>
+<div class="filmfiles"><span>AXIOM VISION　/　TORUS KNOT</span></div><div class="dl-tiles">{dl_tile('scene-c-landscape.mp4', t('横動画','Landscape'), '16:9')}{dl_tile('scene-c-portrait.mp4', t('縦動画','Portrait'), '9:16')}</div>
 <p class="moviecredit">{t('保存用動画はフルHD、音声はFLACです。動画の音が出ない場合はこのページの再生ボタンでお聴きください。','Full HD downloads contain FLAC audio. If your player is silent, play the film on this page.')}</p>
 {matched}
 <p>{t('LIVEのシーンCで、BASS 2、MID 2、MID 3の順にタップすると、同じ重ね方を試せます。','Try it in LIVE. Select scene C and tap BASS 2, MID 2 and MID 3 in that order.')}</p>
-<div class="downloads"><a class="out" download href="{base}six-lines.flac">{t('6本の演奏','Six parts')}　FLAC ↓</a><a class="out" download href="{base}six-lines-ab.flac">{t('音量をそろえた比較','Matched A/B')}　FLAC ↓</a></div></div>
+<div class="dl-tiles">{dl_tile('six-lines.flac', t('6本の演奏','Six parts'))}{dl_tile('six-lines-ab.flac', t('音量をそろえた比較','Matched A/B'))}</div></div>
 <div id="compare"><b class="cap">A/B　　 120 BPM</b>
 <h2>{t('録音のどこを、低音にするか。','Where does the bass live?')}</h2>
 <p>{t('各素材の最初の2秒は従来の音、次の2秒は録音の中から低音が続く位置を探し、位相を合わせた音です。音量をそろえています。','Each pair plays the original for two seconds, then the same bar with the new analysis for two seconds. It looks for sustained lows and aligns their phase. Loudness is matched.')}</p>

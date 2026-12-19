@@ -369,7 +369,13 @@ def grid(cat):
 def trio_link():
     if not TRIO:
         return ""
-    return f'<a class="quiet-link" href="{BASE}products/yadom/#trio">ヤードム3本セット　{yen(TRIO["price"])} ↗</a>'
+    # 文字リンク1本だった「3本セット」を、3本の写真・値段・お得額が一目でわかるカードに（オーナー 2026-12-19）
+    products = [p for p in PRODUCTS if p["category"] == "yadom"]
+    saving = products[0]["price"] * TRIO["quantity"] - TRIO["price"]
+    thumbs = "".join(f'<img loading="lazy" width="44" height="55" alt="" src="{product_image_url(p)}">' for p in products[:3])
+    return (f'<a class="trio-card" href="{BASE}products/yadom/#trio"><span class="trio-thumbs" aria-hidden="true">{thumbs}</span>'
+            f'<span class="trio-text"><strong>選べる3本セット</strong><small>{len(products)}種から3本</small><small>単品より{yen(saving)}お得</small></span>'
+            f'<b class="trio-yen">{yen(TRIO["price"])}</b><span class="trio-go" aria-hidden="true">↗</span></a>')
 
 
 def trio_picker():
@@ -426,8 +432,8 @@ def scent_explorer():
 <div class="scent-panels">{"".join(panels)}</div>
 </div>
 <nav class="scent-categories" aria-label="商品カテゴリ">
-<a id="yadom" class="quiet-link" href="{BASE}products/yadom/">ヤードム一覧</a>
-<a id="perfume" class="quiet-link" href="{BASE}products/perfume/">香水一覧</a>
+<a id="yadom" class="btn ghost small" href="{BASE}products/yadom/">ヤードム一覧</a>
+<a id="perfume" class="btn ghost small" href="{BASE}products/perfume/">香水一覧</a>
 {trio_link()}
 </nav></div></section>"""
 
@@ -1217,7 +1223,7 @@ def saww_sections():
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
 <div><p class="lead">太鼓や弦、動物の声からキックとベースを作る、四つ打ちの低音楽器。キックの余韻とベースの入りを合わせて、グルーヴを変えます。</p>
 <div class="hero-cta"><a class="btn" href="/doww/">DOWW公式サイト</a><a class="hero-secondary" href="/doww/app/">ブラウザーで演奏 ↗</a></div>
-<p class="app-note"><a href="/doww/#listen">SAE・SSA・DOWWの共演「潮の目」を聴く →</a></p></div></div></section>
+<a class="saww-listen" href="/doww/#listen"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></i><span><strong>「潮の目」を聴く</strong><small>SAE・SSA・DOWWで作った曲</small></span></a></div></div></section>
 <section class="sec soft feature" id="daww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/daww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DAWW</span></h2>
 <div><p class="lead">SAEやSSAで録った音をトラックに並べ、選んだ区間を繰り返し聴きながら一曲に仕上げます。</p>
@@ -1592,14 +1598,16 @@ CONTACT_TYPES = ["SPACE", "PRODUCT / OEM", "EVENT", "WHOLESALE", "DESIGN", "WEB"
 def build_contact():
     opts = "".join(f"<option>{e(t)}</option>" for t in CONTACT_TYPES)
     sns = "".join(f'<a href="{e(s["url"])}" rel="noopener"><span><b>{e(s["label"])}</b><br><span>{e(s["handle"])}</span></span><span aria-hidden="true">→</span></a>' for s in S["social"])
-    related = "".join(f'<a href="{e(link["url"])}" rel="noopener">{e(link["label"])} ↗</a>' for link in S["related"])
+    # SNS のカードの下で浮いていた小さな文字リンクを、行の一覧に（行き先のドメインを添える）
+    host = lambda url: re.sub(r"^www\.", "", re.sub(r"^https?://([^/]+).*$", r"\1", url))
+    related = "".join(f'<a href="{e(link["url"])}" rel="noopener"><span>{e(link["label"])}<small>{e(host(link["url"]))}</small></span><i aria-hidden="true">↗</i></a>' for link in S["related"])
     c = f"""{crumbs([("Home", BASE), ("Contact", None)])}
 <section class="sec"><div class="wrap split" style="align-items:start">
 <div><h1 class="h-en">CONTACT</h1><p class="lead" style="margin-top:12px">商品・空間の香り・出店・卸売・OEM・共同制作・デザインのご相談はこちらから。</p>
 <div class="hero-cta">{line_link("LINEで問い合わせる", "btn")}<a class="hero-secondary" href="#inquiry">メールで相談する ↓</a></div>
 
 <dl class="dl" style="margin-top:20px"><dt>メール</dt><dd><a href="mailto:{e(S["contact"]["email"])}">{e(S["contact"]["email"])}</a></dd></dl>
-<div class="sns" style="margin-top:20px">{sns}</div><div class="links">{related}</div></div>
+<div class="sns" style="margin-top:20px">{sns}</div><div class="related-links">{related}</div></div>
 <form class="form" id="inquiry" data-contact>
 <h2 class="h2">メールで相談する</h2>
 <label>お名前<input name="name" autocomplete="name" required></label>
