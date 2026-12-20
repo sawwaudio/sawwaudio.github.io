@@ -5,7 +5,7 @@
 const {PI,sin:S,cos:C,abs,min,max,floor}=Math, tau=2*PI;
 const sat=x=>max(0,min(x,1)), ease=x=>(x=sat(x),x*x*(3-2*x));
 const mix=(a,b,k)=>a+(b-a)*k, frac=x=>x-floor(x);
-const seams=[1380,1592,1796,2872];
+const seams=[1380,1592,1796,3007];
 const paper='#f4ead1', rust='#f45533', indigo='#071831', jade='#73ccc2';
 let c,sheet,t,lo,hi,mid,hit;
 function step(a,b){return ease((t-a)/(b-a))}
@@ -113,7 +113,7 @@ function chamber(){
 // again below the moving waterline, each one a little further out of time.
 function skipping(){
  const part=step(4,20), drift=step(12,30);
- const phase=(t-16)*tau*126/180;
+ const phase=(t-16)*tau*122/180;
  const flow=S(t*.39);
  const level=38+65*C(t*.23);
  wash('#ede5cc','#d5ceb2');
