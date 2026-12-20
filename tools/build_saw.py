@@ -1207,7 +1207,7 @@ def saww_sections():
 <p class="lead" style="max-width:31em;margin:0">森でキツツキが刻むリズムから、柏の夜を満たす虫の声まで。<span lang="en">saww audio ecosystem</span>が野外録音と楽器の音を重ねた、全15曲の映像アルバムです。</p>
 <div style="display:flex;align-items:center;gap:4px clamp(18px,3vw,32px);flex-wrap:wrap;margin-top:22px">
 <a class="btn small" href="/saww/sae-20261218/">▶ アルバムを再生</a>
-<a class="hero-secondary" href="https://www.youtube.com/watch?v=TeaGaYKxN3E" target="_blank" rel="noopener noreferrer">YouTubeで観る</a>
+<a class="hero-secondary" href="/saww/sae-20261218/?at=424">7:04から聴く</a>
 </div></div></div>
 {sae_release.track_shelf()}
 <a class="saww-commission" href="/saww/album-production/">

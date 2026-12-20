@@ -289,11 +289,10 @@ for(const w of waves){
   };
   w.range.onpointercancel=w.range.onpointerup=w.range.onlostpointercapture=()=>{drag=false;wake()};
 }
-const youtube=$('#youtube');
-const destination=youtube.getAttribute('href');
-youtube.addEventListener('click',()=>{
-  audio.pause();
-  if(destination.includes('watch?v='))youtube.href=destination+'&t='+Math.floor(at())+'s';
+$('#highlight').addEventListener('click',e=>{
+  e.preventDefault();
+  go(424);
+  focusPlayer();
 });
 seek.onpointerdown=()=>{drag=true;wake()};
 seek.oninput=()=>{cue(Number(seek.value));wake()};
