@@ -2,10 +2,13 @@
 (()=>{
 'use strict';
 const {PI,sin,cos,abs,exp,tanh,min,max}=Math;
+// Track 10 starts on the downbeat. Cue the new section after 92 bars.
+const atBeat=n=>1796+n*60/122;
 const shots=[
  [32,56,1],[958,978,2],[1054,1158,6],[1158,1380,7],
- [1868,1891,16],[1892,2012,10],[2088,2110,17],[2327,2570,12],
- [2570,2792,13],[2998,3016,3],[3152,3202,4]
+ [atBeat(152),atBeat(192),16],[atBeat(368),atBeat(624),10],[atBeat(624),2126,17],
+ [2342,2585,12],
+ [2585,2807,13],[3013,3031,3],[3167,3217,4]
 ];
 const mint='#76e5d4',pearl='#faf1cd',gold='#ffad4f';
 const keys=[38,38,36,34,38,41,36,43,38,34,36,38,45,38,38,38,38];
@@ -18,7 +21,10 @@ window.paintSurfacing=(canvas,T)=>{
  c.save();
  try{
  c.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);
- const beat=exp(-5*(t*({6:80,7:76,13:92}[id]||126)/60%1));
+ const beats=t*({6:80,7:76,10:122,13:92}[id]||126)/60;
+ // Let the rings drift through the twelve bars without a kick.
+ const rest=id===10 && beats>=112 && beats<160;
+ const beat=rest?0:exp(-5*(beats%1));
  const sky=(a,b)=>{
    const gr=c.createLinearGradient(0,-120,0,840);
    gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,1280,720);
