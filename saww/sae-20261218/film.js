@@ -1,8 +1,9 @@
 // The audio element owns the clock. Do not infer scene boundaries from redraw counts.
 (()=>{
  let envelope;
- window.filmReady=fetch('analysis.bin?v=8').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(buf=>{envelope=new Uint8Array(buf)});
+ window.filmReady=fetch('analysis.bin?v=15').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(buf=>{envelope=new Uint8Array(buf)});
  window.paintFilm=(canvas,album,T)=>{
+  if(window.paintSurfacing(canvas,T))return;
   let song,local=T;
   for(const track of album.tracks){
    song=track;
@@ -11,7 +12,10 @@
   }
   const u=Math.max(0,Math.min(T*30,envelope.length/4-1)), a=Math.floor(u),b=a*4,h=Math.min(b+4,envelope.length-4),w=u-a;
   const band=k=>(envelope[b+k]*(1-w)+envelope[h+k]*w)/255;
-  const F={id:song.id,t:local,T,d:song.duration,u:local/song.duration,low:band(0),mid:band(1),high:band(2),hit:band(3),beat:local*song.bpm/60};
+  // The inserted 63 bars have their own shot. Resume the original scene's clock afterwards.
+  const duration=song.id===18?195:song.duration;
+  if(song.id===18 && local>=216)local-=120;
+  const F={id:song.id,t:local,T:T>=2012?T-120:T,d:duration,u:local/duration,low:band(0),mid:band(1),high:band(2),hit:band(3),beat:local*song.bpm/60};
   if(song.id===17 && local>205){
    const r=Math.min(1,(local-205)/10);
    F.beat+=(10*(r**3-.5*r**4)+Math.max(0,local-215))*8/60;

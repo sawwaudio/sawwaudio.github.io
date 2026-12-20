@@ -111,8 +111,8 @@ Sandboxで「支払い済み」「Webhook成功」「確認メールと領収書
    | --- | --- | --- |
    | アルバム WAV | `sae-20261218/album-wav.zip` | `saww audio ecosystem - SAE 2026.12.18 (WAV).zip` |
    | アルバム AIFF | `sae-20261218/album-aiff.zip` | `saww audio ecosystem - SAE 2026.12.18 (AIFF).zip` |
-   | 1曲 WAV | `sae-20261218/wav/07.wav`（01〜15） | `07 Leeward.wav` |
-   | 1曲 AIFF | `sae-20261218/aiff/07.aiff`（01〜15） | `07 Leeward.aiff` |
+   | 1曲 WAV | `sae-20261218/wav/07.wav`（01〜15） | `07 Tidal Semaphore.wav` |
+   | 1曲 AIFF | `sae-20261218/aiff/07.aiff`（01〜15） | `07 Tidal Semaphore.aiff` |
 
    `npx wrangler r2 object put saww-music-sandbox/sae-20261218/album-wav.zip --file <ZIP> --remote` のように置く。置かれていない音源のリンクは「音源を準備しています」と返す。
 3. `npx wrangler secret put DOWNLOAD_SECRET`（32文字以上のランダムな文字列。変えると発行済みのリンクが使えなくなる）。
