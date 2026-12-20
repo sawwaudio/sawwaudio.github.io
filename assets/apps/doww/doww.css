@@ -215,3 +215,113 @@ html[lang=en] .ignite svg{width:16px}
 .dl-tile i{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#ff875722;color:var(--gold2)}
 .dl-tile:hover{border-color:var(--gold2)}
 .dl-tile:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+/* Kick harmonics. Both traces show the first 250 ms at the same scale. */
+.mastlinks,.kicklink{display:flex;align-items:center}
+.mastlinks{gap:0 24px;flex-wrap:wrap;margin-bottom:9px}
+.mastlinks a{margin:0;min-height:46px}
+.kicklink{font-size:15px;font-weight:650;gap:10px;color:#85e6d0}
+.kicklink:hover,.mastlinks .watchlink:hover{color:var(--ink)}
+#harmonics{scroll-margin-top:-21px;background:linear-gradient(105deg,#121314,#101113);padding-block:clamp(52px,6.5vw,92px)}
+.kickgrid{display:grid;grid-template-columns:1fr 1.19fr;grid-template-rows:1fr auto;column-gap:7%;align-items:center}
+.kickintro{align-self:end}
+.kickmore{align-self:start}
+.kickmore p{margin:12px 0 22px;color:var(--sub);font-size:15px}
+.kickmore .ignite{font-size:15px;min-height:48px;padding-inline:20px}
+.kickmore .out{margin:0 0 0 15px;color:var(--gold2);font-size:14px;white-space:nowrap}
+.kickmore small{display:block;color:var(--dim);font:12px/1.6 var(--mono);margin-top:14px}
+#kickDeck{--mint:#85e6d0;--accent:var(--gold);grid-area:1/2/3/3;min-width:0;background:#1a1b1d;box-shadow:0 16px 50px #0004,inset 0 1px 0 #ffffff08;border:1px solid #393b3d;border-radius:22px;padding:20px 22px 10px}
+#kickDeck[data-side=A]{--accent:var(--mint)}
+.kicktop,#kickLights,#kickVolume,#kickDeck button{display:flex;align-items:center}
+.kicktop{justify-content:space-between;margin-bottom:15px;gap:8px}
+#kickState{font:600 14px/1.5 var(--jp);color:#e0dfda}
+#kickLights{gap:5px}
+#kickLights i{width:17px;height:5px;background:#4c4e50;border-radius:2px}
+#kickLights i.lit{background:var(--accent)}
+.kickgraph{overflow:hidden;border:1px solid #303235;border-radius:11px;background:#0d0e10;padding:9px 14px}
+.kicktrace{position:relative;height:clamp(80px,9vw,122px);background:linear-gradient(transparent calc(50% - .5px),#ffffff33 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 10%)}
+.kicktrace:before{content:"";position:absolute;inset:0 20% 0 10%;background:var(--accent);opacity:.09}
+.kicktrace img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .12s}
+#kickDeck[data-side=A] .traceB,#kickDeck[data-side=B] .traceA{opacity:0}
+#kickNeedle{position:absolute;top:0;bottom:0;width:1px;background:#fff}
+.kickgraph figcaption{position:relative;height:14px;line-height:1;margin-top:7px;color:#a3a5ab}
+.kickgraph span{position:absolute;font:11px/14px var(--mono)}
+.kickgraph span:nth-child(2),.kickgraph span:nth-child(3){color:var(--accent);left:10%;transform:translateX(-50%)}
+.kickgraph span:nth-child(3){left:80%}
+.kickgraph span:last-child{right:0}
+#kickDeck button{border:1px solid #44474a;justify-content:center;gap:9px;min-height:47px;border-radius:10px;font-size:15px;font-weight:650;line-height:1.2;color:var(--ink);background:#26282b;box-shadow:0 3px 4px #0002}
+#kickDeck button:active{transform:translateY(1px)}
+.kickab,.kickmodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#kickDeck .kickab button{min-height:67px;font-size:16px;gap:12px;background:#212425}
+.kickab [data-kick=A]{--pad:var(--mint)}
+.kickab [data-kick=B]{--pad:var(--gold)}
+.kickab b{font:700 26px/1 var(--mono);color:var(--pad)}
+#kickDeck .kickab button[aria-pressed=true]{background:var(--pad);color:#171414;border-color:var(--pad)}
+#kickDeck .kickab button[aria-pressed=true] b{color:inherit}
+.kickmodes{grid-template-columns:1.2fr 1.2fr .8fr;margin:9px 0 4px}
+.kickmodes .mark{width:10px;height:12px;flex:none}
+#kickDeck .kickmodes [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#kickDeck button:hover{border-color:var(--ink)}
+#kickStop:before{content:"";width:10px;height:10px;background:currentColor}
+#kickVolume{color:var(--sub);gap:14px;font-size:13px;min-height:47px}
+#kickVolume[hidden]{display:none}
+#kickVolume output{min-width:34px;text-align:right;font:13px var(--mono)}
+#kickGain{margin:0;height:44px;min-width:0;flex:1;accent-color:var(--ink);cursor:pointer}
+#kickFallback p{font-size:14px;line-height:1.6;margin:12px 0 5px}
+#kickFallback audio{display:block;width:100%;height:48px}
+@media(max-width:1100px){
+ .kickgrid{column-gap:4%}
+ .kickmore .out{display:flex;width:fit-content;margin:5px 0 0}
+ .kickmore small{margin-top:5px}
+}
+@media(max-width:900px){
+ #kickDeck{padding:16px 14px 6px}
+ #kickDeck .kickmodes button{font-size:13px;gap:6px}
+ .kickgrid{grid-template-columns:1fr 1.15fr}
+ .kickmore p,.kickintro p{font-size:15px;line-height:1.75}
+ .kickintro h2{font-size:29px}
+}
+@media(max-width:760px){
+ .mastlinks{justify-content:center;gap:0 19px}
+ .mastlinks a{font-size:14px;gap:7px}
+ .mastlinks a b{font-size:11px}
+ .kickgrid{display:flex;flex-direction:column;gap:20px;max-width:540px;align-items:stretch}
+ .kickintro,.kickmore{align-self:stretch}
+ .kickmore p{margin:0 0 18px}
+ .kickmore .out{display:inline-flex;margin:0 0 0 10px}
+ .kickmore small{margin-top:10px}
+ #harmonics{padding-block:34px;scroll-margin-top:-27px}
+ .jump a{min-width:clamp(30px,10.5vw,44px);text-align:center}
+ .kicktop{margin-bottom:10px}
+ .kickmodes,.kickab{gap:7px}
+ .kickmodes{margin-top:7px}
+ #kickDeck .kickab button{min-height:56px;font-size:15px}
+ #kickState{font-size:13px}
+ #kickLights i{width:12px}
+ .kickab b{font-size:21px}
+ .kickgraph{padding-inline:10px}
+ .kickgraph span{font-size:11px}
+ .kickintro .cap{margin-bottom:9px}
+ .kickintro h2{margin-bottom:12px}
+}
+@media(max-width:480px){
+ .mastlinks a{font-size:13px}
+ .mastlinks{gap:0 14px}
+ .kickmore .ignite{display:flex;min-height:49px}
+ .kickmore .out{margin:6px auto 0;display:flex;width:fit-content}
+ .kickmore small{text-align:center;font-size:11px;margin:0}
+}
+@media(max-width:400px){
+ .mastlinks a b{display:none}
+ .mastlinks .watchlink,.mastlinks .kicklink{font-size:13px}
+ .jump a{font-size:12px}
+ #kickDeck{padding:12px 10px 5px;border-radius:15px}
+ #kickDeck .kickmodes button{font-size:12px;gap:5px}
+ .kickgraph span{font-size:10px}
+ #kickDeck .kickab button{font-size:14px;gap:8px}
+}
+@media(max-width:355px){
+ .mastlinks .watchlink,.mastlinks .kicklink{font-size:12px}
+ .mastlinks .watchlink .mark,.mastlinks .kicklink svg{display:none}
+ .jump a{font-size:11.5px}
+}

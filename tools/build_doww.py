@@ -23,6 +23,37 @@ def dl_tile(name, label, shape=''):
             '<i aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 3v10m-4.5-4.5L10 13l4.5-4.5M4 17h12" fill="none" stroke="currentColor" stroke-width="2"/></svg></i></a>')
 
 
+def kick_section(t):
+    # Use content hashes for all recordings, but fetch audio only on a user gesture.
+    tracks = ' '.join(f'data-{mode}-{side.lower()}="{asset(f"kick-{mode}-{side}.flac")}"'
+                      for mode in ['hit', 'solo', 'mix'] for side in 'AB')
+    return f'''<section id="harmonics" aria-labelledby="kickHeading"><div class="wrap kickgrid">
+<div class="kickintro"><b class="cap">KICK HARMONICS　/　128 BPM</b>
+<h2 id="kickHeading">{t('一打の中の倍音。','Inside a single kick.')}</h2>
+<p>{t('打った後の胴鳴りを聴き比べてください。Bでは打点から25〜200ミリ秒の間だけ、音程の下がり方に合わせて第2〜第5倍音を重ねました。','Listen to the body of the drum just after the strike. In B, the second through fifth harmonics follow the falling pitch from 25 to 200 milliseconds.')}</p></div>
+<div id="kickDeck" {tracks} data-side="B" hidden>
+<div class="kicktop"><b id="kickState" role="status">{t('AかBをタップして鳴らす','Tap A or B for a single hit')}</b><span id="kickLights" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+<figure class="kickgraph" aria-label="{t('一打の先頭250ミリ秒の波形。色のついた区間に倍音を加えます。','First 250 milliseconds of one hit. Added harmonics occupy the shaded interval.')}">
+<div class="kicktrace"><img class="traceA" alt="" src="{asset('kick-trace-A.svg')}" loading="lazy"><img class="traceB" alt="" src="{asset('kick-trace-B.svg')}" loading="lazy"><i id="kickNeedle" hidden></i></div>
+<figcaption><span>0</span><span>25</span><span>200</span><span>250 ms</span></figcaption></figure>
+<div class="kickab">
+<button data-kick="A" aria-pressed="false"><b>A</b>{t('原音','Original')}</button>
+<button data-kick="B" aria-pressed="true"><b>B</b>{t('倍音あり','Harmonics')}</button>
+</div>
+<div class="kickmodes" role="group" aria-label="{t('4小節ループ','Four-bar loops')}">
+<button data-kick-loop="solo" aria-pressed="false"><i class="mark"></i>{t('キックのみ','Kick loop')}</button>
+<button data-kick-loop="mix" aria-pressed="false"><i class="mark"></i>{t('ベース入り','With bass')}</button>
+<button id="kickStop">{t('停止','Stop')}</button></div>
+<label id="kickVolume">{t('試聴音量','Level')}<input id="kickGain" type="range" value="18" min="0" max="100"><output for="kickGain">18%</output></label>
+<div id="kickFallback" hidden><p role="status">{t('個別再生に切り替えました。音量を下げ、下のプレーヤーでもお試しください。','Individual playback. Lower device volume, then try the player below.')}</p><audio controls preload="none" aria-label="{t('キック試聴','Kick preview')}"></audio></div>
+</div>
+<div class="kickmore"><p>{t('小さな音量から。ループ中は同じ拍でAとBを切り替えられます。ベースは共通で、キックの音量をそろえています。','Start quietly. Switch A and B on the same beat while looping. The kick is loudness-matched and the bass line stays the same.')}</p>
+<a class="ignite" href="{app}#harmonics">{t('DOWWで倍音を調整','Shape harmonics in DOWW')} ↗</a>
+<a class="out" download href="{asset('kick-ab.flac')}">{t('比較を保存','Save comparison')}　FLAC · 0:30 ↓</a>
+<small>{t('録音','Recording')}　Virtuosity Drums · Boston · CC0</small></div>
+</div></section>'''
+
+
 def page(ja):
     lang = 'ja' if ja else 'en'
     def t(a,b):
@@ -72,14 +103,15 @@ def page(ja):
 <link rel="canonical" href="{name}{path}"><link rel="alternate" hreflang="ja" href="{name}/doww/"><link rel="alternate" hreflang="en" href="{name}/en/doww/">
 <meta property="og:title" content="DOWW — {title}"><meta property="og:image" content="{name}{base}share.png"><meta property="og:description" content="{desc}"><meta property="og:url" content="{name}{path}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{base}favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="{asset('doww.css')}">
-<script defer src="{asset('vision.js')}"></script><script defer src="{asset('signal.js')}"></script><script defer src="{asset('player.js')}"></script>
+<script defer src="{asset('vision.js')}"></script><script defer src="{asset('signal.js')}"></script><script defer src="{asset('kick.js')}"></script><script defer src="{asset('player.js')}"></script>
 </head><body><a class="skip" href="#listen">{t('曲を聴く','Listen')}</a>{strip_nav('saww',lang=lang)}{nav}
 <main>
 <div class="wrap" id="listen">
 <div class="mast">
 <div class="maincopy"><h1><img src="{base}wordmark.svg" width="480" height="104" alt="DOWW"><span>{title}{t('。','')}</span></h1>
 <p>{desc}</p><div class="calls">{start}<button class="hear" data-main><i class="mark"></i><span>{t('曲を聴く','Play track')}</span></button></div>
-<a class="watchlink" href="#film"><i class="mark" aria-hidden="true"></i>{t('6本を重ねる演奏を見る','Watch the six parts come in')} <b>0:16</b></a>
+<div class="mastlinks"><a class="kicklink" href="#harmonics"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 7v4M5 3v12M9 1v16M13 5v8M17 7v4" stroke="currentColor" stroke-width="1.8"/></svg>{t('キックの倍音を聴く','Try the kick')}</a>
+<a class="watchlink" href="#film"><i class="mark" aria-hidden="true"></i>{t('6本を重ねる演奏を見る','Watch the six parts come in')} <b>0:16</b></a></div>
 <small>{t('登録不要　·　ブラウザーで演奏　·　FLAC書き出し','No sign-up　·　Play in your browser　·　FLAC export')}</small></div>
 <figure class="knot"><canvas width="920" height="920" id="art" aria-label="{t('曲の低音、中音、高音で変わる立体の結び目','A torus knot driven by three frequency bands')}"></canvas>
 <figcaption><a href="#vision">AXIOM VISION</a>　/　TORUS KNOT</figcaption>
@@ -93,7 +125,8 @@ def page(ja):
 <div class="subline"><span>{t('小さな音量からお聴きください。','Start at a low volume.')}</span><span>120 BPM　 /　 G MINOR　 /　 32 BARS</span></div>
 <p id="err" role="status"></p>
 </div>
-<nav class="jump"><div class="wrap"><img src="{base}wordmark.svg" width="102" height="22" alt="DOWW"><a href="#listen">{t('曲','Track')}</a><a href="#mix">{t('ミックス','Mix')}</a><a href="#sounds">{t('試聴','Sounds')}</a><a href="#tour">{t('演奏','Play')}</a><a href="#faq">FAQ</a><a class="direct" href="{app}">{t('開く','Launch')} ↗</a></div></nav>
+<nav class="jump"><div class="wrap"><img src="{base}wordmark.svg" width="102" height="22" alt="DOWW"><a href="#listen">{t('曲','Track')}</a><a href="#harmonics">{t('倍音','Kick')}</a><a href="#mix">{t('ミックス','Mix')}</a><a href="#sounds">{t('試聴','Sounds')}</a><a href="#tour">{t('演奏','Play')}</a><a href="#faq">FAQ</a><a class="direct" href="{app}">{t('開く','Launch')} ↗</a></div></nav>
+{kick_section(t)}
 <section id="mix"><div class="wrap split"><div><b class="cap">01　/　{t("潮の目","TIDAL SEAM")}　　00:16 – 00:24</b>
 <h2>{t('3台を、聴き分ける。','Hear the three instruments.')}</h2>
 <p>{t('16秒目で、キックに2オクターブ下げた雷雨が重なります。SAEとSSAをオフにして、その一打を聴いてみてください。葉擦れとマリンバを一つずつ戻すと、同じ4小節の聴こえ方が変わります。','At 16 seconds the kick picks up a thunderstorm pitched down two octaves. Mute SAE and SSA to hear it. Bring back the rustle of leaves, then the marimba, one at a time.')}</p>

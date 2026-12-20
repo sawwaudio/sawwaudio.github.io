@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-J0+1qCAOCYOiUg/5g0yAhJ5DDk/+fxa5COGblNMgjZc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-f0gEpMwOhaxyfDuRdfOZf8vlZFaKNcmbG+YYA9Vx7YI=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-7e2KijkVZNMHCaVf4jMoiMs13Qp5fBN+vniFQSWWVPo=' 'sha256-wKsfMjc9rC/877BQ2P3MOyT7S4KXluT7JCOZfef6BZY=' 'sha256-er4EMFoNL/TOgOgAVfnsxooqZhQwDxOqXw3CzS/UIjk='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' blob:; script-src 'self' blob: 'sha256-3OGr2B77iAORhTLUDBm1+SrAp7e9gGgenlz7c+Nhm14=' 'sha256-KggtwM4yq+LzVjalmZwoY1vdu9KQnOpuUjwsbWB51UU=' 'sha256-J0+1qCAOCYOiUg/5g0yAhJ5DDk/+fxa5COGblNMgjZc=' 'sha256-y7KFvFXriru3KdxEUPTDe4nqLFreBo7loDRi2j46fmY=' 'sha256-uFuxHXOh24EDrhG+5Nq3oo5/DvFopRxGGDqEsM4qYew=' 'sha256-wChPrfC4EzKURaUF4W0FB0TgbznRokzhjJ45cyj+leo=' 'sha256-f0gEpMwOhaxyfDuRdfOZf8vlZFaKNcmbG+YYA9Vx7YI=' 'sha256-A8ie5ZYTyJQot6ZP9Q28aDSFlv0OjFr0IUaQAQF9vHw=' 'sha256-zjDWKD+6lQl0RmIX0Ue5vo2+6vgoCz66dSnOov1B5/0=' 'sha256-JO+uv6uirgOr/wqoYMow190Jx3gfVqglf8wZ8nZTOUk=' 'sha256-wLDHSVMJP5kxir6+uIrj9iOZjXJrOfNB7k6rEsxSIVs=' 'sha256-cTCOPv0aVYKqWa9s0k4VGsxsD3jLehNvtLoOAsQdArk=' 'sha256-673iestCT+GklT3B8ldumadQRDVIEoVxJac2vcwvFeE='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; img-src 'self' data: blob:"><meta name="tdm-reservation" content="1">
 <script>
 window.addEventListener('error',function(e){
  const go=document.getElementById('go')
@@ -934,6 +934,33 @@ header{padding-bottom:6px}
  #stage.focus #tracks{grid-template-columns:repeat(6,minmax(0,1fr))}
  #stage.focus .mixHead .ch{font-size:14px;min-height:46px}
 }
+
+/* The first hit and its body, inside the existing low-end drawer. */
+#stage #kickPanel{--amount:0;display:grid;grid-template-columns:96px minmax(0,1fr) minmax(180px,32%);align-items:center;column-gap:14px;row-gap:6px;padding:4px 4px 12px;margin-bottom:10px;border-bottom:1px solid #43514e;scroll-margin-block:8px}
+#stage #kickStrike{display:grid;place-items:center;justify-self:center;grid-row:span 2;aspect-ratio:1;width:100%;max-width:92px;border-radius:50%;background:radial-gradient(circle,#ffae72 0%,#ff8953 65%,#ef6c36 66%,#e8612f 72%);border:2px solid #111918;box-shadow:0 0 0 2px #815539,0 4px 8px #1119;color:#341708;font-weight:800;font-size:15px;position:relative}
+#stage #kickStrike:before{content:"";position:absolute;inset:8%;border:1px solid #692d2180;border-radius:50%;box-shadow:0 0 0 3px #ffdcc13b,0 0 0 6px #bc56273b;transform:scale(calc(.90 + .1 * var(--amount)))}
+#stage #kickStrike.struck{background:#ffcb95;box-shadow:0 0 12px #ff7c57aa;transform:scale(.97)}
+#stage .kickBody{display:grid;grid-template-columns:minmax(120px,1fr) minmax(198px,auto);grid-column:2/-1;align-items:center;column-gap:22px}
+#stage .kickBody label{display:flex;align-items:center;justify-content:space-between;letter-spacing:normal;font:700 15px Arial,sans-serif;color:var(--ink)}
+#stage #kickValue{color:#ffa377;font:600 15px var(--mono)}
+#stage #kickHarmonics{min-height:44px;grid-column:1}
+#stage .kickActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;grid-column:2;grid-row:1/3}
+#stage .kickActions button{min-height:44px;padding:4px 9px;white-space:nowrap;font-size:13px}
+#stage #kickOriginal.on{background:#78dfc4;border-color:#b1ffec;color:#15322b}
+#stage #kickEnhanced.on{background:#ffa372;border-color:#ffbb95;color:#341909}
+#stage #kickInfo{grid-column:2/-1;font-size:12px;color:#bec9c6;line-height:1.4}
+@media(max-width:720px){
+ #stage #kickPanel{grid-template-columns:78px minmax(0,1fr);gap:8px 12px;padding-inline:2px}
+ #stage #kickStrike{grid-row:1}
+ #stage .kickBody{display:block}
+ #stage .kickActions{gap:4px}
+ #stage .kickActions button{padding-inline:3px;font-size:12px}
+ #stage #kickInfo{grid-column:1/-1}
+}
+@media(max-width:360px){
+ #stage #kickPanel{grid-template-columns:66px minmax(0,1fr);column-gap:8px}
+ #stage .kickActions button{font-size:11px;padding:2px}
+}
 </style>
 <main id="stage" lang="ja">
  <div class="desk">
@@ -975,6 +1002,19 @@ header{padding-bottom:6px}
    </details>
   </div>
   <section id="texPanel" aria-label="キックとベースの質感" hidden>
+   <section id="kickPanel" aria-label="キックの倍音">
+    <button id="kickStrike" aria-label="演奏を止めてキックを一打試聴" title="再生を止め、キックを1回鳴らします"><span>一打</span></button>
+    <div class="kickBody">
+     <label for="kickHarmonics">キック倍音 <output for="kickHarmonics" id="kickValue">0%</output></label>
+     <input type="range" min="0" max="100" step="1" value="0" id="kickHarmonics" aria-label="キック倍音" aria-describedby="kickInfo">
+     <div class="kickActions">
+      <button id="kickOriginal" aria-pressed="true">A 原音</button>
+      <button id="kickEnhanced" aria-pressed="false">B 倍音</button>
+      <button id="kickSave" aria-label="キック一打をFLACに保存" title="キックの一打を保存">FLAC ↓</button>
+     </div>
+    </div>
+    <span id="kickInfo">一打で演奏を止めて試聴。打ち始めを残し、胴鳴りに倍音を加えます。</span>
+   </section>
    <div id="texGrid"></div>
    <div class="texFoot"><span id="texHint"></span><label>質感の深さ<input type="range" min="0" max="100" id="texDepth"><output id="texVal"></output></label></div>
    <div class="handoverRow"><button id="probe" aria-pressed="false" aria-describedby="probeInfo">録音解析 <b id="probeState">OFF</b></button><span id="probeInfo"></span></div>
@@ -1031,7 +1071,7 @@ header{padding-bottom:6px}
    <div id="pads" aria-label="ミドルの演奏鍵盤"></div>
    <div id="macros"></div>
   </div>
-  <div class="statusline"><span id="stageMsg">パート名でミュートを切り替えます。A〜Dで次の小節からシーンを変更。</span><button id="addApp" hidden data-app="670b3abb0a8e180e6e5a28911958c04b79d33086de9a9a9eea2d3bdebc37d570">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
+  <div class="statusline"><span id="stageMsg">パート名でミュートを切り替えます。A〜Dで次の小節からシーンを変更。</span><button id="addApp" hidden data-app="957c47b825745ba7af0b8cca1d279a320179a5c0fcd5dfd0d3ee89debbf69798">アプリを追加</button><button id="guideBtn" aria-label="ライブ演奏ガイド">?</button></div>
  </div>
  <dialog id="stageModal"><div class="modalhead"><h2 id="modalTitle"></h2><button id="modalX" aria-label="閉じる">×</button></div><div id="modalBody"></div></dialog>
 </main>
@@ -3025,7 +3065,11 @@ $('vol').oninput();createRenderer();syncUI();if(!x.saeOn||window.dowwBank[x.sae-
 </script>
 <script type="text/plain" id="stageWork">self.onmessage=({data})=>{
  const {state,scene,stamp,voices,personal}=data
- const audio=stageRender(state,scene,voices,personal)
+ // A separate, lazily started worker prepares both ends of the preview
+ // slider. Never queue these behind a long run of live edits.
+ const audio=data.strike?[0,100].map(kickHarmonics=>
+  stageKickShot({...state,kickHarmonics},scene,voices,personal)
+ ):stageRender(state,scene,voices,personal)
  self.postMessage({scene,stamp,audio},audio.map(a=>a.buffer))
 }
 </script><script id="stageAudio">// DOWW MID. Every signal path starts at the selected SAE recording.
@@ -4477,6 +4521,100 @@ function stageRender(p,index,loaded=null,personal=null){
   out.push(stageStem(bass2,.97),midLine(4),midLine(5))
   stageLimitExtras(out,scale)
  }
+ if(p.kickHarmonics)stageKickHarmonics(out,base,triggers,sr,p.kickHarmonics)
+ return out
+}
+// Extract the pitch and phase of the *rendered* kick, including the mic.
+// The input already includes the pre-fader safety gain. No new recording,
+// phase reset or independent oscillator is used for the parallel layer.
+function stageKickHarmonics(out,kit,triggers,sr,amount){
+ if(!amount||!triggers.length)return
+ const kick=out[0],len=kick.length,tau=2*Math.PI
+ const root=frequency(kit.key),power=kit.punch*.01,mass=kit.body*.01
+ const slow=.90+.85*power,fast=power*1.85,fall=.022+.010*mass
+ const limit=Math.round(.270*sr),start=Math.round(.025*sr)
+ const cs=new Float64Array(limit),sn=new Float64Array(limit)
+ const re=new Float64Array(limit),im=new Float64Array(limit)
+ const layer=new Float64Array(len),win=new Float64Array(limit)
+ for(let i=0;i<limit;i++){
+  const t=i/sr
+  const a=tau*(root*t+slow*(1-Math.exp(-t/fall))+fast*(1-Math.exp(-t/.004)))
+  cs[i]=Math.cos(a);sn[i]=Math.sin(a)
+ }
+ // The KICK 01 study was calibrated at fader 51, with +0.688 dB listening gain.
+ const floor=.012/(.51*10**(.688/20)),coef=1-Math.exp(-tau*14/sr)
+ let active=false
+ for(let j=0;j<triggers.length;j++){
+  const offset=triggers[j],room=(triggers[j+1]??len)-offset
+  // Dense pickups must never colour the next attack, or wrap to a new bar.
+  const end=Math.min(Math.round(.200*sr),room-1)
+  if(end<.075*sr)continue
+  const n=Math.min(room,limit)
+  for(let i=0;i<n;i++){
+   const v=kick[offset+i]*2
+   re[i]=v*cs[i];im[i]=-v*sn[i]
+  }
+  for(const y of [re,im])for(let pass=0;pass<2;pass++){
+   let s=0
+   for(let i=0;i<n;i++)y[i]=s+=coef*(y[i]-s)
+   s=0
+   for(let i=n-1;i>=0;i--)y[i]=s+=coef*(y[i]-s)
+  }
+  let dc=0,area=0
+  for(let i=start;i<end;i++){
+   const t=i/sr,w=dowwEase((t-.025)/.020)*dowwEase((end-i)/(.063*sr))
+   const e=Math.sqrt(re[i]*re[i]+im[i]*im[i])
+   if(!e){win[i]=w;area+=w;continue}
+   // cos(n*phase) by recurrence. Fade 4 and 5 first as the shell settles.
+   const q=(re[i]*cs[i]-im[i]*sn[i])/e
+   const h2=2*q*q-1,h3=2*q*h2-q,h4=2*q*h3-h2,h5=2*q*h4-h3
+   const early=dowwEase((.149-t)/.090)
+   const tone=(.08*early-.21)*h2-.37*h3+early*(.24*h4+.15*h5)
+   const v=w*e*dowwEase(e/floor)*tone
+   win[i]=w;area+=w;dc+=v;layer[offset+i]=v
+  }
+  if(!area)continue
+  for(let i=start;i<end;i++)layer[offset+i]-=win[i]*dc/area
+  active=true
+ }
+ if(!active)return
+ // Bound the new harmonic component once for the whole bar. All original
+ // stems keep their exact samples. Protect every subset and fader setting,
+ // not just the current monitor mix. The endpoint and dry state are safe,
+ // so linear interpolation is safe as well.
+ const trim=10**(-.235/20),mix=amount*.01
+ let gain=2.2*trim
+ for(let i=0;i<len;i++){
+  const v=layer[i]
+  if(!v)continue
+  const polarity=v>0?1:-1
+  let sum=polarity*kick[i]*trim
+  for(let r=1;r<out.length;r++){
+   sum+=Math.max(0,polarity*out[r][i])
+   if(r===2)gain=Math.min(gain,(.46-sum)/Math.abs(v))
+  }
+  gain=Math.min(gain,(.549999-sum)/Math.abs(v))
+ }
+ gain=Math.max(0,gain)
+ if(!gain)return
+ for(let i=0;i<len;i++)kick[i]+=mix*((trim-1)*kick[i]+gain*layer[i])
+}
+// Isolated first strike for the LIVE pad. Sound and export share this path.
+// Ignore mutes and pattern rests, like the single-part export. Use a fixed
+// velocity and eliminate other stems to make the timbre independent of them.
+function stageKickShot(p,index,loaded=null,personal=null){
+ const lines=p.scenes[index].map((t,r)=>({...t,steps:t.steps.map((_,j)=>!r&&!j?100:0)}))
+ const scenes=p.scenes.slice()
+ scenes[index]=lines
+ const [stem]=stageRender({...p,scenes},index,loaded,personal)
+ const size=Math.floor(stem.length/4),out=stem.slice(0,size)
+ const tail=Math.min(384,size)
+ let dc=0,area=0
+ for(let i=0;i<size;i++){
+  const w=dowwEase(i/48)*dowwEase((size-1-i)/(tail-1))
+  out[i]*=w;dc+=out[i];area+=w
+ }
+ for(let i=0;i<size;i++)out[i]-=dc/area*dowwEase(i/48)*dowwEase((size-1-i)/(tail-1))
  return out
 }
 function stageBounce(p,renders,order){
@@ -4854,6 +4992,7 @@ window.phoneStart(()=>{
   const legacy=q?.schema==='saww-doww-stage-1'
   const n=legacy?3:lineCount
   const ok=(legacy||q?.schema==='saww-doww-stage-2')&&mathValid(q.math)&&setValid(q.liveSet)&&
+   (q.kickHarmonics===undefined||valid(q.kickHarmonics,0,100))&&
    validTexture(q.texture)&&(q.handover===undefined||valid(q.handover,0,1))&&
    valid(q.bpm,75,165)&&valid(q.key,0,11)&&valid(q.swing,0,60)&&valid(q.tone,0,100)&&valid(q.space,0,100)&&
    checkPatch(q.kit,q.kit?.i)&&valid(q.kit.i,0,3)&&ints(q.gains,n,v=>valid(v,0,100))&&
@@ -5050,12 +5189,31 @@ window.phoneStart(()=>{
    deckSync();rebuild();keep()
    msg(project.handover?'余韻連動 ON　キックの打点を残し、ベースの前で胴を引きます。':'余韻連動 OFF　キック本来の長さに戻しました。')
   }
+  const setKick=(v,drag=false)=>{
+   if(v===(project.kickHarmonics??0))return
+   if(!drag)checkpoint()
+   project.kickHarmonics=v
+   deckSync();rebuild(undefined,drag)
+   if(!drag)keep()
+  }
+  control($('kickHarmonics'),v=>setKick(v,true))
+  $('kickOriginal').onclick=()=>setKick(0)
+  $('kickEnhanced').onclick=()=>setKick(100)
+  $('kickStrike').onclick=playKick
+  $('kickSave').onclick=async()=>{
+   const name='saww-DOWW-Kick-'+(project.kickHarmonics??0)+'-'+project.bpm+'.flac'
+   const patch=project.kit,samples=await strikeSamples()
+   if(!samples){msg('音色を更新しました。もう一度保存してください。');return}
+   download(performanceFLAC(samples,patch),'audio/flac',name)
+   msg('キック一打をFLACで保存しました。')
+  }
   const shape=()=>project.texture||{id:'dry',depth:85}
   $('texOpen').onclick=()=>{
    const open=$('texPanel').hidden
    $('texPanel').hidden=!open
    $('texOpen').setAttribute('aria-expanded',String(open))
    panel.classList.toggle('texView',open)
+   if(open)primeStrike()
   }
   for(const t of lowTextures){
    const b=button('texGrid','',t.name,()=>{
@@ -5075,8 +5233,16 @@ window.phoneStart(()=>{
  }
  function deckSync(){
   const t=project.texture||{id:'dry',depth:85},spec=lowTextures.find(a=>a.id===t.id)
-  $('texOpen').classList.toggle('active',t.id!=='dry'&&t.depth>0)
-  $('texName').textContent=spec.name
+  if(!$('texPanel').hidden)primeStrike()
+  const harmonics=project.kickHarmonics??0
+  press($('kickOriginal'),harmonics===0)
+  press($('kickEnhanced'),harmonics===100)
+  compare($('kickHarmonics'),harmonics)
+  $('kickHarmonics').setAttribute('aria-valuetext',harmonics+'%')
+  $('kickValue').textContent=harmonics+'%'
+  $('kickPanel').style.setProperty('--amount',harmonics/100)
+  $('texOpen').classList.toggle('active',harmonics>0||t.id!=='dry'&&t.depth>0)
+  $('texName').textContent=harmonics>0&&(!t.depth||t.id==='dry')?'倍音':spec.name
   const locked=project.kit.phase==='lock'
   $('probe').disabled=!locked
   press($('probe'),locked&&project.kit.probe===1)
@@ -5110,13 +5276,62 @@ window.phoneStart(()=>{
   })
   $('setRead').textContent=jump!==null?'次 '+setParts[list[jump].part].name:two(partBar+1)+' / '+list[partIndex].repeat*16+' 小節'
  }
+ function audioWorker(){
+  const source=$('stageWork')
+  const url=source?URL.createObjectURL(new Blob([$('dsp').textContent,'\n',$('stageAudio').textContent,'\n',source.textContent],{type:'text/javascript'})):null
+  try{return new Worker(url||'stage-import.js')}
+  finally{if(url)URL.revokeObjectURL(url)}
+ }
+ // Reuse the dry/wet pair across taps and slider gestures. Each new voice
+ // invalidates the old result, including a personal recording or trim change.
+ let strikeWorker=null,strikeEntry=null,strikeStamp=0,strikeBusy=false
+ function primeStrike(){
+  const key=JSON.stringify([project.kit,project.key,project.bpm,project.swing,project.voices[0],
+   project.math?.[scene],project.texture,project.handover,take?.trim,scene])
+  if(strikeEntry?.key===key&&strikeEntry.asset===take?.asset)return strikeEntry
+  strikeEntry?.done(null)
+  let done
+  const ready=new Promise(resolve=>{done=resolve})
+  strikeEntry={key,ready,done,asset:take?.asset,stamp:++strikeStamp}
+  queueStrike()
+  return strikeEntry
+ }
+ function queueStrike(){
+  if(strikeBusy)return
+  const failed=()=>{
+   strikeWorker?.terminate();strikeWorker=null;strikeBusy=false
+   strikeEntry.done(null)
+  }
+  try{
+   if(!strikeWorker){
+    const w=strikeWorker=audioWorker()
+    w.onerror=e=>{e.preventDefault();if(w===strikeWorker)failed()}
+    w.onmessage=({data})=>{
+     if(w!==strikeWorker)return
+     strikeBusy=false
+     if(data.stamp===strikeEntry.stamp)strikeEntry.done(data.audio)
+     else queueStrike()
+    }
+   }
+   strikeBusy=true
+   strikeWorker.postMessage({strike:true,stamp:strikeEntry.stamp,state:project,scene,
+    voices:[project.voices[0]?saeVoice(project.voices[0]):null,null,null,null,null,null],personal:personal()})
+  }catch{failed()}
+ }
+ async function strikeSamples(){
+  const entry=primeStrike(),depth=(project.kickHarmonics??0)*.01
+  const ends=await entry.ready
+  if(entry!==strikeEntry)return null
+  if(!ends)return stageKickShot({...project,kickHarmonics:Math.round(depth*100)},scene,voices(),personal())
+  if(depth===0||depth===1)return ends[depth]
+  const [a,b]=ends,out=new Float32Array(a.length)
+  for(let i=0;i<a.length;i++)out[i]=a[i]+depth*(b[i]-a[i])
+  return out
+ }
  function startCompiler(){
   if(engine)return
   try{
-   const source=$('stageWork')
-   const url=source?URL.createObjectURL(new Blob([$('dsp').textContent,'\n',$('stageAudio').textContent,'\n',source.textContent],{type:'text/javascript'})):null
-   engine=new Worker(url||'stage-import.js')
-   if(url)URL.revokeObjectURL(url)
+   engine=audioWorker()
    engine.onmessage=e=>receive(e.data)
    engine.onerror=e=>{
     e.preventDefault();engine.terminate();engine=null;working=false;rebuild()
@@ -5323,6 +5538,7 @@ window.phoneStart(()=>{
  }
  async function playLoop(){
   if(running||arming){halt();return}
+  if(padNode?.kick)stopPad()
   const serial=++token
   check.pause();help.open=false
   arming=true;transport();signal()
@@ -5674,6 +5890,31 @@ window.phoneStart(()=>{
   b.id='padLine'+line;b.setAttribute('aria-label',names[line]+' を鍵盤で演奏')
  })
  updatePadLine()
+ async function playKick(){
+  check.pause();help.open=false
+  // A retrigger while stopped only needs the release ramp, not a 96-cell repaint.
+  if(running||arming)halt()
+  else stopPad()
+  const ticket=++padId
+  let ac
+  try{
+   ac=audioGraph()
+   if(ac.state!=='running')await startAudio(ac)
+   if(ticket!==padId||panel.hidden||running||arming)return
+   const data=await strikeSamples()
+   if(!data||ticket!==padId||panel.hidden||running||arming)return
+   const src=ac.createBufferSource(),g=ac.createGain()
+   src.buffer=ac.createBuffer(1,data.length,SR);src.buffer.copyToChannel(data,0)
+   src.connect(g);g.connect(analyser)
+   src.onended=()=>{src.disconnect();g.disconnect();if(padNode?.src===src)padNode=null}
+   src.start(ac.currentTime+.015);padNode={src,g,kick:true}
+   const button=$('kickStrike')
+   clearTimeout(button.pulse)
+   button.classList.add('struck')
+   button.pulse=setTimeout(()=>button.classList.remove('struck'),145)
+   msg('キック一打　'+(project.kickHarmonics??0)+'%　・　ミュートとフェーダーを外して試聴')
+  }catch{if(ticket===padId&&!running&&!arming)failed(ac)}
+ }
  async function playKey(i){
   const ticket=++padId,line=padLine
   check.pause();signal()
@@ -5854,6 +6095,7 @@ window.phoneStart(()=>{
   for(const s of [
    '6本を独立して演奏できます。最初はKICK、BASS 1、MID 1だけ鳴ります。BASS 2、MID 2、MID 3を押して重ねてください。各パートの音色、音量、ミュートは4シーン共通です。',
    '「低音」からキックとベースの質感を変更。深さ0%または原音で元に戻せます。テンポと打ち込みは変わりません。',
+   '「低音」のキック倍音で A 原音と B 倍音を比較。スライダーで量を調整できます。全シーン共通で、初期値は0%。一打は再生を止めて、現在のキックを最大打力で鳴らします。一打とそのFLACはキックのミュート・フェーダー・譜面に関係なく鳴ります。',
    '「低音」の余韻連動は、BASS 1の打ち込みに合わせてキックの余韻を短くします。初期シーン C でオンとオフを聴き比べてください。4シーン共通で、ベースをミュートしても効きます。',
    '録音解析 ON では音の頭と持続を別々に調べます。手動でオクターブを指定すると、その値を優先します。OFF は従来の音です。',
    'SET は8部を通して繰り返します。展開名で次の小節から移動。HOLD は今の展開を繰り返します。長さと順番を「構成」で変更できます。SET の下の時間は停止中は1周の目安、再生中は経過時間です。',
@@ -5905,7 +6147,7 @@ window.phoneStart(()=>{
  window.addEventListener('keydown',e=>{
   if(panel.hidden||modal.open||e.repeat||e.metaKey||e.altKey||e.ctrlKey)return
   if(e.key==='Escape'){help.open=false;suspend();return}
-  if(e.target.closest('#audioHelp'))return
+  if(e.target.closest('#audioHelp')||e.target.closest('#kickPanel')&&e.target.matches('button'))return
   if(e.target.matches('select,input')&&e.target.type!=='range')return
   if(e.code==='Space'){e.preventDefault();playLoop();return}
   if(e.code==='KeyL'){$('focusLive').click();return}
@@ -5920,6 +6162,13 @@ window.phoneStart(()=>{
  if(location.hash==='#edit'){panel.hidden=true;editor.hidden=false;paint()}
  else {
   openStage()
+  const openHarmonics=()=>{
+   if(location.hash!=='#harmonics'||panel.hidden)return
+   if($('texPanel').hidden)$('texOpen').click()
+   requestAnimationFrame(()=>$('kickPanel').scrollIntoView({block:'nearest'}))
+  }
+  openHarmonics()
+  window.addEventListener('hashchange',openHarmonics)
   // Old performance bookmarks open the normal live deck without starting audio.
   if(location.hash==='#break'||['/play','/play.html'].includes(location.pathname)){
    if($('focusLive').getAttribute('aria-pressed')!=='true')$('focusLive').click()

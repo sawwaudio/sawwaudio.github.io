@@ -144,7 +144,16 @@
   nodes=[];state(loop,false,tr('ループ再生','Play loop'));status.textContent=normal
   refresh()
  }
+ function context(){
+  if(!ctx){
+   const Context=window.AudioContext||window.webkitAudioContext
+   try{ctx=new Context({sampleRate:48000})}catch{ctx=new Context()}
+  }
+  return ctx
+ }
+ const kick=window.dowwKick?.(()=>silence(kick),context,tr)
  function silence(except){
+  if(except!==kick)kick?.stop()
   if(looping)stopLoop()
   for(const a of media)if(a!==except){a.pause();if(a!==main&&a.currentTime)a.currentTime=0}
   err.textContent=''
@@ -206,8 +215,7 @@
   state(loop,true,tr('停止','Stop'))
   status.textContent=tr('3つのFLACを準備中…','Loading three FLAC parts…')
   try{
-   ctx??=new (window.AudioContext||window.webkitAudioContext)()
-   await ctx.resume()
+   await context().resume()
    if(!buffers)buffers=await Promise.all(lanes.map(async l=>{
     const r=await fetch('/assets/apps/doww/'+l.dataset.part+'.flac')
     if(!r.ok)throw Error('unavailable')
