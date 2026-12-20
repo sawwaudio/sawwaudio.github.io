@@ -6,7 +6,7 @@ const show=s=>{$('#msg').textContent=s};
 let data;
 const ready=Promise.resolve(window.filmReady).then(()=>typeof window.paintFilm==='function',()=>false);
 try{
-  const r=await fetch('album.json?v=15',{cache:'no-store'});
+  const r=await fetch('album.json?v=19',{cache:'no-store'});
   if(!r.ok) throw Error('Album unavailable');
   data=await r.json();
 
@@ -347,7 +347,7 @@ if(q.get('full')==='1'){
 }
 resize();
 loaded=await ready;
-fetch('analysis.bin?v=15',{cache:'force-cache'}).then(r=>{
+fetch('analysis.bin?v=19',{cache:'force-cache'}).then(r=>{
   if(!r.ok)throw Error();
   return r.arrayBuffer();
 }).then(buffer=>{

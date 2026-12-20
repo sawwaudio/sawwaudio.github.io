@@ -1202,7 +1202,7 @@ def saww_sections():
     album = f"""<section class="sec saww-section" id="album"><div class="wrap">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:center;gap:clamp(22px,5vw,72px)">
 <a href="/saww/sae-20261218/" style="display:block;max-width:520px"><img src="/saww/sae-20261218/cover.jpg" alt="SAE 2026.12.18" width="1080" height="1080" loading="lazy" style="border-radius:var(--r-s);display:block;width:100%;height:auto"></a>
-<div><span class="kicker" lang="en">Film Album　/　15 Tracks　/　53:22</span>
+<div><span class="kicker" lang="en">Film Album　/　15 Tracks　/　53:32</span>
 <h2 class="h-en" lang="en" style="font-size:clamp(32px,6vw,76px);letter-spacing:-.02em;line-height:1.13;margin:12px 0 18px">SAE 2026.12.18</h2>
 <p class="lead" style="max-width:31em;margin:0">森でキツツキが刻むリズムから、柏の夜を満たす虫の声まで。<span lang="en">saww audio ecosystem</span>が野外録音と楽器の音を重ねた、全15曲の映像アルバムです。</p>
 <div style="display:flex;align-items:center;gap:4px clamp(18px,3vw,32px);flex-wrap:wrap;margin-top:22px">
