@@ -1221,7 +1221,7 @@ def saww_sections():
     return f"""<div id="apps">{features}
 <section class="sec feature" id="doww"><div class="wrap split">
 <h2 class="h2 identity"><img src="/assets/apps/doww/favicon.svg" alt="" width="88" height="88" loading="lazy"><span>DOWW</span></h2>
-<div><p class="lead">太鼓や弦、動物の声からキックとベースを作る、四つ打ちの低音楽器。キックの余韻とベースの入りを合わせて、グルーヴを変えます。</p>
+<div><p class="lead">キック1本、ベース2本、ミドル3本。6本を重ねたり抜いたりして、同じテンポのまま四つ打ちのグルーヴを変えられます。</p>
 <div class="hero-cta"><a class="btn" href="/doww/">DOWW公式サイト</a><a class="hero-secondary" href="/doww/app/">ブラウザーで演奏 ↗</a></div>
 <a class="saww-listen" href="/doww/#listen"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></i><span><strong>「潮の目」を聴く</strong><small>SAE・SSA・DOWWで作った曲</small></span></a></div></div></section>
 <section class="sec soft feature" id="daww"><div class="wrap split">

@@ -77,7 +77,7 @@
   previous=n
   const pick=Math.floor(n/2)
   cues.forEach((b,i)=>b.setAttribute('aria-current',String(i===pick)))
-  ab.textContent=n<0?initial:cues[pick].lastChild.textContent+'　/　'+(n%2?tr('B　録音解析','B　Analysis'):tr('A　従来','A　Original'))
+  ab.textContent=n<0?initial:cues[pick].lastChild.textContent+'　/　'+(n%2?'B　ON':'A　OFF')
  }
  const normal=status.textContent
  const waves=new WeakMap()
@@ -241,6 +241,8 @@
   img.alt='DOWW '+one('summary',item).innerText
   for(const sibling of all('.touritem'))if(sibling!==item)sibling.open=false
  }
+ const about=one('#dowwInfo>details')
+ if(about)about.ontoggle=()=>{if(!about.open)one('details',about).open=false}
  window.addEventListener('pagehide',()=>silence())
  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
  window.addEventListener('resize',refresh);refresh()
