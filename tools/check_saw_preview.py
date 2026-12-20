@@ -276,16 +276,18 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="store/#track{number}"', article)
             self.assertTrue((album / f"store/art/{number}.jpg").is_file())
         player = (album / "store/art/player.js").read_text()
-        self.assertIn("'../album.m4a?v=15'", player)
+        self.assertIn("'../album.m4a?v=19'", player)
         duration = 0
         for track in tracks:
             self.assertEqual(track["start"], duration)
             duration += track["duration"]
-        self.assertEqual(duration, 3202)
+        self.assertEqual(duration, 3212)
         self.assertEqual((album / "analysis.bin").stat().st_size, duration * 120)
-        self.assertIn('src="album.m4a?v=15"', (album / "index.html").read_text())
+        self.assertIn('src="album.m4a?v=19"', (album / "index.html").read_text())
         self.assertEqual(titles[5:7], ["Surfacing", "Tidal Semaphore"])
-        self.assertEqual(tracks[9]["duration"], 315)
+        self.assertEqual(tracks[9]["duration"], 325)
+        self.assertEqual([t["bpm"] for t in tracks[8:10]], [122, 122])
+        self.assertIn("12:21</span>", (album / "index.html").read_text())
         self.assertNotIn(".mp3", player)
         production = (ROOT / "saww/album-production/index.html").read_text()
         self.assertNotIn(".mp3", production)  # 20秒の試聴ファイルではなく、アルバムの音源で1曲を通して聴く

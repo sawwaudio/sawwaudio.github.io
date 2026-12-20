@@ -79,14 +79,14 @@
    "title": "Skipping the Current",
    "ja": "流れを跳び越えて",
    "start": 1796,
-   "duration": 315,
-   "bpm": 126
+   "duration": 325,
+   "bpm": 122
   },
   {
    "id": 2,
    "title": "Sandbars in Motion",
    "ja": "動く砂州",
-   "start": 2111,
+   "start": 2121,
    "duration": 216,
    "bpm": 100
   },
@@ -94,7 +94,7 @@
    "id": 10,
    "title": "Bells at Low Tide",
    "ja": "干潮の鐘",
-   "start": 2327,
+   "start": 2337,
    "duration": 243,
    "bpm": 64
   },
@@ -102,7 +102,7 @@
    "id": 22,
    "title": "Soft Fault Lines",
    "ja": "やわらかな断層線",
-   "start": 2570,
+   "start": 2580,
    "duration": 222,
    "bpm": 92
   },
@@ -110,7 +110,7 @@
    "id": 13,
    "title": "Headwaters",
    "ja": "源流",
-   "start": 2792,
+   "start": 2802,
    "duration": 200,
    "bpm": 100
   },
@@ -118,7 +118,7 @@
    "id": 7,
    "title": "Kashiwa Afterglow",
    "ja": "柏の残照",
-   "start": 2992,
+   "start": 3002,
    "duration": 210,
    "bpm": 76
   }
