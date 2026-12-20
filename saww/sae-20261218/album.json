@@ -43,20 +43,20 @@
    "bpm": 120
   },
   {
+   "id": 3,
+   "title": "Surfacing",
+   "ja": "浮上",
+   "start": 1054,
+   "duration": 104,
+   "bpm": 80
+  },
+  {
    "id": 28,
    "title": "Tidal Semaphore",
    "ja": "潮の手旗信号",
-   "start": 1054,
+   "start": 1158,
    "duration": 222,
    "bpm": 76
-  },
-  {
-   "id": 3,
-   "title": "Leeward",
-   "ja": "風下",
-   "start": 1276,
-   "duration": 104,
-   "bpm": 80
   },
   {
    "id": 19,
@@ -79,14 +79,14 @@
    "title": "Skipping the Current",
    "ja": "流れを跳び越えて",
    "start": 1796,
-   "duration": 195,
+   "duration": 315,
    "bpm": 126
   },
   {
    "id": 2,
    "title": "Sandbars in Motion",
    "ja": "動く砂州",
-   "start": 1991,
+   "start": 2111,
    "duration": 216,
    "bpm": 100
   },
@@ -94,7 +94,7 @@
    "id": 10,
    "title": "Bells at Low Tide",
    "ja": "干潮の鐘",
-   "start": 2207,
+   "start": 2327,
    "duration": 243,
    "bpm": 64
   },
@@ -102,7 +102,7 @@
    "id": 22,
    "title": "Soft Fault Lines",
    "ja": "やわらかな断層線",
-   "start": 2450,
+   "start": 2570,
    "duration": 222,
    "bpm": 92
   },
@@ -110,7 +110,7 @@
    "id": 13,
    "title": "Headwaters",
    "ja": "源流",
-   "start": 2672,
+   "start": 2792,
    "duration": 200,
    "bpm": 100
   },
@@ -118,7 +118,7 @@
    "id": 7,
    "title": "Kashiwa Afterglow",
    "ja": "柏の残照",
-   "start": 2872,
+   "start": 2992,
    "duration": 210,
    "bpm": 76
   }

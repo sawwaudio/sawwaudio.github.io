@@ -276,7 +276,16 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="store/#track{number}"', article)
             self.assertTrue((album / f"store/art/{number}.jpg").is_file())
         player = (album / "store/art/player.js").read_text()
-        self.assertIn("'../album.m4a'", player)
+        self.assertIn("'../album.m4a?v=15'", player)
+        duration = 0
+        for track in tracks:
+            self.assertEqual(track["start"], duration)
+            duration += track["duration"]
+        self.assertEqual(duration, 3202)
+        self.assertEqual((album / "analysis.bin").stat().st_size, duration * 120)
+        self.assertIn('src="album.m4a?v=15"', (album / "index.html").read_text())
+        self.assertEqual(titles[5:7], ["Surfacing", "Tidal Semaphore"])
+        self.assertEqual(tracks[9]["duration"], 315)
         self.assertNotIn(".mp3", player)
         production = (ROOT / "saww/album-production/index.html").read_text()
         self.assertNotIn(".mp3", production)  # 20秒の試聴ファイルではなく、アルバムの音源で1曲を通して聴く
@@ -430,10 +439,13 @@ class SawPreview(unittest.TestCase):
         album = music.split('id="album"', 1)[1].split('</section>', 1)[0]
         self.assertIn('href="/saww/sae-20261218/"', album)
         self.assertIn('src="/saww/sae-20261218/cover.jpg"', album)
-        film = re.search(r'href="(https://www\.youtube\.com/watch\?v=[a-zA-Z0-9_-]{11})"', album)
-        self.assertIsNotNone(film)
         player = (ROOT / 'saww/sae-20261218/index.html').read_text()
-        self.assertIn('id="youtube" href="' + film.group(1) + '"', player)
+        production = (ROOT / 'saww/album-production/index.html').read_text()
+        for section in (album, player, production):
+            self.assertIn('href="/saww/sae-20261218/?at=424">7:04から聴く</a>', section)
+            self.assertNotIn('TeaGaYKxN3E', section)
+            self.assertNotIn('dVQOOw-PfGU', section)
+        self.assertIn('id="highlight"', player)
         self.assertNotIn("音をつくる", music)
         self.assertNotIn("hero-cta", music.split('id="apps"')[0])
         self.assertEqual(pages["sawww"].count('src="/saw/assets/anomaly-press-print.jpg"'), 2)

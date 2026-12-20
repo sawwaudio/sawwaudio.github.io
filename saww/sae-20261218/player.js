@@ -6,7 +6,7 @@ const show=s=>{$('#msg').textContent=s};
 let data;
 const ready=Promise.resolve(window.filmReady).then(()=>typeof window.paintFilm==='function',()=>false);
 try{
-  const r=await fetch('album.json',{cache:'no-store'});
+  const r=await fetch('album.json?v=15',{cache:'no-store'});
   if(!r.ok) throw Error('Album unavailable');
   data=await r.json();
 
@@ -277,6 +277,9 @@ $('#toggle').onclick=toggle;
 $('#prev').onclick=()=>{if(current>0)go(starts[current-1])};
 $('#next').onclick=()=>{if(current<songs.length-1)go(starts[current+1])};
 $('#top').onclick=()=>{go(0);focusPlayer()};
+const currentSuite=$('#current-suite');
+currentSuite.hidden=false;
+currentSuite.onclick=()=>{go(starts[7]);focusPlayer()};
 $('#trilogy').onclick=()=>{go(starts[first]);focusPlayer()};
 for(const w of waves){
   w.range.onpointerdown=()=>{drag=true;wake()};
@@ -286,11 +289,10 @@ for(const w of waves){
   };
   w.range.onpointercancel=w.range.onpointerup=w.range.onlostpointercapture=()=>{drag=false;wake()};
 }
-const youtube=$('#youtube');
-const destination=youtube.getAttribute('href');
-youtube.addEventListener('click',()=>{
-  audio.pause();
-  if(destination.includes('watch?v='))youtube.href=destination+'&t='+Math.floor(at())+'s';
+$('#highlight').addEventListener('click',e=>{
+  e.preventDefault();
+  go(424);
+  focusPlayer();
 });
 seek.onpointerdown=()=>{drag=true;wake()};
 seek.oninput=()=>{cue(Number(seek.value));wake()};
@@ -345,7 +347,7 @@ if(q.get('full')==='1'){
 }
 resize();
 loaded=await ready;
-fetch('analysis.bin?v=8',{cache:'force-cache'}).then(r=>{
+fetch('analysis.bin?v=15',{cache:'force-cache'}).then(r=>{
   if(!r.ok)throw Error();
   return r.arrayBuffer();
 }).then(buffer=>{

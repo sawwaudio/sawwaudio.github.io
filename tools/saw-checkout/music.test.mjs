@@ -198,10 +198,10 @@ test("曲：1曲の購入は US$1、その曲の WAV と AIFF。音源がまだ�
   const {id, calls, buy, send, status, get} = sandbox(t, {amount: 100, item: "07"});
   await buy({id, release: "sae-20261218", item: "07"});
   assert.equal(calls[0].body.get("line_items[0][price_data][unit_amount]"), "100");
-  assert.match(calls[0].body.get("line_items[0][price_data][product_data][name]"), /07 Leeward/);
+  assert.match(calls[0].body.get("line_items[0][price_data][product_data][name]"), /07 Tidal Semaphore/);
   await send("checkout.session.completed", "paid");
   const {downloads} = await status();
-  assert.deepEqual(downloads.links.map(l => l.file), ["07 Leeward.wav", "07 Leeward.aiff"]);
+  assert.deepEqual(downloads.links.map(l => l.file), ["07 Tidal Semaphore.wav", "07 Tidal Semaphore.aiff"]);
   const wav = await get(downloads.links[0].url);
   assert.equal(wav.status, 200);
   assert.equal(wav.headers.get("content-type"), "audio/wav");
