@@ -75,6 +75,7 @@ function updateTrack(t){
     }
   }
 }
+let opening=true;
 let motion=!matchMedia("(prefers-reduced-motion: reduce)").matches,loaded=false;
 let current=-1, pending=null, last=-1, token=0, raf=0, timer=0, drag=false, failed=false;
 seek.max=total;
@@ -82,7 +83,7 @@ $('#total').textContent=clock(total);
 const at=()=>pending??audio.currentTime;
 function display(){
   const on=motion&&!failed;
-  $('#still').hidden=on&&loaded;
+  $('#still').hidden=on&&loaded&&!opening;
   $('#motion').setAttribute('aria-pressed',String(on));
   $('#motion').disabled=failed;
   $('#motion').textContent=failed?'音声のみ':on?'映像 ON':'映像 OFF';
@@ -115,6 +116,10 @@ function expose(i){
 }
 function draw(now){
   const t=Math.min(total,Math.max(0,now));
+  if(opening && (t>0 || !audio.paused)){
+    opening=false;
+    display();
+  }
   let i=songs.length-1;
   while(i>0&&t<starts[i])i--;
   expose(i);
@@ -310,7 +315,7 @@ audio.onpause=()=>{indicators();stage.classList.remove('playing');$('#toggle').s
 audio.onseeked=()=>draw(at());
 audio.onended=()=>{draw(total);wake()};
 audio.onwaiting=()=>{if(!audio.paused&&!audio.error)show('読み込み中…')};
-audio.onplaying=()=>{show('');loop()};
+audio.onplaying=()=>{show('');draw(at());loop()};
 audio.onerror=problem;
 window.addEventListener('resize',resize);
 window.addEventListener('pagehide',()=>audio.pause());
