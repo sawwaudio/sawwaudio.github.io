@@ -81,12 +81,27 @@ def page(ja):
     title = t('四つ打ちの低音楽器','A four-on-the-floor instrument')
     desc = t('キックの余韻と、次のベースが入る瞬間。6本の音を重ねたり抜いたりして、同じテンポのままグルーヴを変えます。','Let the kick ring out, then bring in the bass. Layer and mute six parts to change the groove while the tempo holds steady.')
     song = t('潮の目','Tidal Seam')
+    bpm, bars = 122, 80
+    seconds = 240 / bpm
+    duration_s = bars * seconds
+    def stamp(t):
+        return f'{int(t)//60}:{int(t)%60:02d}'
+    def cue(i, label):
+        at = seconds * (i - 1)
+        return f'<button data-jump="{at:.6f}"><time>{stamp(round(at))}</time>{label}</button>'
+    chapters = ''.join([
+        cue(9, t('音程が跳ぶ','Bass leaps')),
+        cue(33, t('引き潮','Ebb')),
+        cue(41, t('波が戻る','Return')),
+        cue(57, t('2本の応答','Bass duet')),
+    ])
+    master = asset('tidal-seam.flac')
     play = t('再生','Play')
     launch = t('DOWWを開く','Open DOWW')
     start = f'<a class="ignite" href="{app}">{launch} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M4 16 16 4M4 4H16V16" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>'
     lanes = ''
     for k,source in [('DOWW',t('キックとベース','Kick and bass')),('SAE',t('パーカッションと持続音','Percussion and sustained notes')),('SSA',t('旋律と和音','Melody and chords'))]:
-        lanes += f'''<button type="button" class="lane" aria-pressed="true" data-part="{k.lower()}-loop"><b>{k}</b><span>{source}</span><canvas aria-hidden="true"></canvas><i>ON</i></button>'''
+        lanes += f'''<button type="button" class="lane" aria-pressed="true" data-part="{k.lower()}-loop" data-src="{asset(k.lower()+'-loop.flac')}"><b>{k}</b><span>{source}</span><canvas aria-hidden="true"></canvas><i>ON</i></button>'''
     def cut(n,label,blurb):
         duration = 16 if n in ('low-extraction-ab', 'six-lines') else 8
         return f'''<div class="cut"><button class="round" aria-label="{label} · {play}" data-clip="{n}" data-seconds="{duration}"></button><div><h3>{label}</h3><p>{blurb}</p></div><canvas aria-hidden="true"></canvas><time>0:{duration:02}</time>
@@ -134,22 +149,23 @@ def page(ja):
 <figure class="knot"><canvas width="920" height="920" id="art" aria-label="{t('曲の低音、中音、高音で変わる立体の結び目','A torus knot driven by three frequency bands')}"></canvas>
 <figcaption><a href="#vision">AXIOM VISION</a>　/　TORUS KNOT</figcaption>
 <button id="motion" aria-label="{t('映像の動き','Visual motion')}" aria-pressed="true">MOTION</button></figure></div>
-<div class="transport">
+<div class="transport" id="tidal-seam">
 <button class="round" data-main aria-label="{play} · {song}"></button><div class="song"><b>{song}</b><small>DOWW × SAE × SSA</small></div>
-<div class="scrub"><canvas id="master" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="{t('再生位置','Track position')}" value="0" min="0" max="64" step="0.05"></div>
-<time id="clock">0:00 / 1:04</time>
-<a class="file" href="{base}tidal-seam.flac" download="saww - Tidal Seam.flac" aria-label="{t('潮の目をFLACで保存','Download Tidal Seam in FLAC')}">FLAC ↓</a>
-<audio id="maintrack" preload="none" src="{base}tidal-seam.flac"></audio></div>
-<div class="subline"><span>{t('小さな音量からお聴きください。','Start at a low volume.')}</span><span>120 BPM　 /　 G MINOR　 /　 32 BARS</span></div>
+<div class="scrub"><canvas id="master" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="{t('再生位置','Track position')}" value="0" min="0" max="{duration_s:.6f}" step="0.05"></div>
+<time id="clock">0:00 / {stamp(duration_s)}</time>
+<a class="file" href="{master}" download="saww - Tidal Seam.flac" aria-label="{t('潮の目をFLACで保存','Download Tidal Seam in FLAC')}">FLAC ↓</a>
+<audio id="maintrack" preload="none" src="{master}"></audio></div>
+<div class="tide-cues" role="group" aria-label="{t('潮の目の聴きどころ','Moments in Tidal Seam')}">{chapters}</div>
+<div class="subline"><span>{t('小さな音量からお聴きください。','Start at a low volume.')}</span><span>{bpm} BPM　 /　 G MINOR　 /　 {bars} BARS</span></div>
 <p id="err" role="status"></p>
 </div>
 <nav class="jump"><div class="wrap"><img src="{base}wordmark.svg" width="102" height="22" alt="DOWW"><a href="#listen">{t('曲','Track')}</a><a href="#harmonics">{t('倍音','Kick')}</a><a href="#mix">{t('ミックス','Mix')}</a><a href="#sounds">{t('試聴','Sounds')}</a><a href="#tour">{t('演奏','Play')}</a><a href="#faq">FAQ</a><a class="direct" href="{app}">{t('開く','Launch')} ↗</a></div></nav>
 {kick_section(t)}
-<section id="mix"><div class="wrap split"><div><b class="cap">01　/　{t("潮の目","TIDAL SEAM")}　　00:16 – 00:24</b>
+<section id="mix"><div class="wrap split"><div><b class="cap">01　/　{t("潮の目","TIDAL SEAM")}　　01:50 – 01:58</b>
 <h2>{t('3台を、聴き分ける。','Hear the three instruments.')}</h2>
-<p>{t('まずSAEとSSAをオフにして、キックの後に残る低音を聴きます。次にSAEで刻みを、SSAで旋律を戻してみてください。同じ4小節でも、拍の感じ方が変わります。','Mute SAE and SSA and listen to the low note that lingers after the kick. Bring back the rhythm in SAE, then the melody in SSA. Hear how the pulse shifts across the same four bars.')}</p>
-<div class="marks"><button data-jump="16">0:16　{t('キックの余韻','Kick decay')} ▶</button><button data-jump="32">0:32　{t('四つ打ち','Four on the floor')} ▶</button></div></div>
-<div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>{t('ループ再生','Play loop')}</span></button><span>04 BARS　/　120 BPM</span></div>{lanes}<small role="status" id="mixstatus">{t('各段をタップしてオン・オフ','Tap a row to turn a part on or off')}</small></div></div></section>
+<p>{t('「潮の目」の57〜60小節目。SAEとSSAをオフにすると、低い音にもう1本のベースが高く跳ねて答えます。SAEの細かな刻みと、SSAの上がっていく旋律を順に戻してみてください。','Loop bars 57–60 of Tidal Seam. Mute SAE and SSA to hear a second bass jump up in answer to the first. Bring back the fine pulse of SAE, then the rising melody in SSA.')}</p>
+<div class="marks"><button data-jump="{56 * seconds:.6f}">1:50　{t('曲の中で聴く','Hear it in the track')} ▶</button></div></div>
+<div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>{t('ループ再生','Play loop')}</span></button><span>04 BARS　/　{bpm} BPM</span></div>{lanes}<small role="status" id="mixstatus">{t('各段をタップしてオン・オフ','Tap a row to turn a part on or off')}</small></div></div></section>
 <section id="sounds"><div class="wrap">
 <div id="six"><div class="filmgrid">
 <div class="filmintro"><b class="cap">02　/　SCENE C　　 120 BPM</b>

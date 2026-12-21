@@ -9,6 +9,7 @@
   if(one('span',b))one('span',b).textContent=label}
  let visible=true,animate=!matchMedia('(prefers-reduced-motion:reduce)').matches
  let ctx,buffers,started=0,looping=false,nodes=[],generation=0,frame=0,last=-1000
+ const chapters=all('.tide-cues [data-jump]')
  const loop=one('#loopplay'),status=one('#mixstatus'),lanes=all('.lane')
  const cuts=all('.cut').map(el=>({el,a:one('audio',el),btn:one('button',el),canvas:one('canvas',el)}))
  const media=[main,...cuts.map(c=>c.a)]
@@ -109,8 +110,17 @@
  }
  function update(){
   const t=main.currentTime
-  seek.value=t;one('#clock').textContent=time(t)+' / 1:04'
-  wave(one('#master'),'tidal-seam',t/64)
+  const duration=Number.isFinite(main.duration)&&main.duration>0?main.duration:+seek.max
+  seek.value=t;one('#clock').textContent=time(t)+' / '+time(duration)
+  wave(one('#master'),'tidal-seam',Math.min(1,t/duration))
+  for(const [i,b] of chapters.entries()){
+   const next=chapters[i+1]
+   const active=t>=+b.dataset.jump&&t<(next?+next.dataset.jump:duration)
+   if(active!==b.hasAttribute('aria-current')){
+    if(active)b.setAttribute('aria-current','time')
+    else b.removeAttribute('aria-current')
+   }
+  }
   if(visible&&animate&&!main.paused)drawKnot(t)
   indicate()
   showStep()
@@ -119,7 +129,8 @@
    wave(c.canvas,c.btn.dataset.clip,c.a.currentTime/duration)
    one('time',c.el).textContent=time(Math.max(0,Math.ceil(duration-c.a.currentTime)))
   }
-  const pos=looping&&nodes.length?Math.max(0,ctx.currentTime-started)%8/8:1
+  const period=buffers?.[0]?.duration
+  const pos=looping&&nodes.length&&period?Math.max(0,ctx.currentTime-started)%period/period:1
   for(const l of lanes)wave(one('canvas',l),l.dataset.part,pos,getComputedStyle(l).getPropertyValue('--signal').trim(),l.getAttribute('aria-pressed')!=='true')
  }
  function tick(now){
@@ -193,7 +204,10 @@
   a.addEventListener('ended',()=>{a.currentTime=0;sync()})
  }
  for(const b of all('[data-main]'))b.onclick=()=>play(main)
- for(const b of all('[data-jump]'))b.onclick=()=>{play(main,+b.dataset.jump);one('#listen').scrollIntoView()}
+ for(const b of all('[data-jump]'))b.onclick=()=>{
+  play(main,+b.dataset.jump)
+  if(!chapters.includes(b))one('#tidal-seam').scrollIntoView({block:'center'})
+ }
  for(const c of cuts)c.btn.onclick=()=>play(c.a)
  for(const b of cues)b.onclick=()=>play(comparison,+b.dataset.cue)
  for(const b of steps)b.onclick=()=>play(six,+b.dataset.six)
@@ -217,7 +231,7 @@
   try{
    await context().resume()
    if(!buffers)buffers=await Promise.all(lanes.map(async l=>{
-    const r=await fetch('/assets/apps/doww/'+l.dataset.part+'.flac')
+    const r=await fetch(l.dataset.src)
     if(!r.ok)throw Error('unavailable')
     return ctx.decodeAudioData(await r.arrayBuffer())
    }))
@@ -225,7 +239,7 @@
    started=ctx.currentTime+.055
    for(const [i,buf] of buffers.entries()){
     const src=ctx.createBufferSource(),amp=ctx.createGain()
-    src.buffer=buf;src.loop=true;src.loopEnd=8
+    src.buffer=buf;src.loop=true;src.loopEnd=buf.duration
     amp.gain.value=lanes[i].getAttribute('aria-pressed')==='true'?1:0
     src.connect(amp).connect(ctx.destination);src.start(started)
     nodes.push({src,amp})

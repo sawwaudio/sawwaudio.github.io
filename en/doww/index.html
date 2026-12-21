@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/doww/app/icon-180.png"><meta name="description" content="Let the kick ring out, then bring in the bass. Layer and mute six parts to change the groove while the tempo holds steady.">
 <link rel="canonical" href="https://sawwaudio.github.io/en/doww/"><link rel="alternate" hreflang="ja" href="https://sawwaudio.github.io/doww/"><link rel="alternate" hreflang="en" href="https://sawwaudio.github.io/en/doww/">
 <meta property="og:title" content="DOWW — A four-on-the-floor instrument"><meta property="og:image" content="https://sawwaudio.github.io/assets/apps/doww/share.png"><meta property="og:description" content="Let the kick ring out, then bring in the bass. Layer and mute six parts to change the groove while the tempo holds steady."><meta property="og:url" content="https://sawwaudio.github.io/en/doww/"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/assets/apps/doww/favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="/assets/apps/doww/doww.css?v=33a31dcf0f83">
-<script defer src="/assets/apps/doww/vision.js?v=0072be41aab5"></script><script defer src="/assets/apps/doww/signal.js?v=26672afd3702"></script><script defer src="/assets/apps/doww/kick.js?v=b9c1d5e437da"></script><script defer src="/assets/apps/doww/player.js?v=20d1166b1ea7"></script>
+<link rel="icon" href="/assets/apps/doww/favicon.svg"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/senses.css"><link rel="stylesheet" href="/assets/apps/doww/doww.css?v=15abc4c7b9ba">
+<script defer src="/assets/apps/doww/vision.js?v=0072be41aab5"></script><script defer src="/assets/apps/doww/signal.js?v=e96972d6cc77"></script><script defer src="/assets/apps/doww/kick.js?v=b9c1d5e437da"></script><script defer src="/assets/apps/doww/player.js?v=16286d940092"></script>
 </head><body><a class="skip" href="#listen">Listen</a><nav class="senses" id="senses" aria-label="Explore by sense"><div><a href="/saw/"><b>saw</b><span>Scent</span></a><a href="/saww/" aria-current="true"><b>saww</b><span>Sound</span></a><a href="/sawww/"><b>sawww</b><span>Sight</span></a><a href="/saw/food/"><b>伊寿</b><span>Taste</span></a><a href="/sou/"><b>颯</b><span>Touch</span></a><a href="/yu/"><b>遊</b><span>Sixth sense</span></a></div></nav><nav class="appbar" id="appbar" aria-label="saw sites"><div class="wrap"><span class="appbar-k">saw sites</span><a href="/en/"><b>SAE</b><span>Nature as an instrument</span></a><a href="https://sawwaudio.github.io/sound-archeology/en/home.html?utm_source=sae_site&amp;utm_medium=referral&amp;utm_campaign=family"><b>SSA</b><span>Masterpieces on real instruments</span></a><a href="/en/doww/" aria-current=page><b>DOWW</b><span>Four-on-the-floor instrument</span></a><a href="/en/daww/"><b>DAWW</b><span>Turn your material into a track</span></a><a href="/saww/#mixes"><b>DJ</b><span>DJ Mix</span></a><a class="locale" href="/doww/" hreflang="ja"><b>日本語</b></a></div></nav><script>(function(){var w=document.querySelector("#appbar .wrap"),a=w&&w.querySelector("[aria-current]");if(a&&a.offsetLeft+a.offsetWidth>w.clientWidth)w.scrollLeft=a.offsetLeft-16})()</script>
 <main>
 <div class="wrap" id="listen">
@@ -24,13 +24,14 @@
 <figure class="knot"><canvas width="920" height="920" id="art" aria-label="A torus knot driven by three frequency bands"></canvas>
 <figcaption><a href="#vision">AXIOM VISION</a>　/　TORUS KNOT</figcaption>
 <button id="motion" aria-label="Visual motion" aria-pressed="true">MOTION</button></figure></div>
-<div class="transport">
+<div class="transport" id="tidal-seam">
 <button class="round" data-main aria-label="Play · Tidal Seam"></button><div class="song"><b>Tidal Seam</b><small>DOWW × SAE × SSA</small></div>
-<div class="scrub"><canvas id="master" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Track position" value="0" min="0" max="64" step="0.05"></div>
-<time id="clock">0:00 / 1:04</time>
-<a class="file" href="/assets/apps/doww/tidal-seam.flac" download="saww - Tidal Seam.flac" aria-label="Download Tidal Seam in FLAC">FLAC ↓</a>
-<audio id="maintrack" preload="none" src="/assets/apps/doww/tidal-seam.flac"></audio></div>
-<div class="subline"><span>Start at a low volume.</span><span>120 BPM　 /　 G MINOR　 /　 32 BARS</span></div>
+<div class="scrub"><canvas id="master" aria-hidden="true"></canvas><input type="range" id="seek" aria-label="Track position" value="0" min="0" max="157.377049" step="0.05"></div>
+<time id="clock">0:00 / 2:37</time>
+<a class="file" href="/assets/apps/doww/tidal-seam.flac?v=0450a4baf39f" download="saww - Tidal Seam.flac" aria-label="Download Tidal Seam in FLAC">FLAC ↓</a>
+<audio id="maintrack" preload="none" src="/assets/apps/doww/tidal-seam.flac?v=0450a4baf39f"></audio></div>
+<div class="tide-cues" role="group" aria-label="Moments in Tidal Seam"><button data-jump="15.737705"><time>0:16</time>Bass leaps</button><button data-jump="62.950820"><time>1:03</time>Ebb</button><button data-jump="78.688525"><time>1:19</time>Return</button><button data-jump="110.163934"><time>1:50</time>Bass duet</button></div>
+<div class="subline"><span>Start at a low volume.</span><span>122 BPM　 /　 G MINOR　 /　 80 BARS</span></div>
 <p id="err" role="status"></p>
 </div>
 <nav class="jump"><div class="wrap"><img src="/assets/apps/doww/wordmark.svg" width="102" height="22" alt="DOWW"><a href="#listen">Track</a><a href="#harmonics">Kick</a><a href="#mix">Mix</a><a href="#sounds">Sounds</a><a href="#tour">Play</a><a href="#faq">FAQ</a><a class="direct" href="/doww/app/">Launch ↗</a></div></nav>
@@ -58,11 +59,11 @@
 <a class="ignite" href="/doww/app/#harmonics">Shape harmonics in DOWW ↗</a>
 <a class="out" download href="/assets/apps/doww/kick-ab.flac?v=5ee7a49a6dc3">Save comparison　FLAC · 0:30 ↓</a></div>
 </div></section>
-<section id="mix"><div class="wrap split"><div><b class="cap">01　/　TIDAL SEAM　　00:16 – 00:24</b>
+<section id="mix"><div class="wrap split"><div><b class="cap">01　/　TIDAL SEAM　　01:50 – 01:58</b>
 <h2>Hear the three instruments.</h2>
-<p>Mute SAE and SSA and listen to the low note that lingers after the kick. Bring back the rhythm in SAE, then the melody in SSA. Hear how the pulse shifts across the same four bars.</p>
-<div class="marks"><button data-jump="16">0:16　Kick decay ▶</button><button data-jump="32">0:32　Four on the floor ▶</button></div></div>
-<div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>Play loop</span></button><span>04 BARS　/　120 BPM</span></div><button type="button" class="lane" aria-pressed="true" data-part="doww-loop"><b>DOWW</b><span>Kick and bass</span><canvas aria-hidden="true"></canvas><i>ON</i></button><button type="button" class="lane" aria-pressed="true" data-part="sae-loop"><b>SAE</b><span>Percussion and sustained notes</span><canvas aria-hidden="true"></canvas><i>ON</i></button><button type="button" class="lane" aria-pressed="true" data-part="ssa-loop"><b>SSA</b><span>Melody and chords</span><canvas aria-hidden="true"></canvas><i>ON</i></button><small role="status" id="mixstatus">Tap a row to turn a part on or off</small></div></div></section>
+<p>Loop bars 57–60 of Tidal Seam. Mute SAE and SSA to hear a second bass jump up in answer to the first. Bring back the fine pulse of SAE, then the rising melody in SSA.</p>
+<div class="marks"><button data-jump="110.163934">1:50　Hear it in the track ▶</button></div></div>
+<div class="board"><div class="boardhead"><button id="loopplay"><i class="mark"></i><span>Play loop</span></button><span>04 BARS　/　122 BPM</span></div><button type="button" class="lane" aria-pressed="true" data-part="doww-loop" data-src="/assets/apps/doww/doww-loop.flac?v=48013b245f65"><b>DOWW</b><span>Kick and bass</span><canvas aria-hidden="true"></canvas><i>ON</i></button><button type="button" class="lane" aria-pressed="true" data-part="sae-loop" data-src="/assets/apps/doww/sae-loop.flac?v=680a65016194"><b>SAE</b><span>Percussion and sustained notes</span><canvas aria-hidden="true"></canvas><i>ON</i></button><button type="button" class="lane" aria-pressed="true" data-part="ssa-loop" data-src="/assets/apps/doww/ssa-loop.flac?v=24bf80b5c79f"><b>SSA</b><span>Melody and chords</span><canvas aria-hidden="true"></canvas><i>ON</i></button><small role="status" id="mixstatus">Tap a row to turn a part on or off</small></div></div></section>
 <section id="sounds"><div class="wrap">
 <div id="six"><div class="filmgrid">
 <div class="filmintro"><b class="cap">02　/　SCENE C　　 120 BPM</b>
