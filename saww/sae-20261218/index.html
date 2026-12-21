@@ -14,9 +14,15 @@
 <meta property="og:title" content="SAE 2026.12.18 — saww audio ecosystem">
 <meta property="og:type" content="music.album">
 <meta property="og:url" content="https://sawwaudio.github.io/saww/sae-20261218/">
-<meta property="og:image" content="https://sawwaudio.github.io/saww/sae-20261218/youtube.jpg">
+<meta property="og:image" content="https://sawwaudio.github.io/saww/sae-20261218/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="山の稜線に日が昇る、saww audio ecosystem『SAE 2026.12.18』のジャケット">
 <meta property="og:description" content="森の葉音から柏の虫の声まで。全15曲をつなぐ映像アルバム。">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sawwaudio.github.io/saww/sae-20261218/share.jpg">
+<meta name="twitter:image:alt" content="山の稜線に日が昇る、saww audio ecosystem『SAE 2026.12.18』のジャケット">
 <meta name="theme-color" content="#070b0c">
 <title>SAE 2026.12.18 — saww audio ecosystem</title>
 <style>
@@ -144,7 +150,8 @@ html:has(body.theatre),body.theatre{overflow:hidden;overscroll-behavior:none;bac
 .theatre.quiet .inner,.theatre.quiet #turn{opacity:0;pointer-events:none}
 .theatre.quiet #screen{cursor:none}
 @media(prefers-reduced-motion:reduce){.theatre .inner,.theatre #turn{transition:none}}
-#still{position:absolute;height:100%;width:100%;object-fit:contain;cursor:pointer}
+/* The landscape extends beyond the central 16:9 composition on wide screens. */
+#still{position:absolute;width:100%;height:auto;aspect-ratio:16/9;max-height:100%;object-fit:cover;cursor:pointer}
 #badge{position:absolute;pointer-events:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#070b0c99;border:1px solid #fff9;backdrop-filter:blur(8px)}
 #badge svg{width:26px;height:26px;fill:var(--ink)}
 .playing #badge,#flash:not(:empty)~#badge{display:none}
@@ -177,7 +184,7 @@ aside p a{text-decoration:underline;text-underline-offset:3px}
 <div id="view">
 <div id="frame">
 <canvas id="screen" width="1280" height="720" role="img" aria-label="SAE 2026.12.18 の映像"></canvas>
-<img id="still" hidden src="cover.jpg" alt="">
+<img id="still" src="stage.webp" fetchpriority="high" alt="">
 <div id="flash" role="status">映像を読み込んでいます…</div>
 <span id="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3L22 12L6 21Z"/></svg></span>
 </div>
@@ -233,6 +240,6 @@ aside p a{text-decoration:underline;text-underline-offset:3px}
 <script src="passage.js?v=20"></script>
 <script src="surfacing.js?v=20"></script>
 <script src="film.js?v=20"></script>
-<script src="player.js?v=20"></script>
+<script src="player.js?v=21"></script>
 <!-- sae-foot --><div class="sae-foot" role="contentinfo"><div class="sae-foot-in"><p class="sae-foot-name"><a href="/saww/">saww</a><small>聴覚</small></p><p>選曲・即興演奏・音響生成。自然の音やリズム、音の質感と構造を手がかりに制作する。</p><ul class="sae-foot-links"><li><a href="/saww/#saww-audio-ecosystem">SAE</a></li><li><a href="/saww/#sound-archeology">SSA</a></li><li><a href="/saww/#doww">DOWW</a></li><li><a href="/saww/#daww">DAWW</a></li><li><a href="/saww/#mixes">DJ Mix</a></li><li><a href="/saww/#schedule">出店・DJ予定</a></li></ul><div class="sae-foot-senses" role="navigation" aria-label="感覚から選ぶ"><a href="/saw/"><b>saw</b>嗅覚</a><a href="/saww/" aria-current="true"><b>saww</b>聴覚</a><a href="/sawww/"><b>sawww</b>視覚</a><a href="/saw/food/"><b>伊寿</b>味覚</a><a href="/sou/"><b>颯</b>触覚</a><a href="/yu/"><b>遊</b>第六感</a></div></div></div><!-- /sae-foot --></body>
 </html>
