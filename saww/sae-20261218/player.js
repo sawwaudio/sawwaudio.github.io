@@ -352,7 +352,7 @@ if(q.get('full')==='1'){
 }
 resize();
 loaded=await ready;
-fetch('analysis.bin?v=432',{cache:'force-cache'}).then(r=>{
+fetch('analysis.bin?v=432-47',{cache:'force-cache'}).then(r=>{
   if(!r.ok)throw Error();
   return r.arrayBuffer();
 }).then(buffer=>{
