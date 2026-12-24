@@ -332,36 +332,6 @@ function engine(W){
   pop()
  }
 }
-function drum(y,k,angle,macro){
- at(800,y,angle,k);
- const H=(macro?389:222)*(1-.022*h);
- const brass=grad(-577,0,556,0,'#591b0b','#ac310b','#f26e10','#c4330c','#4c160d');
- ellipse('#602111',0,308,568,H);
- box(brass,-566,24,1132,286);
- for(let i=-11;i<=11;i++){
-   const s=i/12*1.57, x=564*sin(s),Y=H*cos(s),w=41*cos(s);
-   line2(x,Y,300,w)
- }
- function line2(x,Y,D,w){
-   L('#612505',2.2,x,Y,x,D+Y);
-   P(black,x,Y+36,x+w,Y+163,x,Y+259,x+2,Y+204,x+w*.71,Y+157);
-   L(pearl,3,x,Y+44,x+w,Y+153,x,Y+279)
- }
- ellipse(black,0,0,571,H+22);
- ellipse(grad(0,-H,0,H,'#a15c28','#efd295',pearl),0,0,555,H);
- for(let j=0;j<5;j++){
-   const v=wrap(b*.5+j*.2,1);c.globalAlpha=1-v;
-   c.beginPath();c.ellipse(0,0,541*v,H*v,0,0,2*PI);S('#b25317',6*(1-v)+.8)
- }
- c.globalAlpha=1;
- for(let d of [1,-1]){
-  const q=wrap(b*.5+(d===1?.5:0),1),x=d*113,y=-H*(.47+sin(q*PI)*1.3);
-  L('#61230099',39,x+9,y+26,d*588,-721);
-  L(black,31,x,y,d*588,-738);L(bronze,8,x-4,y,d*588-4,-738);
-  L(oil,41,x,y,x+(d*588-x)*.14,y+(-738-y)*.14)
- }
- pop()
-}
 function doors(v) {
  let gap=52+552*ease(.5-.5*cos(b*PI/4))+57*l;
  at(800,455,.04*sin(t));
@@ -396,9 +366,9 @@ function transit(){
  case 2:engine(true);break;
  case 3:cabin(PI*a,true);break;
  case 4:engine(false);doors(false);break;
- case 5:drum(526-193*a,1.02+.36*a,-.13+.16*u,false);break;
+ case 5:window.saeWater(c,'gate',t-70.82,l,m,k);break;
  case 6:engine(false);break;
- case 7:drum(445,2.28,-.69+u*.4,true);break;
+ case 7:window.saeWater(c,'gate',t-102.3+8,l,m,k);break;
  case 8:
   for(let j=0;j<12;j++){
     const x=wrap(j*237+t*142,2844)-480;
@@ -416,8 +386,7 @@ function transit(){
    for(let j=0;j<11;j++)box(lime,x,991*v-911+23*j,187,4)
   }pop();break;
  case 12:
-  at(800,450,PI*t*.04,.92+u*.35);
-  c.translate(-800,-450);drum(393,1.31,0,true);pop();break;
+  window.saeWater(c,'gate',t-177.05+20,l,m,k);break;
  default:
   cabin(.16-.16*a,false);doors(false);
   let e=ease(3*u-2);box(black,0,0,808*e,900);box(black,1600-808*e,0,808*e,900)

@@ -119,22 +119,9 @@ function field(){
  }
  pop()
 }
-function mallets(){
- bg('#062640',N,'#04142b');
- const chrome=grad(-62,0,62,0,'#084965',AQUA,'#a2fdf6',V,J);
- at(36,-67,mix(-.62,-.02,q),1+.56*s(q*PI));
- for(let i=-7;i<=7;i++){
-  let j=(i+8)%4,z=frac((r-when[j])/3),bounce=Math.exp(-8*z),x=i*139,y=notes[j]*-34+181;
-  at(x,y+23*bounce,.055*s(t+i));
-  rect(-60,-652,120,639,chrome);
-  rect(-43,-308-71*s(i),3,276,P);
-  shape(MAG,-60,-14,60,-14,38,4,-51,4);
-  rect(-1,106-103*bounce,3,700,G);
-  gem(0,97-100*bounce,42,62,P);gem(-8,84-100*bounce,22,33,AQUA);
-  if(z<.21)flash(0,0,bounce*156,WH);
-  pop()
- }
- pop()
+function underside(){
+ c.translate(-800,-450);
+ window.saeWater(c,'below',r,L,M,m)
 }
 function refraction(){
  bg(N);
@@ -467,19 +454,9 @@ function bamboo(){
  bg('#020f17','#0a2426','#030d15');
  c.translate(-800,-450);window.saeSilk(c,t,L,M,m,false)
 }
-function strings(){
- bg(BE);
- at(0,0,.49-.7*q);
- for(let j=0;j<3;j++){
-  path();
-  for(let i=0;i<27;i++){
-   let x=(i-13)*63,v=k(i*.13+r*1.7),bend=(156+136*h)*v;
-   c.moveTo(x+122*(j-1),-972);
-   c.bezierCurveTo(x-bend*j,-126,x+bend*(2+j),125,x+42*k(i),987)
-  }
-  ink(['#05c689',KA,SUN][j],j===1?12:4)
- }
- pop();quartet(0,0,3,KA)
+function currents(){
+ c.translate(-800,-450);
+ window.saeWater(c,'silk',r,L,M,m)
 }
 function kanji(){
  bg(AC);
@@ -611,9 +588,9 @@ function breakwater(){
  quartet(-335+q*623,-206,1.7,P)
 }
 const story={
- 9:[[16,field],[32,mallets],[48,refraction],[64,rake],[80,scatter],[96,flood],[116,collide],[132,pane],[152,suspension],[172,waterfall],[188,breakwater],[208,shutter]],
+ 9:[[16,field],[32,underside],[48,refraction],[64,rake],[80,scatter],[96,flood],[116,collide],[132,pane],[152,suspension],[172,waterfall],[188,breakwater],[208,shutter]],
  16:[[16,esc],[32,dive],[48,organ],[64,ribs],[80,trench],[112,hold],[116,impact],[120,gate],[136,spiral],[156,fold],[172,lattice],[192,lace]],
- 20:[[16,runoff],[32,bamboo],[52,strings],[72,kanji],[88,needles],[108,scroll],[124,whirl],[144,cuts],[160,velocity],[188,ground],[200,reprise],[220,coda]]
+ 20:[[16,runoff],[32,bamboo],[52,currents],[72,kanji],[88,needles],[108,scroll],[124,whirl],[144,cuts],[160,velocity],[188,ground],[200,reprise],[220,coda]]
 };
 window.immersion=(ctx,F)=>{
  c=ctx;Song=+F.id;t=F.t;Bt=t*2;

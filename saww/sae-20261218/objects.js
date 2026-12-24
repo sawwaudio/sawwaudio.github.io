@@ -55,15 +55,10 @@
        bead(c,-125,127,57+i*9,[jade,gold,clay][i]);stroke(c,96,0,96,74,thread);hoop(c,96,116,92,92,thread,6);
        bead(c,96,116,29+h*5,lead);c.restore()
      }
-   }else if(j===1){ // Extreme closeup of the bow
-     c.rotate(-.46+.12*p);
-     for(let i=-8;i<=8;i++){
-       const x=119*i,q=frac(a-i/4),bend=38*S(26*q)*exp(-5*q)*(1+h),n=i%3===0;
-       spring(c,x-160,-910,x+160,910,bend*2,'#8cb5a4',1.5);
-       const qy=390-750*jump(q);
-       c.beginPath();c.moveTo(x-164,-910);c.lineTo(x+.18*qy+bend,qy);c.lineTo(x+155,910);line(c,thread,n?5:1);
-       if(n)bead(c,x+.18*qy+bend,qy,107,[gold,clay,jade,ivory,clay][i/3+2])
-     }
+   }else if(j===1){
+     c.save();c.translate(-800,-450);
+     window.saeWater(c,'skip',t-40*60/122,l,m,r);
+     c.restore();
    }else if(j===2){ // Epicyclic cradle seen edge-on
      c.rotate(-.33+.32*S(p*3));c.translate(-100*p,30);
      for(let i=0;i<7;i++){

@@ -83,15 +83,7 @@ function woodcut(){
    P(i%2?W:N,x,922,x,634+off-110*z,x+77,579+off-100*z,x+124,655+off-86*z,x+124,920);
    for(let k=0;k<4;k++){let Y=431+off+49*sin(v*5+k+i);P(k%2?V:B,x+k*24,Y+12,x+38+k*16,Y-74*plk,x+26+k*19,Y+42)}
   }break}
- case 6:{// rolling punch tape, exactly the notes played
-  push(715,450,-.16+.32*w);
-  box(-1160,-330,2320,660,S);
-  for(let i=0;i<5;i++)bar(-1160,-260+130*i,1160,-260+130*i,2,W);
-  for(let i=0;i<scored.length;i+=3){let x=(scored[i]*.001-t)*206,y=scored[i+1]*130-260;
-   if(abs(x)>1110)continue;box(x,y-28,38+scored[i+2]%5*7,56,abs(x)<48?L:D)
-  }
-  for(let i=0;i<36;i++){let x=i*60-1080-mod(206*t,60);box(x,-317,13,12,N);box(x,304,13,12,N)}
-  box(-6,-560,12,1120,Q);pop();break}
+ case 6:window.saeWater(c,'grain',v,thud,plk,mal);break;
  case 7:{// clarinet interruption. bent veneer
   for(let i=0;i<9;i++){
    let x=-160+172*i,y=427+i*34;

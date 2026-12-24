@@ -112,51 +112,6 @@ function rain(){
  drag(1369,86,608,21,1.134,84,'#061b29ce',11);
  seal(182,680)
 }
-function pluck(){
- // The four strings are magnified into four groups of fibres; the bridge
- // stays fixed while the two sets of standing waves slip past one another.
- const angle=.368-.211*p;
- const x=805-219*p;
- bloom(140,619,560,372,-.58,'#733c28');
- bloom(1575,174,434,317,-.32,'#815f32');
- drag(-11,944,1066,340,-1.21,-224,'#46251e64',17);
- drag(1450,-136,1045,143,2.13,218,'#25343242',9);
- at(x,430,angle);
- for(let side of [-1,1]){
-   at(side*544,-side*17,side===1?PI:0);
-   c.beginPath();c.moveTo(-16,-311);c.bezierCurveTo(171,-369,112,-157,62,-188);
-   c.bezierCurveTo(-54,-249,123,-332,25,-301);
-   c.bezierCurveTo(-120,-249,146,311,-28,326);
-   c.bezierCurveTo(-198,332,-138,159,-66,199);
-   c.bezierCurveTo(43,274,-146,251,-50,295);
-   c.bezierCurveTo(86,310,-229,-242,-16,-311);
-   paper(ink);
-   drag(-32,-106,372,8,1.33,-26,'#38473bbe',19);
-   bar(-74,13,55,-27,ink,6);
-   back()
- }
- for(let j=0;j<4;j++){
-   let xx=(j-1.5)*214,phase=j*1.53;
-   let bend=53*S(t*.62+phase),bow=51*C(t*.71-phase*.8);
-   for(let v=0;v<2;v++){
-    let sign=v?1:-1;
-    let shift=54*S(.593*t+1.06*j)+sign*41*C(t*.46+phase*.73);
-    let p1=14*S(.58*t+phase)+sign*3.6*S(.83*t)+3*S(tau*(b/3+j*.25));
-    c.beginPath();
-    for(let i=-8;i<=8;i++){
-     const z=xx+i*(v?11.15:11.9);
-     c.moveTo(z,-796);
-     c.bezierCurveTo(z+p1-7*i,-461,z+shift+i*3,-268,z+bend,0);
-     c.bezierCurveTo(z+bend*.78+bow*.28,204,z-shift-i*2,404,z,743);
-    }
-    pen(v?'#1e2435ec':j===2?'#874328e0':'#142627d9',v?4.64:4.5)
-   }
- }
- const loc=266+37*S(.41*t);
- drag(-564,loc,1085,81,.006,-95,'#101e27ce',42);
- for(let j=0;j<4;j++)bar(-330+214*j,loc-55,-323+214*j,loc+1,cream,4);
- back()
-}
 window.weave=(ctx,F)=>{
  const item=windows[F.id];if(!item)return;
  const [lo,hi]=item[0];if(F.t<lo||F.t>=hi)return;
@@ -165,7 +120,7 @@ window.weave=(ctx,F)=>{
  c=ctx;c.save();
  c.globalAlpha*=alpha;
  c.fillStyle=ramp(0,0,0,905,cream,'#eee9d9',F.id===19?'#c7d4d8':'#f4ebd6');c.fillRect(0,0,1600,900);
- if(+F.id===28)flags();else if(+F.id===19)rain();else pluck();
+ if(+F.id===28)flags();else if(+F.id===19)rain();else window.saeWater(c,'wake',t-lo,F.low,F.mid,F.high);
  c.restore()
 };
 })();
