@@ -108,32 +108,6 @@ function register(p,phase){
  done()
 }
 function skewWidth(p){return [1.84,1.64,1.92,1.81,1.89,2.07,2.08][p]}
-function shoot(x,y,dir,z,col,n,phi){
- at(x,y,dir+.044*S(t+.62*phi),z);
- for(let i=0;i<n;i++){
-  c.rotate(.055*S(.84*t+phi+i*.4));
-  let size=1-i/(n*1.36);
-  c.fillStyle=stain(-16*size,0,16*size,0,K,col,'#94957b',D);
-  c.fillRect(-15*size,-166,30*size,165);
-  flick(-21*size,-166,24*size,-169,4,12*size,K,false);
-  if(i>0){
-   let d=(i%2?1:-1);
-   at(0,-165,.09*S(t+phi+i),d*size,size);
-   draw('M0 0Q133-65 225 10',null,K,6);
-   draw('M0 0Q133-65 225 10',null,col,3);
-   for(let j=0;j<8;j++){
-    at(62+j*21,-20+10*C(j*.8),.22+.38*S(j*3.27+t+phi)+j*.09,1,j%2?-1:1);
-    let clr=j%4?col:V;
-    draw('M0 0Q68 13 117 123Q49 96 0 0',clr);
-    draw('M0 0Q66 63 117 123',null,j%3?K:D,1.6);
-    done()
-   }
-   done()
-  }
-  c.translate(0,-166)
- }
- done()
-}
 // One plate, two registrations. Each contour runs from the bill, round
 // the flight feathers and forked tail, and back over the crown. Inside the
 // cut the same lines close about the eye, outside they open out into waves.
@@ -329,7 +303,7 @@ window.ricefield=(ctx,F)=>{
  }else if(i===1){
   murmuration(false);surface(.81)
  }else if(i===2){
-  for(let j=0;j<4;j++)shoot(56+j*544,1090,.17*S(3*j+t*.5),1.48+.25*j,j%2?D:K,5,j)
+  window.saeSilk(c,t,low,mid,hi,true)
  }else{
 
   murmuration(true);surface(.84)
