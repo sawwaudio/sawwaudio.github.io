@@ -8,7 +8,7 @@ const NAMES = {"yadom-13": "YADOM PREMIUM 13 SLEEP", "yadom-14": "YADOM PREMIUM 
 const SHIPPING = 500;
 const TAX_INCLUDED = true;
 // saww の曲（saww/<release>/album.json の sale から生成）。金額は最小単位。
-const MUSIC = {"sae-20261218": {"title": "SAE 2026.12.18", "artist": "saww audio ecosystem", "enabled": false, "currency": "usd", "album": 1000, "track": 100, "formats": ["wav", "aiff"], "page": "/saww/sae-20261218/store/", "tracks": [["01", "Hollow Wood Parade"], ["02", "Echoes Under Stone"], ["03", "Submerged Steps Ⅰ"], ["04", "Submerged Steps Ⅱ"], ["05", "Submerged Steps Ⅲ"], ["06", "Surfacing"], ["07", "Tidal Semaphore"], ["08", "Negative Depth"], ["09", "A Door in the Current"], ["10", "Skipping the Current"], ["11", "Sandbars in Motion"], ["12", "Bells at Low Tide"], ["13", "Soft Fault Lines"], ["14", "Headwaters"], ["15", "Kashiwa Afterglow"]]}};
+const MUSIC = {"sae-20261218": {"title": "SAE 2026.12.18", "artist": "saww audio ecosystem", "enabled": true, "currency": "usd", "album": 1000, "track": 100, "formats": ["wav", "aiff"], "page": "/saww/sae-20261218/store/", "tracks": [["01", "Hollow Wood Parade"], ["02", "Echoes Under Stone"], ["03", "Submerged Steps Ⅰ"], ["04", "Submerged Steps Ⅱ"], ["05", "Submerged Steps Ⅲ"], ["06", "Surfacing"], ["07", "Tidal Semaphore"], ["08", "Negative Depth"], ["09", "A Door in the Current"], ["10", "Skipping the Current"], ["11", "Sandbars in Motion"], ["12", "Bells at Low Tide"], ["13", "Soft Fault Lines"], ["14", "Headwaters"], ["15", "Kashiwa Afterglow"]]}};
 const API_VERSION = "2026-11-18.endive";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TERMINAL = new Set(["paid", "failed", "expired"]);

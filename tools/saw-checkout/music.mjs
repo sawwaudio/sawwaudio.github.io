@@ -122,6 +122,10 @@ export async function createMusicCheckout(req, env, site, cors, {MUSIC, API_VERS
   if (typeof id !== "string" || !UUID.test(id) || !line) return json({error: "invalid_cart"}, 400, cors);
   // 本番では album.json の sale.enabled が true の作品だけ。検証（test）ではそのまま試せる。
   if (live && release.enabled !== true) return json({error: "not_on_sale"}, 409, cors);
+  // 代金を受け取ったのに渡せない、を防ぐ：本番では音源が全形式そろっている時だけ決済を開く。
+  if (live) for (const format of release.formats) {
+    if (!await env.MUSIC.head(fileFor(releaseId, release, item, format).key)) return json({error: "not_ready"}, 503, cors);
+  }
 
   const cart = JSON.stringify(["music", releaseId, item]);
   const now = Math.floor(Date.now() / 1000);

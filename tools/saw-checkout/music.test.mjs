@@ -126,12 +126,21 @@ test("曲：サーバーが決めた US$ の金額で Stripe Checkout を作り�
   assert.equal(sawCart.status, 409);
 });
 
-test("曲：本番では album.json の sale.enabled が true の作品だけ売る", async t => {
-  const {id, buy} = sandbox(t);
-  const live = await buy({id, release: "sae-20261218", item: "album"},
-    {CHECKOUT_MODE: "live", STRIPE_SECRET_KEY: ["rk", "live", "fixture"].join("_")});
-  assert.equal(live.status, 409);
-  assert.equal((await live.json()).error, "not_on_sale");
+test("曲：本番では album.json の sale.enabled が true で、音源が全形式そろっている作品だけ売る", async t => {
+  const liveEnv = {CHECKOUT_MODE: "live", STRIPE_SECRET_KEY: ["rk", "live", "fixture"].join("_")};
+  const sale = JSON.parse(readFileSync(new URL("../../saww/sae-20261218/album.json", import.meta.url), "utf8")).sale;
+  const {buy} = sandbox(t);
+  const live = await buy({id: randomUUID(), release: "sae-20261218", item: "album"}, liveEnv);
+  if (!sale.enabled) {
+    assert.equal(live.status, 409);
+    assert.equal((await live.json()).error, "not_on_sale");
+    return;
+  }
+  assert.equal(live.status, 200);
+  // 07 は AIFF が置かれていないので、決済を開かない。
+  const missing = await buy({id: randomUUID(), release: "sae-20261218", item: "07"}, liveEnv);
+  assert.equal(missing.status, 503);
+  assert.equal((await missing.json()).error, "not_ready");
 });
 
 test("曲：支払い後、購入完了画面とメールに同じダウンロードのリンク。期限・回数の制限なしで R2 から返す", async t => {
