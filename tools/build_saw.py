@@ -779,7 +779,16 @@ def build_product(p):
     amazon = f'<a class="btn ghost" href="{e(p["purchaseUrl"])}" rel="noopener">Amazonで購入</a>' if p.get("purchaseUrl") else ""
     sales_open = SALES_ENABLED and not STAGING
     price_note = (f'送料 {yen(S["sales"]["shippingFee"])}。{e(S["sales"]["leadTime"])}'
-                  if sales_open else "表示価格は参考です。購入時の価格は販売先でご確認ください。")
+                  if sales_open else "表示価格は参考です。購入時の価格は販売先でご確認ください。" if p.get("mercariUrl")
+                  else "公式サイトでの販売は準備中です。購入のご相談はLINEまたはお問い合わせからどうぞ。")
+    # 受注前は、実際に買える・相談できる先を主ボタンにする。メルカリShopsにあるのは mercariUrl を持つ商品だけ（2026-12-24 確認）
+    if p.get("mercariUrl"):
+        outside = f'<a class="btn{" ghost" if sales_open else ""}" href="{e(p["mercariUrl"])}" rel="noopener">メルカリShopsで購入</a>'
+    elif not sales_open:
+        outside = (f'<a class="btn" href="{e(S["contact"]["lineUrl"])}" rel="noopener">LINEで購入を相談する</a>'
+                   f'<a class="btn ghost" href="{BASE}contact/?type=general">お問い合わせ</a>')
+    else:
+        outside = ""
     heading = p["theme"] if cat == "yadom" else p["name"]
     series = "YADOM PREMIUM" if cat == "yadom" else "PERFUME"
     others = [q for q in PRODUCTS if q["category"] == cat and q is not p]
@@ -803,8 +812,8 @@ def build_product(p):
 <p class="price">{yen(p["price"])} <span class="note">{tax_label()}</span></p>
 <p class="note">{price_note}</p>
 {trio_link() if cat == "yadom" else ""}
-<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}</div>
-<p class="note"><a href="{e(S["sales"]["mercariUrl"])}" rel="noopener">メルカリShopsで匿名配送で購入</a></p>
+{f'<div class="buy">{outside}</div>' if outside and not sales_open else ""}
+<div class="buy"><span class="qty" data-qty><button type="button" value="-" aria-label="1つ減らす">−</button><output aria-live="polite">1</output><button type="button" value="+" aria-label="1つ増やす">+</button></span><button class="btn{"" if sales_open else " ghost"}" type="button" data-add="{pid(p)}">{'カートで試算する' if not sales_open else 'カートに入れる'}</button>{amazon}{outside if sales_open else ""}</div>
 {f'<p>{e(p["description"])}</p>' if p["verified"]["ingredients"] else ""}
 <dl class="dl"><dt>商品番号</dt><dd>{series} {p["sku"]}</dd><dt>テーマ</dt><dd>{e(p["theme"])}{(" / " + e(p["color"])) if p.get("color") else ""}</dd>{specification}<dt>使用シーン</dt><dd>{e(p["scene"])}</dd></dl>
 {notes}
@@ -1660,7 +1669,9 @@ def build_legal():
     mail = f'<a href="mailto:{e(ct["email"])}">{e(ct["email"])}</a>'
     sales_open = SALES_ENABLED and not STAGING
     sales_notice = (f'<p>このサイトのカートは試算用です。現在の販売価格・送料・販売条件は、'
-                    f'<a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a>でご確認ください。</p>')
+                    f'<a href="{e(s["mercariUrl"])}" rel="noopener">メルカリShops</a>でご確認ください。</p>'
+                    f'<p>メルカリShopsで購入できるのは香水です。ヤードム 13〜18 の公式サイトでの販売は準備中です。購入のご相談は'
+                    f'<a href="{e(ct["lineUrl"])}" rel="noopener">LINE</a>または{mail}へ。</p>')
     seller_details = (f'<dt>販売事業者名</dt><dd>{e(ct["seller"])}</dd><dt>運営責任者</dt><dd>{e(ct["manager"])}</dd>'
                       f'<dt>所在地</dt><dd>{e(ct["address"])}</dd><dt>電話番号</dt><dd>{e(ct["phone"])}</dd>'
                       f'<dt>メールアドレス</dt><dd>{mail}</dd>')
@@ -1704,7 +1715,7 @@ def build_legal():
 <dt>支払方法</dt><dd>Stripeの決済画面に表示される方法</dd>
 <dt>引き渡し時期</dt><dd>お支払いの確認後すぐに、購入完了画面と確認メールのリンクからダウンロードできます。期限・回数の制限はありません。</dd>
 <dt>返品・キャンセル</dt><dd>デジタル商品のため、購入後の返品・キャンセル・返金はできません。購入前に全曲を聴けます。</dd>
-<dt>動作環境</dt><dd>WAV・AIFF を再生できる機器。アルバムは形式ごとのZIPファイル（各約816 MB）</dd></dl>"""
+<dt>動作環境</dt><dd>WAV・AIFF を再生できる機器。アルバムは形式ごとのZIPファイル（各約851 MB）</dd></dl>"""
         c = f"""{crumbs([("Home", BASE), (t, None)])}
 <section class="sec"><div class="wrap" style="max-width:820px"><span class="kicker">LEGAL</span><h1 class="h2" style="font-size:clamp(26px,4vw,36px)">{e(t)}</h1><div class="prose" style="margin-top:20px">{body}</div></div></section>
 """
