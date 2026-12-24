@@ -285,7 +285,7 @@ class SawPreview(unittest.TestCase):
         self.assertEqual((album / "analysis.bin").stat().st_size, duration * 120)
         for script in ("film.js", "player.js"):
             self.assertIn("analysis.bin?v=432-47", (album / script).read_text())
-        self.assertIn("art/player.js?v=432-47", store)
+        self.assertIn("art/player.js?v=water2", store)
         self.assertIn("A4 = 432 Hz", (album / "index.html").read_text())
         self.assertIn("Wilfredor", credits.split('<article id="track13">')[1].split("</article>")[0])
         self.assertIn('src="album.m4a?v=432-47"', (album / "index.html").read_text())

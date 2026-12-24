@@ -83,57 +83,6 @@ function wood(){
  dot(-259,15,7+2*hit,6,rice);
  back();back()
 }
-// Piano stave. Moving, sliced borders preserve windows into the original
-// ivory architecture. Two skewed combs interfere inside the staircase.
-function stave(){
- const x=57*S(.27*r),a=.11*S(.23*r);
- at(800+x,445,a);
- c.save();path();
- for(let i=0;i<8;i++){
-  let u=ease((r-.087*i)*.91)*ease((20-r-.091*(7-i))*.98),h=(444+42*S(i*.52+r*.39))*u;
-  let y=213-65*i;
-  if(h>0)c.rect(-845+i*217,y-h*.5,207,h)
- }
- fill(wash(-430,880));ink(soot,6);c.clip();
- for(let j=0;j<2;j++){
-  at(0,0,j?.11+.048*S(.4*r):0);
-  path();
-  for(let i=-89;i<=89;i++){
-   let X=i*(j?11.77:12.28)+(j?11*S(.25*r):0);
-   c.moveTo(X,-672);
-   c.bezierCurveTo(X-19*j,-428,X+127*j*C(.28*r),224,X,661)
-  }
-  ink(j?'#0c2438ef':'#070f16da',4.54)
-  back()
- }
- back();
- // Clef painted as a single swelling gesture over the interference plate.
- at(-122-224*C(r*.28),-4,.04*S(.53*r),.88+.09*S(.43*r));
- path();c.moveTo(-180,-116);
- c.bezierCurveTo(-194,-287,69,-422,146,-219);
- c.bezierCurveTo(225,33,-67,276,-365,370);
- c.bezierCurveTo(-134,226,56,114,51,-152);
- c.bezierCurveTo(51,-323,-112,-277,-158,-157);
- c.bezierCurveTo(-45,-216,-42,-60,-114,-52);c.quadraticCurveTo(-184,-46,-180,-116);
- fill(soot);ink(rice,3);
- for(let j=0;j<13;j++){
-  path();c.moveTo(145-6*j,-193);c.bezierCurveTo(156+hash(j)*51-5*j,10,-43-9*j,265-8*j,-349-49*hash(j+93),365-3*j);ink(soot,1.8)
- }
- drag(59,-260,-132,229,-32,16,rice);
- for(let j=0;j<2;j++){
-  let v=175*j-207;
-  dot(243,v,38,31,soot,-.52);dot(246,v,21+8*hit,19,red,-.52)
- }
- fleck(-295,333,-3,.49);back();
- for(let i=0;i<4;i++){
-  let j=[0,3,7,5][i],u=r-[0,.75,1.875,2.25][i];
-  let pulse=exp(-5*frac(u*.33));
-  let X=i*117+273,Y=321-j*47-54*pulse;
-  drag(X-36,Y+19,X+42,Y-27,1,54,red);
-  drag(X+27,Y-22,X+24,Y-244,-1,8)
- }
- back()
-}
 function brook(){
  const a=.46*r, split=ease((r-4)/4)-ease((r-12)/6);
  c.fillStyle='#f1edd7';c.fillRect(0,0,1600,900);
@@ -167,7 +116,7 @@ window.waterprint=(ctx,F)=>{
  c=ctx;r=F.t-a[0];p=r/(a[1]-a[0]);lo=F.low;mid=F.mid;hi=F.high;hit=F.hit;beat=F.beat;
  const show=ease(r/1.8)*ease((20-r)/1.91);
  c.save();c.globalAlpha*=show;c.lineCap='round';c.lineJoin='round';
- if(id===21)wood();else if(id===16)stave();else brook();
+ if(id===21)wood();else if(id===16)window.saeWater(c,'steps',r,lo,mid,hi);else brook();
  c.restore()
 };
 })();

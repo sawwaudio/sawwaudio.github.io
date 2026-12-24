@@ -168,7 +168,9 @@ function problem(){
   show('音源を読み込めません。接続を確認して、もう一度再生してください。');
   wake();
 }
+const enableJoins=window.albumTransitions?.(audio);
 function start(){
+  enableJoins?.();
   const seq=++token;
   show('');
   if(audio.error){pending=Math.min(total-.01,at());audio.load()}

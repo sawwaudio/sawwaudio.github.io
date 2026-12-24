@@ -217,40 +217,13 @@ function springsPlate(){
   base('#01100e','#061935','#161e27');rivulet(-151,276,1.91,604,76,5);
   for(let i=0;i<61;i++)drop(990+672*rand(),979*rand(),rand()**3*39+3,-.29,1.17);
   break;
- case 7:
-  base('#241711','#060a10','#412814');
-  for(let j=0;j<36;j++){
-   let a=j*60-490;
-   for(let k=0;k<3;k++)wire(a+7*k,920,a*.5+770+4*k,-50,k===1?gold:'#796e58',2.6)
-  }
-  for(let j=0;j<22;j++){let a=j*82;spot(a,186+a*.047,30,36,grad(a-25,178,a+23,205,brass));wire(a,186+a*.047,a-143,950,iv,1.4)}
-  break;
- case 8:
-  base('#002173',blue,'#000826');
-  for(let j=0;j<74;j++){let a=rand()*1600;wire(a,-10,a-64,920,'#f7f4e595',rand()*1.32+.7)}
-  break;
- case 9:
-  base('#030604','#16262e','#06080c');
-  for(let j=0;j<13;j++){let a=j*128;rect(a,152,83,1010,grad(a,0,a+83,0,foil));
-   wire(a,165,a+75,920,'#020910',7)}
-  break;
  default:
   base('#100d0d','#081213','#030507');spray(570,'#cdeeff43');
   for(let j=0;j<41;j++)drop(rand()*1700,rand()*920,1+rand()**7*19,-.2);
  }
 }
-function hammer(a,b,r,u,pal){
- move(a,b,u,r);
- rect(-6,-406,12,465,grad(-6,0,6,0,brass));
- spot(0,22,27,27,grad(-27,0,22,1,foil));spot(0,22,9,9,ink);
- path();M(-42,-396);B(-87,-504,33,-548,67,-480);B(106,-396,-15,-333,-42,-396);
- fill(grad(-56,-479,56,-386,pal));pen(ink,2);
- path();M(-34,-413);B(-35,-468,13,-487,54,-467);B(60,-432,10,-392,-34,-413);
- fill('#17222b');pen('#faebce',2);
- back()
-}
 function heads(){
- let q=fract(F.beat),hit=max(at,(1-q)**8*.52),bend=.15*S(t*.8);
+ let q=fract(F.beat),hit=max(at,(1-q)**8*.52);
  switch(n){
  case 0:
   drop(701+124*S(v*4),751-561*v,130+137*p+.11*mi,t*.16,1.1+lo*.23);
@@ -291,19 +264,6 @@ function heads(){
    path();M(a,-40);B(a+209,212,a-329,723,a+65,913);
    pen(grad(a,0,a+64,730,foil),(6+j*2)*(1-u));drop(a-18,458+203*S(j+x*.38),10+j*5,u,.91)}
   break;
- case 7:case 8:case 9:{
-  let count=n===7?4:n===8?11:7,span=1690/count;
-  move(795,576,n===8?.29:n===9?-.48:-.07,1+.17*v);
-  for(let j=0;j<count;j++){
-   let a=span*(j-count*.5)+26,s=fract((F.beat+j*3)/(count*.5));
-   let attack=(1-s)**20*(.52+.48*lo)+hit*(hash(j+9)>.66?.74:.08);
-   const y=-263+37*S(j);
-   path();M(a-88,-914);B(a-45,y,a+attack*128,y+15,a+24,947);
-   pen(mint,1.6+mi*2);
-   hammer(a,373-attack*95,(n===8?.99:1.37)+.23*hash(j),-.16+.49*attack+bend,n===7?brass:n===9?foil:[iv,'#ede9de','#2e2b2c']);
-   if(attack>.32)glow(a-58,y,168,38,n===8?mint:gold,attack)
-  }
-  back();break}
  default:
   drop(800+93*S(.48*x),455,27+240*(1-v)**2,1-v,.7+mi*.41);
   for(let i=0;i<6;i++){let u=fract(.22*x+i/6);wire(0,410+u*95,1600,419+u*95,'#d3fff962',.88)}
@@ -444,6 +404,11 @@ window.emulsion=(ctx,f)=>{
  F=f;t=f.t;lo=f.low;mi=f.mid;hi=f.high;at=f.hit;
  let q=cuts[f.id];n=0;while(n<q.length-1&&q[n+1]<=t)n++;
  x=t-q[n];p=x/((q[n+1]||f.d)-q[n]);v=ease(p);
+ // Leave the misty lake overlay and its original timing intact.
+ if(f.id===13 && n>=7 && n<=9){
+  window.saeWater(ctx,n===7?'springs':'mirror',t-(n===7?126.9:141.3),lo,mi,hi);
+  return
+ }
  let id=f.id*100+n;
  if(key!==id){
   if(!master)master=surface(1600,900);
