@@ -1,0 +1,26 @@
+name: SAE アルバム更新前の確認
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'saww/sae-20261218/album.*'
+      - 'saww/sae-20261218/analysis.bin'
+      - 'saww/sae-20261218/*.js'
+      - 'saww/sae-20261218/*.html'
+permissions: {}
+jobs:
+  review:
+    name: 公開前にオーナー確認・動画再出力
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 変更と再出力の確認
+        run: |
+          echo '::warning title=SAE 配信素材の更新::マージ前にオーナーへ変更点を共有し、未公開動画と表紙の再出力・音声照合を確認してください。'
+          cat >> "$GITHUB_STEP_SUMMARY" <<'REPORT'
+          ### SAE オーナー確認
+          - [ ] このPRの変更ファイルと試聴結果を確認。曲順・開始位置・尺・BPM・調律・クレジットを照合。
+          - [ ] この版で未公開の各曲リール、07:14の曲間映像、該当する表紙を再出力。映像と音源を実ファイルで照合。
+          - [ ] 予約側の動画・台帳・ハッシュ・説明文を同一変更にまとめる。公開済みの記録は維持。
+          - [ ] 次の予約に重ならない時間に公開し、配信版と照合して予約側を反映する。
+          REPORT
