@@ -11,6 +11,7 @@ if(one('.round')){
  const audio=new Audio(),rows=all('.row'),big=one('.round'),play=big.innerHTML,pause='<svg width="19" height="19" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="4" d="M6 2v16M14 2v16"/></svg>',wave=one('.wave')
  const SRC='../album.m4a?v=432-47',at=r=>Number(r.dataset.start),len=r=>Number(r.dataset.dur)
  const clock=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+ const enableJoins=window.albumTransitions?.(audio);
  let index=-1,seek,bars,pending=null
  function jump(t){if(audio.readyState>=1){audio.currentTime=t;pending=null}else pending=t}
  audio.onloadedmetadata=()=>{if(pending!==null)jump(pending)}
@@ -35,6 +36,7 @@ if(one('.round')){
  if(!audio.src){audio.preload='auto';audio.src=SRC}
  one('#warning').hidden=true
  if(local()<0||local()>=len(rows[index]))jump(at(rows[index]))
+ enableJoins?.();
  audio.play().catch(e=>{if(e.name!=='AbortError')one('#warning').hidden=false})
  }
  function show(i){
