@@ -1635,7 +1635,7 @@
     "leadTime": "ご注文から通常3〜7営業日以内に発送します。",
     "delayNote": "天候・交通事情・繁忙期により、お届けが遅れる場合があります。",
     "mercariUrl": "https://jp.mercari.com/shops/profile/UgcedwXbd74LQdjAW4YZpk",
-    "mercariNote": "住所を直接伝えずに購入したい方は、メルカリShopsから匿名配送で購入できます（価格は公式サイトより高めです）。",
+    "mercariNote": "住所を直接伝えずに購入したい方は、香水をメルカリShopsから匿名配送で購入できます（価格は公式サイトと異なります）。",
     "checkoutEndpoint": null,
     "_checkoutNote": "Stripe Checkout 用サーバー（tools/saw-checkout/worker.js）を公開したら、そのURLをここに入れる。null のあいだは注文メール方式。"
   },
