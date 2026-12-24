@@ -2,7 +2,47 @@
 (()=>{
  let envelope;
  window.filmReady=fetch('analysis.bin?v=432-47').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(buf=>{envelope=new Uint8Array(buf)});
+ // Extend the two moving pictures across the cut. Do not move the audio
+ // clock or change the time reported by the player. The existing passage
+ // plates already span 08/09, 09/10 and 14/15.
+ const joins=[
+  [218,1.6,1.2],[434,2.3,1.7],[642,1.5,1.5],[834,2,1.5],
+  [1054,3.4,2.6],[1158,2.4,2.1],[1380,3.8,1.1],
+  [2126,2.7,2.1],[2342,3.6,2.7],[2585,2.9,2.6],[2807,2.1,2.8]
+ ];
+ let outgoing,incoming;
+ function plate(canvas,old){
+  if(!old)old=document.createElement('canvas');
+  if(old.width!==canvas.width||old.height!==canvas.height){
+   old.width=canvas.width;old.height=canvas.height
+  }
+  return old
+ }
  window.paintFilm=(canvas,album,T)=>{
+  const cut=joins.find(([at,a,b])=>T>at-a&&T<at+b);
+  if(!cut)return render(canvas,album,T);
+  const [at,a,b]=cut,d=T-at,u=(d+a)/(a+b);
+  // Cubic end tangents meet normal playback at both edges. Sample inside
+  // the correct shot even if a player seeks to the exact last subframe.
+  const tail=a*(1-u)**2*(1+(1-b/a)*u);
+  const head=b*u*u*Math.exp((1-a/b)*(1-u));
+  outgoing=plate(canvas,outgoing);incoming=plate(canvas,incoming);
+  render(outgoing,album,at-Math.max(.001,tail));
+  render(incoming,album,at+Math.max(.001,head));
+  const c=canvas.getContext('2d',{alpha:false}),w=canvas.width,h=canvas.height;
+  c.save();c.drawImage(outgoing,0,0);
+  // Broad ripples of exposure, offset on each shore of the cut.
+  const strips=48;
+  for(let i=0;i<strips;i++){
+   const y=Math.floor(h*i/strips),height=Math.floor(h*(i+1)/strips)-y;
+   if(!height)continue;
+   const v=u+.32*u*(1-u)*Math.sin(i*.18+at*.37-4*u);
+   c.globalAlpha=v*v*(3-2*v);
+   c.drawImage(incoming,0,y,w,height,0,y,w,height)
+  }
+  c.restore()
+ };
+ const render=(canvas,album,T)=>{
   let song,local=T;
   for(const track of album.tracks){
    song=track;
