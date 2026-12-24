@@ -1,3 +1,56 @@
+// A standing wave pinches two moving screens into nodes. Keep the
+// strand ordering on each screen, letting only their projections cross.
+window.saeSilk=function(ctx,time,low,mid,light,paper){
+ const {sin,cos}=Math;
+ const r=time-(paper?62:16);
+ const count=paper?3:4;
+ ctx.save();
+ ctx.translate(800,450);
+ ctx.rotate((paper?-.84:.27)+.12*sin(.34*r));
+ for(let j=0;j<count;j++){
+  const phase=j*2.31+r*.48, period=paper?646:454+64*cos(j);
+  const cx=(j-(count-1)/2)*(paper?577:457)+115*sin(phase);
+  const dy=period*(j*.32+.135*sin(phase)+r*(paper ? .068 : -.088));
+  const width=(paper?362:267)*(1+.19*cos(phase)+.07*low+.02*light);
+  for(let layer=0;layer<2;layer++){
+   const flip=layer?1:-1;
+   const colors=paper?
+    (j===1?['#522618','#ac512b','#2d3731']:['#193736','#294e4a','#131f1c']):
+    (j===2?['#448785','#fff0bd','#83edc0']:['#237771','#81f8bc','#d3eed9']);
+   const ink=ctx.createLinearGradient(0,-750,0,750);
+   colors.forEach((color,i)=>ink.addColorStop(i/2,color));
+   ctx.save();
+   ctx.globalAlpha*=paper?(layer ? .50 : .76):(layer ? .65 : .88);
+   ctx.strokeStyle=ink;ctx.lineWidth=paper?2.25:2.45;
+   ctx.beginPath();
+   const span=paper?31:26;
+   for(let n=-span;n<=span;n++){
+    const u=n/span, offset=dy+u*flip*(36+21*sin(phase));
+    const wave=width*Math.sin(u*1.28);
+    const curl=(74+32*mid)*sin(phase+.8*u)*flip;
+    const slope=flip*.066+.06*sin(phase);
+    // Half-wave cubic arcs meet tangentially. Each node has a different
+    // waist, shared by the two screens at the instant of registration.
+    const points=[];
+    for(let k=-9;k<=9;k++){
+     const y=offset+k*period*.5;
+     const base=cx+slope*y+161*sin(y*.003+phase)+curl;
+     const dx=slope+.483*cos(y*.003+phase);
+     const v=k%2?1:.048+.039*cos(phase+u);
+     points.push([base+wave*v+flip*24*cos(phase+k*1.1),y,dx]);
+    }
+    ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++){
+     const [a,b,d]=points[i-1],[x,y,e]=points[i],h=period*.21;
+     if(y< -1040 || b>1040){ctx.moveTo(x,y);continue}
+     ctx.bezierCurveTo(a+d*h,b+h,x-e*h,y-h,x,y);
+    }
+   }
+   ctx.stroke();ctx.restore();
+  }
+ }
+ ctx.restore()
+};
 // Glass paddies / pressure / brush. Each setup is cut once. Four lozenges
 // at the pitch intervals of D F A G carry the phrase through the edits.
 (()=>{
@@ -411,27 +464,9 @@ function runoff(){
  spray(-231,-43,f,763,KA);quartet(-360+655*q,-43+44*k(t),2.67,BE,f)
 }
 function bamboo(){
- bg(KA);
- for(let i=0;i<14;i++){
-  let x=(frac(rnd(i)+q*(.43+rnd(i)))-.5)*2400;
-  at(x,10,.28*Sway(i),.77+rnd(i+106)*.8);
-  for(let j=-3;j<4;j++){
-   let y=273*j;
-   rect(-33,y,63,266,i%4?AC:BE);
-   rect(-11,y+2,6,252,KA);
-   if((i+j)%4===2){
-    path();
-    for(let l=0;l<6;l++){
-     let a=l*.22+.23*Sway(j);
-     c.moveTo(29,y);c.quadraticCurveTo(127,y-150,244*k(a),y+188*s(a));c.quadraticCurveTo(158,y-68,29,y)
-    }
-    fill(i%3?BE:AC)
-   }
-  }
-  pop()
- }
+ bg('#020f17','#0a2426','#030d15');
+ c.translate(-800,-450);window.saeSilk(c,t,L,M,m,false)
 }
-function Sway(i){return s(i*24+.49*r)}
 function strings(){
  bg(BE);
  at(0,0,.49-.7*q);
