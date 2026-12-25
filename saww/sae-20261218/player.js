@@ -168,12 +168,11 @@ function problem(){
   show('音源を読み込めません。接続を確認して、もう一度再生してください。');
   wake();
 }
-const enableJoins=window.albumTransitions?.(audio);
 function start(){
-  enableJoins?.();
   const seq=++token;
   show('');
   if(audio.error){pending=Math.min(total-.01,at());audio.load()}
+  try { if(navigator.audioSession) navigator.audioSession.type='playback' } catch {}
   audio.play().catch(e=>{if(token===seq&&e.name!=='AbortError')problem()});
 }
 function go(t){
@@ -320,7 +319,6 @@ audio.onwaiting=()=>{if(!audio.paused&&!audio.error)show('読み込み中…')};
 audio.onplaying=()=>{show('');draw(at());loop()};
 audio.onerror=problem;
 window.addEventListener('resize',resize);
-window.addEventListener('pagehide',()=>audio.pause());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(at());loop()}});
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;

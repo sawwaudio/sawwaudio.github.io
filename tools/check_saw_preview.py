@@ -276,7 +276,7 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="store/#track{number}"', article)
             self.assertTrue((album / f"store/art/{number}.jpg").is_file())
         player = (album / "store/art/player.js").read_text()
-        self.assertIn("'../album.m4a?v=432-47'", player)
+        self.assertIn("'../album.m4a?v=432-47-native'", player)
         duration = 0
         for track in tracks:
             self.assertEqual(track["start"], duration)
@@ -285,10 +285,17 @@ class SawPreview(unittest.TestCase):
         self.assertEqual((album / "analysis.bin").stat().st_size, duration * 120)
         for script in ("film.js", "player.js"):
             self.assertIn("analysis.bin?v=432-47", (album / script).read_text())
-        self.assertIn("art/player.js?v=water2", store)
+        self.assertIn("art/player.js?v=native1", store)
+        # iOS can suspend an AudioContext in the background. Keep both
+        # playback paths on the native audio element.
+        for code in (player, (album / "player.js").read_text()):
+            self.assertNotIn("createMediaElementSource", code)
+            self.assertNotIn("albumTransitions", code)
+        for page in (store, (album / "index.html").read_text()):
+            self.assertNotIn("joins.js", page)
         self.assertIn("A4 = 432 Hz", (album / "index.html").read_text())
         self.assertIn("Wilfredor", credits.split('<article id="track13">')[1].split("</article>")[0])
-        self.assertIn('src="album.m4a?v=432-47"', (album / "index.html").read_text())
+        self.assertIn('src="album.m4a?v=432-47-native"', (album / "index.html").read_text())
         self.assertEqual(titles[5:7], ["Surfacing", "Tidal Semaphore"])
         self.assertEqual(tracks[9]["duration"], 330)
         self.assertEqual([t["bpm"] for t in tracks[8:10]], [122, 122])
