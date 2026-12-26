@@ -220,6 +220,7 @@ for(const [i,t] of songs.entries()){
     mark.style.left=100*starts[i]/total+'%';$('#ticks').append(mark);
   }
 }
+window.saePlays?.($('.names'),buttons.map(b=>b.querySelector('b')),audio,starts);
 function wake(){
   document.body.classList.remove('quiet');
   clearTimeout(timer);

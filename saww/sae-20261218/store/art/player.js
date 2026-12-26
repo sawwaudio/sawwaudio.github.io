@@ -10,6 +10,7 @@ if(one('.round')){
  // 全曲をフルで聴ける：アルバムの音源（../album.m4a、先頭に索引あり）を曲の位置へ移動して再生する。
  const audio=new Audio(),rows=all('.row'),big=one('.round'),play=big.innerHTML,pause='<svg width="19" height="19" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="4" d="M6 2v16M14 2v16"/></svg>',wave=one('.wave')
  const SRC='../album.m4a?v=432-47-native',at=r=>Number(r.dataset.start),len=r=>Number(r.dataset.dur)
+ window.saePlays?.(one('.by'),rows.map(r=>r.querySelector('.name')),audio,rows.map(at))
  const clock=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
  let index=-1,seek,bars,pending=null
  function jump(t){if(audio.readyState>=1){audio.currentTime=t;pending=null}else pending=t}
