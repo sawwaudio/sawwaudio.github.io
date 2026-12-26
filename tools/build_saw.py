@@ -1479,7 +1479,7 @@ def build_brand_roots():
         metadata = {"@context": "https://schema.org", "@type": "WebPage", "url": canonical,
                     "name": title, "description": brand["intro"], "publisher": publisher(), "inLanguage": "ja"}
         extra_nav = categories(key)
-        files = {"saww": ("films.js", "saww.js"), "sawww": ("films.js", "portfolio.js")}.get(key, ("plate.js",))
+        files = {"saww": ("films.js", "saww.js", "plays.js"), "sawww": ("films.js", "portfolio.js")}.get(key, ("plate.js",))
         scripts = "".join(f'<script src="{versioned(BASE + "assets/" + file)}" defer></script>' for file in files)
         output.write_text(protect(f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
