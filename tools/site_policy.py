@@ -5,6 +5,9 @@ import html
 import re
 
 
+PLAYS_URL = "https://saww-sae-plays.ss2d5s-gg.chatgpt.site/v1/plays"
+
+
 def protect(document, checkout=None):
     # Rebuilding the app navigation must not duplicate or retain stale policy tags.
     document = re.sub(r'<!-- site-policy -->.*?<!-- /site-policy -->\n?', '', document, flags=re.S)
@@ -20,7 +23,8 @@ def protect(document, checkout=None):
         "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https://i.ytimg.com https://sawwaudio.github.io/sound-archeology/",
         "media-src 'self' https://sawwaudio.github.io/sound-archeology/",
         "frame-src https://www.instagram.com https://www.youtube-nocookie.com",
-        "connect-src 'self'" + (" " + checkout.rstrip("/") if checkout else ""),
+        "connect-src 'self'" + (" " + checkout.rstrip("/") if checkout else "")
+        + (" " + PLAYS_URL if '/saw/assets/plays.js?' in document else ""),
         "form-action 'self'", "upgrade-insecure-requests",
     ]
     policy = html.escape("; ".join(directives), quote=False)

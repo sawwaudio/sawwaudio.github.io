@@ -121,14 +121,16 @@ def checkout_endpoint():
     return url
 
 
+from site_policy import PLAYS_URL
+
 def with_checkout(html):
-    """<meta name="saww-checkout"> と、CSP の connect-src に決済サーバーの origin を入れる（なければ 'self' だけ）。"""
+    """<meta name="saww-checkout"> と、CSP の connect-src に決済サーバーの origin を入れる と再生回数の取得先。"""
     url = checkout_endpoint()
     meta = f'<meta name="saww-checkout" content="{escape(url)}">'
     html = re.sub(r'<meta name="saww-checkout" content="[^"]*">', "", html)
     html = html.replace("</head>", meta + "</head>", 1)
     origin = "{0.scheme}://{0.netloc}".format(urlsplit(url)) if url else ""
-    connect = "connect-src 'self'" + (f" {origin}" if origin else "")
+    connect = "connect-src 'self'" + (f" {origin}" if origin else "") + " " + PLAYS_URL
     html, n = re.subn(r"connect-src [^;\"]+", connect, html, count=1)
     assert n == 1, "store page CSP has no connect-src"
     return html

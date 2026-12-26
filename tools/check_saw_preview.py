@@ -334,7 +334,7 @@ class SawPreview(unittest.TestCase):
         endpoint = sae_album_nav.checkout_endpoint()
         self.assertIn(f'<meta name="saww-checkout" content="{endpoint}">', store)
         csp = re.search(r"connect-src ([^;\"]+)", store).group(1)
-        self.assertEqual(csp.split()[1:], [re.match(r"https://[^/]+", endpoint).group(0)] if endpoint else [])
+        self.assertEqual(csp.split()[1:], ([re.match(r"https://[^/]+", endpoint).group(0)] if endpoint else []) + [sae_album_nav.PLAYS_URL])
         self.assertEqual(len(re.findall(r'data-buy="(album|\d\d)" (?:aria-label="[^"]+" )?disabled', store)), 16)
         self.assertNotIn("<form", store)
         # 税込・返品不可（オーナー決定 2026-12-19）：購入ボタンの下と特商法の表記
