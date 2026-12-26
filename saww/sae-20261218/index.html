@@ -26,6 +26,22 @@
 <meta name="theme-color" content="#070b0c">
 <title>SAE 2026.12.18 — saww audio ecosystem</title>
 <style>
+.inner .names+p{grid-column:1}
+@media(min-width:740px){.inner .controls{grid-row:1/4}}
+#comments{border-bottom:1px solid var(--line);padding:8px 0;font:15px/1.5 system-ui}
+#comments small{display:block;color:var(--mist);font-size:13px}
+#comments button,#comments summary{min-height:44px;color:var(--sun);padding:10px 8px;cursor:pointer}
+#comments button[aria-pressed=false]{color:var(--mist)}
+#comments .noteHead,#commentForm div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#commentForm div{justify-content:flex-start;margin-top:8px}
+#commentForm button[type=submit]{background:var(--sun);color:#101717;border-radius:22px;padding-inline:20px}
+#commentText{background:#101b1b;color:white;border:1px solid #59726e;border-radius:12px;font:16px/1.45 system-ui;width:100%;padding:10px;resize:vertical;margin:8px 0}
+#commentList article{border-top:1px solid var(--line)}
+#commentList p{white-space:pre-wrap;overflow-wrap:anywhere}
+#captions{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.bubble{position:absolute;width:max-content;max-width:calc(100% - 12px);max-height:calc(100% - 12px);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px 12px;border-radius:12px;font:600 clamp(14px,3.7vw,18px)/1.45 system-ui;color:#fffaf1;background:#071112d9;touch-action:none;pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none}
+.bubble.moving{outline:1px solid var(--sun);z-index:1}
+
 :root{color-scheme:dark;--ink:#fcf8ed;--sun:#ffd196;--mist:#a9bebb;--wave:#9bdaca;--line:#283335;--bg:#070b0c;--roman:"Hiragino Sans","Noto Sans CJK JP","DejaVu Sans",sans-serif;--mono:ui-monospace,"SFMono-Regular",monospace}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 system-ui,var(--roman);-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
@@ -182,7 +198,7 @@ aside p a{text-decoration:underline;text-underline-offset:3px}
 <audio src="album.m4a?v=432-47-native" preload="none" playsinline></audio>
 <section id="stage" aria-label="映像プレーヤー">
 <div id="view">
-<div id="frame">
+<div id="frame"><div id="captions"></div>
 <canvas id="screen" width="1280" height="720" role="img" aria-label="SAE 2026.12.18 の映像"></canvas>
 <img id="still" src="stage.webp" fetchpriority="high" alt="">
 <div id="flash" role="status">映像を読み込んでいます…</div>
@@ -211,6 +227,16 @@ aside p a{text-decoration:underline;text-underline-offset:3px}
 </div>
 </section>
 <div class="below">
+<section id="comments" aria-label="映像コメント">
+<div class="noteHead"><label for="commentText">コメント</label><button type="button" id="showNotes" aria-pressed="true">コメント ON</button></div>
+<form id="commentForm">
+<small id="commentTime"></small>
+<textarea maxlength="240" id="commentText" rows="2" placeholder="この瞬間にコメントを残す"></textarea>
+<small>このブラウザにのみ保存。入力を始めた時刻に映像に表示され、指で動かせます。</small>
+<div><button type="submit">保存</button><button type="button" id="clearNote">取消</button><small id="commentNotice" role="status"></small></div>
+</form>
+<details><summary id="commentCount">コメント一覧</summary><div id="commentList"></div></details>
+</section>
 <div class="track-paths"><span id="track-num">01</span><a data-preview href="store/">この曲を購入</a><a data-credits href="credits.html">この曲の録音と楽器 ↗</a><a href="/saww/album-production/" target="_blank" rel="noopener" aria-label="楽曲制作・料金を新しいタブで開く">楽曲制作・料金 ↗</a></div>
 <button id="trilogy" hidden lang="en">▶ Submerged Steps Ⅰ–Ⅲ <span>10:20</span></button>
 <button id="current-suite" hidden lang="en">▶ The Current Ⅰ–Ⅲ <span>12:26</span></button>
@@ -240,6 +266,7 @@ aside p a{text-decoration:underline;text-underline-offset:3px}
 <script src="passage.js?v=20"></script>
 <script src="surfacing.js?v=20"></script>
 <script src="film.js?v=water2"></script>
-<script src="/saw/assets/plays.js?v=9eeb7f508ec7"></script><script src="player.js?v=native1-count1"></script>
+<script src="/saw/assets/plays.js?v=9eeb7f508ec7"></script><script src="comments.js?v=1"></script>
+<script src="player.js?v=native1-notes1"></script>
 <!-- sae-foot --><div class="sae-foot" role="contentinfo"><div class="sae-foot-in"><p class="sae-foot-name"><a href="/saww/">saww</a><small>聴覚</small></p><p>選曲・即興演奏・音響生成。自然の音やリズム、音の質感と構造を手がかりに制作する。</p><ul class="sae-foot-links"><li><a href="/saww/#saww-audio-ecosystem">SAE</a></li><li><a href="/saww/#sound-archeology">SSA</a></li><li><a href="/saww/#doww">DOWW</a></li><li><a href="/saww/#daww">DAWW</a></li><li><a href="/saww/#mixes">DJ Mix</a></li><li><a href="/saww/#schedule">出店・DJ予定</a></li></ul><div class="sae-foot-senses" role="navigation" aria-label="感覚から選ぶ"><a href="/saw/"><b>saw</b>嗅覚</a><a href="/saww/" aria-current="true"><b>saww</b>聴覚</a><a href="/sawww/"><b>sawww</b>視覚</a><a href="/saw/food/"><b>伊寿</b>味覚</a><a href="/sou/"><b>颯</b>触覚</a><a href="/yu/"><b>遊</b>第六感</a></div></div></div><!-- /sae-foot --></body>
 </html>

@@ -221,6 +221,7 @@ for(const [i,t] of songs.entries()){
   }
 }
 window.saePlays?.($('.names'),buttons.map(b=>b.querySelector('b')),audio,starts);
+window.albumNotes?.({audio,starts,songs,go,at,total,clock,pad});
 function wake(){
   document.body.classList.remove('quiet');
   clearTimeout(timer);
@@ -324,7 +325,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(at()
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape'&&body.classList.contains('theatre')){fullscreen();return}
-  if(e.target.closest('input,select,summary'))return;
+  if(e.target.closest('input,textarea,select,summary'))return;
   if(e.key==='f')fullscreen();
   if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();toggle()}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
