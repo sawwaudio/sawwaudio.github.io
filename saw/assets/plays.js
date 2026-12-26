@@ -1,18 +1,13 @@
-// Local, per-browser plays of the published album only. No listener identifiers.
+// Public listening sessions. Only one-use random IDs and a track number leave the browser.
 (()=>{
   'use strict';
-  const key='saww.sae-20261218.plays.1';
-  function read(){
-    const a=JSON.parse(localStorage.getItem(key)||'[]');
-    return Array.from({length:16},(_,i)=>Number.isSafeInteger(a?.[i])&&a[i]>0?a[i]:0);
-  }
+  const url='https://saww-sae-plays.ss2d5s-gg.chatgpt.site/v1/plays';
   function mount(host,titles,media,starts){
     if(!host||titles.length!==15)return;
-    let counts;
-    try{counts=read()}catch{return}
+    let counts=null;
     const line=document.createElement('p');
     line.style.cssText='font-size:13px;line-height:1.5;margin:6px 0;opacity:.82;font-variant-numeric:tabular-nums';
-    host.after(line);
+    line.hidden=true;host.after(line);
     const badges=titles.map(node=>{
       const label=document.createElement('small');
       label.style.cssText='display:block;font-size:12px;font-weight:400;line-height:1.4;opacity:.8;margin-top:3px';
@@ -21,30 +16,40 @@
     });
     const track=()=>starts.filter(t=>t<=media.currentTime).length;
     function paint(){
+      if(!counts)return;
+      line.hidden=false;
       const en=document.documentElement.lang==='en';
       const fmt=n=>n.toLocaleString()+(en?'':'回');
-      line.textContent=(en?'Plays on this browser · Album ':'このブラウザでの再生　アルバム ')+fmt(counts[0])+
+      line.textContent=(en?'Total plays · Album ':'累計再生　アルバム ')+fmt(counts[0])+
         (media?(en?' · Track ':'　この曲 ')+fmt(counts[track()]):'');
       badges.forEach((b,i)=>b.textContent=(en?'Plays ':'再生 ')+fmt(counts[i+1]));
     }
-    function refresh(){try{counts=read();paint()}catch{line.hidden=true;badges.forEach(b=>b.hidden=true)}}
-    paint();
+    async function refresh(data=null,retry=0){
+      try{
+        const options={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'};
+        if(data)Object.assign(options,{method:'POST',keepalive:true,body:JSON.stringify(data)});
+        const r=await fetch(url,options);
+        if(!r.ok)throw Error();
+        const result=await r.json();
+        const next=[result.album,...result.tracks];
+        if(next.length!==16||!next.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error();
+        counts=next.map((n,i)=>Math.max(n,counts?.[i]??0));paint();
+      }catch{
+        if(retry<2)setTimeout(()=>refresh(data,retry+1),2000*(retry+1));
+      }
+    }
+    refresh();
     new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    window.addEventListener('storage',e=>{if(!e.key||e.key===key)refresh()});
-    window.addEventListener('pageshow',refresh);
+    window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
     if(!media)return;
-    let album=false,visit=0,elapsed=0,credited=false,last=null;
+    let session=crypto.randomUUID(),visit=0,elapsed=0,credited=false,last=null;
     function enter(i){
       visit=i;elapsed=0;credited=false;paint();
     }
     function record(){
-      try{
-        counts=read();
-        if(!album)counts[0]++;
-        counts[visit]++;
-        localStorage.setItem(key,JSON.stringify(counts));
-        album=true;credited=true;paint();
-      }catch{line.hidden=true;badges.forEach(b=>b.hidden=true)}
+      credited=true;
+      refresh({session,event:crypto.randomUUID(),track:visit});
     }
     function sample(){
       if(last===null||media.seeking)return;
@@ -68,7 +73,7 @@
       if(i!==visit||(credited&&media.currentTime-starts[i-1]<.25))enter(i);
       last=media.paused?null:media.currentTime;paint();
     });
-    media.addEventListener('ended',()=>{album=false;visit=0;last=null});
+    media.addEventListener('ended',()=>{session=crypto.randomUUID();visit=0;last=null});
   }
   window.saePlays=mount;
   const shelf=document.querySelector('#jackets');
