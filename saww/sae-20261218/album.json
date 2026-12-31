@@ -95,14 +95,14 @@
    "title": "Bells at Low Tide",
    "ja": "干潮の鐘",
    "start": 2342,
-   "duration": 243,
+   "duration": 150,
    "bpm": 64
   },
   {
    "id": 22,
    "title": "Soft Fault Lines",
    "ja": "やわらかな断層線",
-   "start": 2585,
+   "start": 2492,
    "duration": 222,
    "bpm": 92
   },
@@ -110,7 +110,7 @@
    "id": 13,
    "title": "Headwaters",
    "ja": "源流",
-   "start": 2807,
+   "start": 2714,
    "duration": 200,
    "bpm": 100
   },
@@ -118,7 +118,7 @@
    "id": 7,
    "title": "Kashiwa Afterglow",
    "ja": "柏の残照",
-   "start": 3007,
+   "start": 2914,
    "duration": 210,
    "bpm": 76
   }

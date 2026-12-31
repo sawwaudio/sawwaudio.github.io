@@ -276,16 +276,18 @@ class SawPreview(unittest.TestCase):
             self.assertIn(f'href="store/#track{number}"', article)
             self.assertTrue((album / f"store/art/{number}.jpg").is_file())
         player = (album / "store/art/player.js").read_text()
-        self.assertIn("'../album.m4a?v=432-47-native'", player)
+        self.assertIn("'../album.m4a?v=432-58-native'", player)
         duration = 0
         for track in tracks:
             self.assertEqual(track["start"], duration)
             duration += track["duration"]
-        self.assertEqual(duration, 3217)
+        self.assertEqual(duration, 3124)
         self.assertEqual((album / "analysis.bin").stat().st_size, duration * 120)
-        for script in ("film.js", "player.js"):
-            self.assertIn("analysis.bin?v=432-47", (album / script).read_text())
-        self.assertIn("art/player.js?v=native1", store)
+        self.assertIn("analysis.bin?v=432-58", (album / "player.js").read_text())
+        self.assertEqual((album / "energy.bin").stat().st_size, duration * 180)
+        self.assertIn("energy.bin?v=58", (album / "film.js").read_text())
+        self.assertEqual(tracks[11]["duration"], 150)
+        self.assertIn("art/player.js?v=native58", store)
         # iOS can suspend an AudioContext in the background. Keep both
         # playback paths on the native audio element.
         for code in (player, (album / "player.js").read_text()):
@@ -295,7 +297,7 @@ class SawPreview(unittest.TestCase):
             self.assertNotIn("joins.js", page)
         self.assertIn("A4 = 432 Hz", (album / "index.html").read_text())
         self.assertIn("Wilfredor", credits.split('<article id="track13">')[1].split("</article>")[0])
-        self.assertIn('src="album.m4a?v=432-47-native"', (album / "index.html").read_text())
+        self.assertIn('src="album.m4a?v=432-58-native"', (album / "index.html").read_text())
         self.assertEqual(titles[5:7], ["Surfacing", "Tidal Semaphore"])
         self.assertEqual(tracks[9]["duration"], 330)
         self.assertEqual([t["bpm"] for t in tracks[8:10]], [122, 122])
